@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yêu Kỹ Thuật.VN — Nạp Firmware &amp; Sơ Đồ Robot AI ESP32-S3</title>
+  <title>Yêu Kỹ Thuật.VN — Kho Firmware &amp; Sơ Đồ Robot AI ESP32-S3</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
+      --bg: #070d1a;
+      --card: #0f172a;
       --card-2: #1e293b;
-      --border: #334155;
+      --border: #2c3b52;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -23,38 +23,45 @@
     body {
       margin: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 50%);
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 48%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.55;
     }
     .wrap {
-      max-width: 1040px;
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 28px 16px 64px;
+      padding: 26px 16px 64px;
     }
     header {
       text-align: center;
       margin-bottom: 24px;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
+    .top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-meta {
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-bottom: 10px;
+      letter-spacing: 0.02em;
     }
     h1 {
       margin: 0 0 8px;
-      font-size: clamp(24px, 4vw, 34px);
+      font-size: clamp(24px, 4vw, 35px);
       letter-spacing: -0.02em;
     }
     .subtitle {
-      margin: 0;
+      margin: 0 auto;
+      max-width: 760px;
       color: var(--muted);
       font-size: 15px;
     }
@@ -66,7 +73,7 @@
       margin-top: 16px;
     }
     .nav-pills a {
-      padding: 6px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid var(--border);
@@ -76,115 +83,126 @@
       text-decoration: none;
     }
     .nav-pills a:hover { border-color: var(--accent); color: var(--accent); }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-    @media (min-width: 800px) {
-      .grid-2 {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 18px;
-      }
-      .screen-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-      }
-      .power-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-      }
-    }
-    @media (max-width: 799px) {
-      .screen-grid, .power-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-    }
+
+    .section { margin-bottom: 22px; }
     .card {
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
     }
     .card h2 {
       margin: 0 0 12px;
-      font-size: 18px;
+      font-size: 18.5px;
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .sub-card {
-      background: rgba(30, 41, 59, 0.72);
+
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      background: var(--card-2);
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Firmware cards grid */
+    .fw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .fw-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .sub-card.highlight {
-      border-color: rgba(56, 189, 248, 0.65);
-      background: rgba(14, 116, 144, 0.14);
+    .fw-card:hover {
+      border-color: rgba(56, 189, 248, 0.7);
+      transform: translateY(-2px);
     }
-    .sub-card h3 {
-      margin: 0 0 4px;
-      font-size: 15px;
-      color: #f8fafc;
+    .fw-card.featured {
+      border-color: rgba(34, 197, 94, 0.65);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
     }
+    .fw-card.hidden { display: none; }
+    .fw-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .tag {
       display: inline-block;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      margin-right: 4px;
     }
     .tag-green { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
     .tag-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
     .tag-purple { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
     .tag-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
-    label {
-      display: block;
+
+    .fw-title {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .fw-desc {
+      margin: 0 0 8px;
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
     }
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 14px;
+    .fw-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.5;
     }
-    .flash-box {
+    .fw-actions {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px dashed rgba(56, 189, 248, 0.45);
     }
     esp-web-install-button button,
     .btn {
       appearance: none;
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13.5px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s ease, opacity 0.15s ease;
@@ -202,22 +220,20 @@
     .btn-pdf { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
     .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0 0;
-      padding: 0;
-      list-style: none;
+
+    .power-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
     }
-    .pill-list li {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
+    .sub-card {
+      background: rgba(30, 41, 59, 0.72);
       border: 1px solid var(--border);
-      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
     }
+    .sub-card h3 { margin: 6px 0; font-size: 15px; }
+
     .code-banner {
       display: none;
       margin: 12px 0;
@@ -258,28 +274,38 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+      align-items: center;
     }
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 580px;
+      min-width: 600px;
     }
     th, td {
       padding: 8px 10px;
       border-bottom: 1px solid #1e293b;
       text-align: left;
     }
-    th { color: var(--accent); font-weight: 600; background: rgba(30,41,59,0.5); }
+    th { color: var(--accent); font-weight: 700; background: rgba(30,41,59,0.55); }
     code {
       font-family: ui-monospace, Consolas, monospace;
       background: rgba(148, 163, 184, 0.16);
       padding: 2px 6px;
       border-radius: 5px;
-      font-size: 12.2px;
+      font-size: 12px;
     }
-    .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .good {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      color: #bbf7d0;
+      font-size: 13px;
+      margin-top: 12px;
+    }
     .warn {
       padding: 10px 12px;
       border-radius: 10px;
@@ -287,16 +313,7 @@
       border: 1px solid rgba(245, 158, 11, 0.4);
       color: #fde68a;
       font-size: 13px;
-      margin-top: 12px;
-    }
-    .good {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.42);
-      color: #bbf7d0;
-      font-size: 13px;
-      margin-top: 12px;
+      margin-bottom: 14px;
     }
     .prompt-box {
       width: 100%;
@@ -322,280 +339,318 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="badge">ESP32-S3 N16R8 · Firmware v2.6.0 · Cloud Music v2 · Sơ Đồ PDF Chuẩn</div>
-      <h1>🤖 Yêu Kỹ Thuật.VN — Web Flasher &amp; Sơ Đồ Robot AI</h1>
-      <p class="subtitle">Nạp firmware trực tiếp trên Chrome / Edge · Tiếng Việt · Hát nhạc Cloud 24/7 · Sơ đồ nguồn chống sụt áp &amp; chọn linh kiện chuẩn</p>
+      <div class="top-meta">
+        <span class="chip-meta">CHIP ESP32-S3 N16R8</span>
+        <span class="chip-meta">CHUẨN CHÂN RIÊNG YÊU KỸ THUẬT.VN</span>
+        <span class="chip-meta">100% MIỄN PHÍ · KHÔNG VIP</span>
+        <span class="chip-meta">WAKE: "HI TELLY" / "HI LILY"</span>
+      </div>
+      <h1>🤖 Yêu Kỹ Thuật.VN — Kho Firmware &amp; Sơ Đồ Robot AI</h1>
+      <p class="subtitle">Nạp trực tuyến trên Chrome / Edge cho 5 loại màn hình phổ biến · Tích hợp nhạc Cloud 24/7 (tự nối bài HTTP Range) · Nút tăng/giảm âm lượng riêng (<code>GPIO 12 / 13</code>) · Giữ nguyên cổng USB native (<code>GPIO 19/20</code>)</p>
       <div class="nav-pills">
-        <a href="#nap-firmware">⚡ Nạp Firmware</a>
-        <a href="#man-hinh-pdf">🖥️ Các Màn Hình &amp; PDF</a>
+        <a href="#kho-firmware">⚡ Kho Firmware (5 bản)</a>
         <a href="#chong-sut-ap">🔋 Nguồn Chống Sụt Áp</a>
-        <a href="#linh-kien-bom">📦 Chọn Linh Kiện (BOM)</a>
-        <a href="#doc-ma">📟 Lấy Mã 6 Số</a>
+        <a href="#bang-chan-bom">📦 Sơ Đồ Chân &amp; BOM</a>
+        <a href="#doc-ma">📟 Log &amp; Lấy Mã 6 Số</a>
         <a href="#prompt">🧠 Prompt AI</a>
+        <a href="https://xiaozhi.me" target="_blank" rel="noopener">🌐 XiaoZhi.me</a>
       </div>
     </header>
 
-    <div class="grid">
-      <!-- SECTION 1: FLASHER + QUICK CONTROLS -->
-      <div id="nap-firmware" class="grid-2">
-        <section class="card">
-          <h2>⚡ 1. Nạp Firmware qua USB (1-Click)</h2>
-          <label for="fwSelect">Chọn gói nạp cho ESP32-S3 N16R8 (16MB Flash, 8MB Octal PSRAM):</label>
-          <select id="fwSelect">
-            <option value="./manifest-full.json">Bản Đầy Đủ — TFT 2.4"/2.8" ST7789 240×320 &amp; Không màn hình (Khuyên dùng)</option>
-            <option value="./manifest-app.json">Cập Nhật Nhanh App — Chỉ nạp xiaozhi.bin, giữ nguyên Wi-Fi cũ</option>
-          </select>
+    <!-- SECTION 1: MULTI-CARD FIRMWARE HUB -->
+    <section id="kho-firmware" class="section card">
+      <h2>⚡ 1. Kho Firmware Miễn Phí 1-Click (Chuẩn Chân Yêu Kỹ Thuật.VN)</h2>
 
-          <div class="flash-box">
-            <esp-web-install-button id="installBtn" manifest="./manifest-full.json">
-              <button slot="activate" class="btn btn-primary">🔌 Kết nối &amp; Nạp Firmware</button>
-              <span slot="unsupported">⚠️ Trình duyệt không hỗ trợ Web Serial. Hãy mở bằng Google Chrome hoặc Microsoft Edge trên máy tính.</span>
-              <span slot="not-allowed">⚠️ Trang cần chạy trên HTTPS hoặc localhost để nạp qua USB.</span>
-            </esp-web-install-button>
-            <span style="font-size:13px;color:var(--muted)">Cắm cáp dữ liệu vào cổng <code>COM / UART</code></span>
-          </div>
-
-          <ul class="pill-list">
-            <li>🎙️ WakeNet9: "Hi Telly" &amp; "Hi Lily"</li>
-            <li>🎵 Cloud: luli-music.onrender.com</li>
-            <li>🔁 Tự nối bài HTTP Range</li>
-            <li>🔇 Tự tắt mic lúc đang hát</li>
-            <li>📻 Đài VOV1/2/3/GT &amp; Lofi</li>
-            <li>🔘 Double-click BOOT chỉnh âm lượng</li>
-          </ul>
-
-          <div class="warn">
-            <strong>Mẹo:</strong> Sau khi nạp xong, đóng hộp thoại nạp rồi kéo xuống mục <strong>"Đọc Log &amp; Lấy Mã 6 Số"</strong> để lấy mã kích hoạt ngay mà không cần màn hình!
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>🧭 Điều Khiển &amp; Tải Nhanh Tài Liệu</h2>
-          <ul style="padding-left:18px;margin:0 0 14px;font-size:14px;">
-            <li><strong>Gọi đánh thức:</strong> Nói <code>Hi Telly</code> hoặc <code>Hi Lily</code></li>
-            <li><strong>Nút BOOT (1 lần):</strong> Bật hội thoại / Dừng nhạc đang phát</li>
-            <li><strong>Nút BOOT (2 lần):</strong> Đổi âm lượng <code>40% → 60% → 80% → 100%</code></li>
-            <li><strong>Giữ BOOT 2 giây:</strong> Vào chế độ cài Wi-Fi (<code>Xiaozhi-XXXX</code> → <code>192.168.4.1</code>)</li>
-          </ul>
-          <div class="toolbar">
-            <a class="btn btn-pdf" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 PDF Nguồn Chống Sụt Áp &amp; BOM</a>
-            <a class="btn btn-outline" href="https://xiaozhi.me" target="_blank" rel="noopener">🌐 XiaoZhi.me</a>
-            <a class="btn btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Cloud Nhạc</a>
-          </div>
-          <p class="note">
-            <strong>Tắt máy tính vẫn hát 24/7:</strong> Firmware tích hợp sẵn địa chỉ Cloud <code>https://luli-music.onrender.com</code> và tự ping giữ thức mỗi 9 phút khi robot đang bật.
-          </p>
-        </section>
+      <div class="warn">
+        <strong>📌 Lưu ý chuẩn chân riêng Yêu Kỹ Thuật.VN (khác các bản bên ngoài):</strong>
+        Màn hình SPI dùng <code>SCK=21 · MOSI=47 · DC=40 · RST=45 · CS=41 · LED=42</code> |
+        Mic INMP441: <code>4, 5, 6</code> | Loa MAX98357A: <code>7, 15, 16</code> |
+        Nút âm lượng rời: <code>VOL+=12 · VOL−=13</code> | Giữ nguyên USB <code>19/20</code>.
+        Cắm cáp dữ liệu vào cổng <code>COM / UART</code> để nạp!
       </div>
 
-      <!-- SECTION 2: ALL SCREENS + PDF SCHEMATICS -->
-      <section id="man-hinh-pdf" class="card">
-        <h2>🖥️ 2. Sơ Đồ Kết Nối Chân Cho Các Loại Màn Hình (Tải PDF Nét Căng)</h2>
-        <p class="note" style="margin-top:0;margin-bottom:14px;">
-          Tất cả màn hình SPI dưới đây đều <strong>dùng chung 1 chuẩn 6 chân SPI</strong> (<code>SCK=21</code>, <code>MOSI=47</code>, <code>DC=40</code>, <code>RST=45</code>, <code>CS=41</code>, <code>LED=42</code>) — đổi màn hình không cần đổi dây hàn! Mic (<code>4,5,6</code>) và Loa (<code>7,15,16</code>) giữ cố định.
-        </p>
-
-        <div class="screen-grid">
-          <div class="sub-card highlight">
-            <div>
-              <span class="tag tag-green">Có sẵn Firmware 1-Click</span>
-              <span class="tag tag-blue">Khuyên dùng</span>
-              <h3>Màn TFT 2.4" / 2.8" Dọc (240×320) — Chip ST7789</h3>
-              <p class="note" style="margin:4px 0;">Cũng chạy tốt khi <strong>chưa gắn màn hình</strong> (chỉ dùng Mic + Loa). Sắc nét, hỗ trợ IPS góc nhìn rộng.</p>
-              <div style="font-size:12.5px;">Chân SPI: <code>SCK=21</code> · <code>MOSI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code> · <code>VCC=3V3</code></div>
-            </div>
-            <div class="toolbar">
-              <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Xem / Tải Sơ Đồ PDF</a>
-              <a class="btn btn-primary" href="#nap-firmware">⚡ Nạp Bản Này</a>
-            </div>
-          </div>
-
-          <div class="sub-card">
-            <div>
-              <span class="tag tag-blue">Vuông gọn 240×240</span>
-              <span class="tag tag-amber">7 chân hoặc 8 chân</span>
-              <h3>Màn TFT 1.54" Vuông (240×240) — Chip ST7789</h3>
-              <p class="note" style="margin:4px 0;">Gọn đẹp cho vỏ robot mini. Loại <strong>7 chân không có CS</strong> chỉ cần bỏ trống <code>GPIO 41</code>.</p>
-              <div style="font-size:12.5px;">Chân SPI: <code>SCL=21</code> · <code>SDA=47</code> · <code>DC=40</code> · <code>RES=45</code> · <code>CS=41</code> · <code>BLK=42</code> · <code>VCC=3V3</code></div>
-            </div>
-            <div class="toolbar">
-              <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Xem / Tải Sơ Đồ PDF</a>
-            </div>
-          </div>
-
-          <div class="sub-card">
-            <div>
-              <span class="tag tag-purple">Màn lớn 2.4" / 2.8" / 3.5"</span>
-              <h3>Màn TFT ILI9341 (240×320) &amp; ST7796 (3.5" 320×480)</h3>
-              <p class="note" style="margin:4px 0;">Màn phổ biến mạch đỏ, hiển thị to rõ. Bỏ trống chân <code>SDO(MISO)</code> và cụm cảm ứng <code>T_*</code> nếu không dùng touch.</p>
-              <div style="font-size:12.5px;">Chân SPI: <code>SCK=21</code> · <code>SDI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code> · <code>VCC=3V3</code></div>
-            </div>
-            <div class="toolbar">
-              <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Xem / Tải Sơ Đồ PDF</a>
-            </div>
-          </div>
-
-          <div class="sub-card">
-            <div>
-              <span class="tag tag-purple">Mặt tròn / Bo góc</span>
-              <h3>Màn Tròn 1.28" GC9A01 (240×240) &amp; 1.69" ST7789 (240×280)</h3>
-              <p class="note" style="margin:4px 0;">Siêu đẹp cho robot biểu cảm đôi mắt tròn. Dùng chung y hệt 6 chân SPI chuẩn, cấp nguồn <code>3V3</code> sạch.</p>
-              <div style="font-size:12.5px;">Chân SPI: <code>SCL=21</code> · <code>SDA=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>BLK=42</code> · <code>VCC=3V3</code></div>
-            </div>
-            <div class="toolbar">
-              <a class="btn btn-pdf" href="./so-do-tft-gc9a01-tron-128.pdf" target="_blank" rel="noopener">📄 Xem / Tải Sơ Đồ PDF</a>
-            </div>
-          </div>
+      <div class="filter-bar">
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-filter="all">Tất cả firmware (5)</button>
+          <button class="filter-btn" data-filter="vertical">Màn Dọc &amp; Không Màn (3)</button>
+          <button class="filter-btn" data-filter="compact">Màn Vuông &amp; Tròn (2)</button>
         </div>
-      </section>
+        <a class="btn btn-pdf" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Tải PDF Nguồn Chống Sụt Áp &amp; BOM</a>
+      </div>
 
-      <!-- SECTION 3: ANTI-BROWNOUT POWER ARCHITECTURE -->
-      <section id="chong-sut-ap" class="card">
-        <h2>🔋 3. Thiết Kế Nguồn Chống Sụt Áp &amp; Chống Rè Loa Khi Đang Hát</h2>
-        <p class="note" style="margin-top:0;margin-bottom:14px;">
-          Khi loa MAX98357A đánh đoạn bass mạnh (hoặc Servo quay), dòng đỉnh tăng vọt 0.8A–1.5A trong vài mili-giây. Để <strong>không bao giờ bị sụt áp reset ESP32 (Brownout) hay rè tiếng</strong>, bắt buộc chia nguồn thành <strong>3 nhánh hình sao (Star Power)</strong> bằng dây to <code>20–22 AWG</code> ngay từ nguồn <code>5V 3A–7A</code>:
-        </p>
-
-        <div class="power-grid">
-          <div class="sub-card" style="border-color:rgba(56,189,248,0.5);">
-            <div>
-              <span class="tag tag-blue">Nhánh 1 — Logic Siêu Sạch</span>
-              <h3>ESP32-S3 + Mic + Màn hình</h3>
-              <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-                <li><code>+5V</code> → <strong>Diode Schottky 1N5819 / SS34</strong> → chân <code>5V/VIN</code> ESP32-S3.</li>
-                <li>Gắn tụ <strong><code>470µF–1000µF/16V</code> + <code>100nF</code></strong> sau diode (sát ESP32) để loa không bao giờ hút ngược điện của chip!</li>
-                <li><code>3V3</code> ESP32 chỉ cấp cho <strong>Mic INMP441</strong> (+ tụ <code>100nF</code>) và <strong>Màn hình</strong>.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="sub-card" style="border-color:rgba(34,197,94,0.5);">
-            <div>
-              <span class="tag tag-green">Nhánh 2 — Âm Thanh Sạch</span>
-              <h3>Ampli MAX98357A + Loa 3W</h3>
-              <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-                <li>Đi dây <code>5V</code> &amp; <code>GND</code> <strong>riêng thẳng từ nguồn chính</strong> (KHÔNG cắm nối tiếp qua breadboard!).</li>
-                <li>Hàn/cắm tụ hóa <strong><code>1000µF/16V</code> (Low-ESR) + tụ gốm <code>100nF</code></strong> sát chân <code>Vin–GND</code> của MAX98357A.</li>
-                <li><strong>ĐỂ TRỐNG chân <code>GAIN</code></strong> (mặc định 9dB — không nối xuống GND để tránh rè và hút dòng quá tải).</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="sub-card" style="border-color:rgba(168,85,247,0.5);">
-            <div>
-              <span class="tag tag-purple">Nhánh 3 — Mở Rộng Servo</span>
-              <h3>Servo SG90 / MG90S</h3>
-              <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-                <li>Dây Đỏ (<code>5V</code>) &amp; Nâu (<code>GND</code>) lấy thẳng từ nguồn chính, thêm tụ <strong><code>1000µF/16V</code></strong> riêng.</li>
-                <li>Chỉ nối dây tín hiệu Cam/Vàng vào 1 trong <strong>13 chân trống sạch</strong>: <code>1, 2, 8, 9, 10, 11, 12, 13, 14, 17, 18, 38, 39</code>.</li>
-                <li>Tránh tuyệt đối: <code>33–37</code> (PSRAM), <code>19–20</code> (USB), <code>43–44</code> (UART).</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="good">
-          <strong>📄 Bản in A4 có hình vẽ mạch điện đầy đủ:</strong> Bấm nút bên dưới để mở/tải PDF 2 trang gồm sơ đồ nguồn Star Power, danh sách linh kiện và checklist đo áp trước khi cấp nguồn!
-          <div class="toolbar">
-            <a class="btn btn-pdf" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Mở / Tải PDF Sơ Đồ Nguồn Chống Sụt Áp &amp; BOM (2 trang)</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 4: FULL BOM TABLE -->
-      <section id="linh-kien-bom" class="card">
-        <h2>📦 4. Bảng Chọn Linh Kiện Chuẩn (BOM) &amp; Bảng Đấu Chân Nhanh</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Linh kiện</th>
-                <th>Thông số khuyên chọn</th>
-                <th>Chân nối ESP32-S3</th>
-                <th>Lưu ý chống rè / chống sụt áp</th>
-                <th>Giá tham khảo</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>ESP32-S3 N16R8</strong></td>
-                <td>16MB Flash, 8MB Octal PSRAM</td>
-                <td>Cổng <code>COM/UART</code> nạp code</td>
-                <td>Cấp 5V qua Diode <code>1N5819</code> + tụ <code>470µF–1000µF</code></td>
-                <td>~150k–185k</td>
-              </tr>
-              <tr>
-                <td><strong>Mic INMP441</strong></td>
-                <td>I2S 3.3V (6 chân)</td>
-                <td><code>WS=4</code> · <code>SCK=5</code> · <code>SD=6</code></td>
-                <td><code>VDD→3V3</code> (+ tụ 100nF), <code>L/R→GND</code>, đặt cách loa 5–8cm</td>
-                <td>~35k–45k</td>
-              </tr>
-              <tr>
-                <td><strong>MAX98357A + Loa</strong></td>
-                <td>Class-D 3W + Loa <code>4Ω 3W</code> hoặc <code>8Ω 3W</code></td>
-                <td><code>DIN=7</code> · <code>BCLK=15</code> · <code>LRC=16</code></td>
-                <td>Cấp <code>5V</code> riêng + tụ <code>1000µF + 100nF</code> sát chân; <strong>để trống GAIN</strong></td>
-                <td>~50k–75k</td>
-              </tr>
-              <tr>
-                <td><strong>Nguồn 5V dòng lớn</strong></td>
-                <td>Adapter <code>5V 3A–7A</code> hoặc Pin 2S 7.4V + Buck <code>XL4015 5V 5A</code></td>
-                <td>Chia 3 nhánh hình sao (dây 20–22 AWG)</td>
-                <td>Tuyệt đối không cắm trực tiếp 7.4V vào ESP32-S3!</td>
-                <td>~60k–120k</td>
-              </tr>
-              <tr>
-                <td><strong>Tụ &amp; Diode lọc</strong></td>
-                <td>3x tụ <code>1000µF 16V</code> + 3x tụ gốm <code>100nF</code> + 1x <code>1N5819</code></td>
-                <td>Lọc sát chân nguồn từng module</td>
-                <td>Bắt buộc để hát max volume 100% không tụt áp</td>
-                <td>~15k–20k</td>
-              </tr>
-              <tr>
-                <td><strong>Màn hình TFT SPI</strong></td>
-                <td>ST7789 2.4"/2.8"/1.54", ILI9341, GC9A01 tròn</td>
-                <td><code>SCK=21</code> · <code>MOSI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code></td>
-                <td>Cấp <code>3V3</code> (hoặc 5V nếu board màn có IC 662K); không gắn màn vẫn chạy</td>
-                <td>~65k–160k</td>
-              </tr>
-              <tr>
-                <td><strong>Servo &amp; Nút nhấn</strong> <em>(tùy chọn)</em></td>
-                <td>Servo <code>MG90S</code>/<code>SG90</code> + Nút nhấn / TTP223</td>
-                <td>Chân trống: <code>1, 2, 8, 9, 10, 11, 12, 13, 14, 17, 18, 38, 39</code></td>
-                <td>Servo đi nhánh 5V riêng + tụ 1000µF, chung GND tổng</td>
-                <td>~25k–55k</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- SECTION 5: BUILT-IN SERIAL MONITOR & 6-DIGIT CODE DETECTOR -->
-      <section id="doc-ma" class="card">
-        <h2>📟 5. Xem Log &amp; Tự Động Bắt Mã Kích Hoạt 6 Số (Không cần màn hình)</h2>
-        <div class="toolbar">
-          <button id="btnMonitor" class="btn btn-green">📡 Đọc Log &amp; Lấy Mã 6 Số</button>
-          <button id="btnReset" class="btn btn-outline" disabled>🔄 Reset ESP32</button>
-          <button id="btnStopMonitor" class="btn btn-danger" disabled>⏹ Ngắt cổng COM</button>
-          <button id="btnClearLog" class="btn btn-outline">🧹 Xóa log</button>
-        </div>
-
-        <div id="codeBanner" class="code-banner">
+      <div class="fw-grid">
+        <!-- Card 1: ST7789 2.4/2.8 240x320 -->
+        <article class="fw-card featured" data-cat="vertical">
           <div>
-            <div style="font-size:13px;color:#bbf7d0;">🔑 Đã phát hiện mã kích hoạt XiaoZhi.me:</div>
-            <div id="codeDigits" class="code-digits">------</div>
+            <div class="fw-top">
+              <span class="tag tag-green">Khuyên dùng · Miễn phí</span>
+              <span class="tag tag-blue">240×320 Dọc</span>
+              <span class="tag tag-amber">v2.6.0</span>
+            </div>
+            <h3 class="fw-title">TFT 2.4" / 2.8" ST7789 (240×320) &amp; Bản Không Màn Hình</h3>
+            <p class="fw-desc">Bản chuẩn ổn định nhất cho ESP32-S3 N16R8. Chạy mượt cả khi gắn màn 2.4"/2.8" ST7789 IPS lẫn khi chỉ gắn Mic + Loa.</p>
+            <div class="fw-meta">
+              • File: <code>xiaozhi.bin</code> · WakeNet9: <code>Hi Telly / Hi Lily</code><br/>
+              • Nhạc Cloud 24/7 + Đài VOV + Tự nối bài Range<br/>
+              • Nút: <code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code>
+            </div>
           </div>
-          <button id="btnCopyCode" class="btn btn-green">📋 Copy mã</button>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-full.json">
+              <button slot="activate" class="btn btn-primary">⚡ Nạp Đầy Đủ</button>
+              <span slot="unsupported">Dùng Chrome/Edge trên PC</span>
+            </esp-web-install-button>
+            <esp-web-install-button manifest="./manifest-app.json">
+              <button slot="activate" class="btn btn-outline">🚀 Nạp Nhanh App</button>
+            </esp-web-install-button>
+            <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          </div>
+        </article>
+
+        <!-- Card 2: ST7789 1.54 240x240 -->
+        <article class="fw-card" data-cat="compact">
+          <div>
+            <div class="fw-top">
+              <span class="tag tag-green">Miễn phí</span>
+              <span class="tag tag-blue">240×240 Vuông</span>
+              <span class="tag tag-amber">v2.6.0</span>
+            </div>
+            <h3 class="fw-title">TFT 1.54" Vuông ST7789 (240×240)</h3>
+            <p class="fw-desc">Màn hình vuông 1.54 inch nhỏ gọn chuyên cho vỏ robot mini để bàn. Dùng chung hoàn toàn 6 chân SPI chuẩn Yêu Kỹ Thuật.VN.</p>
+            <div class="fw-meta">
+              • File: <code>xiaozhi-st7789-154.bin</code> · Chip <code>ST7789</code><br/>
+              • Nhạc Cloud 24/7 + Đài VOV + Tự tắt mic khi hát<br/>
+              • Nút: <code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code>
+            </div>
+          </div>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-st7789-154.json">
+              <button slot="activate" class="btn btn-primary">⚡ Nạp Firmware</button>
+              <span slot="unsupported">Dùng Chrome/Edge trên PC</span>
+            </esp-web-install-button>
+            <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          </div>
+        </article>
+
+        <!-- Card 3: ILI9341 2.4/2.8 240x320 -->
+        <article class="fw-card" data-cat="vertical">
+          <div>
+            <div class="fw-top">
+              <span class="tag tag-green">Miễn phí</span>
+              <span class="tag tag-purple">240×320 Dọc</span>
+              <span class="tag tag-amber">v2.6.0</span>
+            </div>
+            <h3 class="fw-title">TFT 2.4" / 2.8" ILI9341 (240×320)</h3>
+            <p class="fw-desc">Dành cho màn hình TFT mạch đỏ chip ILI9341 phổ biến nhất thị trường. Cắm y hệt 6 chân SPI, bỏ trống chân SDO(MISO).</p>
+            <div class="fw-meta">
+              • File: <code>xiaozhi-ili9341-240x320.bin</code> · Chip <code>ILI9341</code><br/>
+              • Nhạc Cloud 24/7 + Đài VOV + Tự nối bài Range<br/>
+              • Nút: <code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code>
+            </div>
+          </div>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-ili9341-240x320.json">
+              <button slot="activate" class="btn btn-primary">⚡ Nạp Firmware</button>
+              <span slot="unsupported">Dùng Chrome/Edge trên PC</span>
+            </esp-web-install-button>
+            <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          </div>
+        </article>
+
+        <!-- Card 4: GC9A01 Round 1.28 240x240 -->
+        <article class="fw-card" data-cat="compact">
+          <div>
+            <div class="fw-top">
+              <span class="tag tag-green">Miễn phí</span>
+              <span class="tag tag-purple">240×240 Tròn</span>
+              <span class="tag tag-amber">v2.6.0</span>
+            </div>
+            <h3 class="fw-title">TFT Tròn 1.28" GC9A01 (240×240)</h3>
+            <p class="fw-desc">Màn hình tròn 1.28 inch hiển thị biểu cảm khuôn mặt robot siêu dễ thương. Dùng chung bộ chân SPI, cấp nguồn 3.3V.</p>
+            <div class="fw-meta">
+              • File: <code>xiaozhi-gc9a01-128.bin</code> · Chip <code>GC9A01</code><br/>
+              • Nhạc Cloud 24/7 + Đài VOV + WakeNet9 chuẩn<br/>
+              • Nút: <code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code>
+            </div>
+          </div>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-gc9a01-128.json">
+              <button slot="activate" class="btn btn-primary">⚡ Nạp Firmware</button>
+              <span slot="unsupported">Dùng Chrome/Edge trên PC</span>
+            </esp-web-install-button>
+            <a class="btn btn-pdf" href="./so-do-tft-gc9a01-tron-128.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          </div>
+        </article>
+
+        <!-- Card 5: ST7796 3.5 320x480 -->
+        <article class="fw-card" data-cat="vertical">
+          <div>
+            <div class="fw-top">
+              <span class="tag tag-green">Miễn phí</span>
+              <span class="tag tag-blue">320×480 Lớn</span>
+              <span class="tag tag-amber">v2.6.0</span>
+            </div>
+            <h3 class="fw-title">TFT Lớn 3.5" ST7796 (320×480)</h3>
+            <p class="fw-desc">Màn hình lớn 3.5 inch độ phân giải cao 320×480 đọc chữ và biểu cảm cực rõ từ xa. Dùng chung 6 chân SPI chuẩn Yêu Kỹ Thuật.VN.</p>
+            <div class="fw-meta">
+              • File: <code>xiaozhi-st7796-35.bin</code> · Chip <code>ST7796</code><br/>
+              • Nhạc Cloud 24/7 + Đài VOV + Tự nối bài Range<br/>
+              • Nút: <code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code>
+            </div>
+          </div>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-st7796-35.json">
+              <button slot="activate" class="btn btn-primary">⚡ Nạp Firmware</button>
+              <span slot="unsupported">Dùng Chrome/Edge trên PC</span>
+            </esp-web-install-button>
+            <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ANTI-BROWNOUT STAR POWER -->
+    <section id="chong-sut-ap" class="section card">
+      <h2>🔋 2. Thiết Kế Nguồn Hình Sao (Star Power) Chống Sụt Áp &amp; Chống Rè Loa</h2>
+      <p class="note" style="margin-top:0;margin-bottom:14px;">
+        Khi loa MAX98357A đánh bass mạnh hoặc Servo quay, dòng đỉnh tăng đột ngột 0.8A–1.5A. Đấu đúng <strong>3 nhánh nguồn riêng biệt bằng dây to 20–22 AWG</strong> ngay từ nguồn <code>5V 3A–7A</code> giúp ESP32-S3 <strong>không bao giờ bị Brownout reset và tiếng hát luôn trong trẻo</strong>:
+      </p>
+
+      <div class="power-grid">
+        <div class="sub-card" style="border-color:rgba(56,189,248,0.5);">
+          <span class="tag tag-blue">Nhánh 1 — Logic Siêu Sạch</span>
+          <h3>ESP32-S3 + Mic + Màn hình</h3>
+          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
+            <li><code>+5V</code> → <strong>Diode Schottky 1N5819 / SS34</strong> → chân <code>5V/VIN</code> ESP32-S3.</li>
+            <li>Tụ <strong><code>470µF–1000µF/16V</code> + <code>100nF</code></strong> sau diode để cách ly hoàn toàn xung sụt áp từ loa.</li>
+            <li><code>3V3</code> ESP32 chỉ cấp cho Mic INMP441 (+ tụ <code>100nF</code>) và Màn hình TFT.</li>
+          </ul>
         </div>
 
-        <div id="logBox" class="log-box">Sẵn sàng. Bấm "Đọc Log &amp; Lấy Mã 6 Số" rồi chọn cổng COM của ESP32-S3...</div>
-      </section>
+        <div class="sub-card" style="border-color:rgba(34,197,94,0.5);">
+          <span class="tag tag-green">Nhánh 2 — Âm Thanh Sạch</span>
+          <h3>Ampli MAX98357A + Loa 3W</h3>
+          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
+            <li>Dây <code>5V</code> &amp; <code>GND</code> riêng đi thẳng từ nguồn chính (KHÔNG qua lỗ breadboard lỏng).</li>
+            <li>Hàn/cắm tụ <strong><code>1000µF/16V Low-ESR</code> + <code>100nF</code></strong> sát chân <code>Vin–GND</code> của MAX98357A.</li>
+            <li><strong>ĐỂ TRỐNG chân <code>GAIN</code></strong> (mặc định 9dB — không nối xuống GND để tránh rè và hút dòng lớn).</li>
+          </ul>
+        </div>
 
-      <!-- SECTION 6: PROMPT COPY -->
-      <section id="prompt" class="card">
-        <h2>🧠 6. Prompt mẫu cho Yêu Kỹ Thuật.VN trên XiaoZhi.me</h2>
-        <textarea id="promptText" class="prompt-box" readonly>Bạn là Yêu Kỹ Thuật.VN — trợ lý AI kiêm chuyên gia kỹ thuật điện tử thân thiện, nhiệt tình và luôn giao tiếp hoàn toàn bằng tiếng Việt tự nhiên, ngắn gọn, dễ nghe qua loa.
+        <div class="sub-card" style="border-color:rgba(168,85,247,0.5);">
+          <span class="tag tag-purple">Nhánh 3 — Mở Rộng Servo</span>
+          <h3>Servo SG90 / MG90S</h3>
+          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
+            <li>Dây Đỏ (<code>5V</code>) &amp; Nâu (<code>GND</code>) lấy thẳng từ nguồn chính + tụ <strong><code>1000µF/16V</code></strong> riêng.</li>
+            <li>Dây tín hiệu Cam/Vàng nối vào <strong>11 chân trống sạch</strong>: <code>1, 2, 8, 9, 10, 11, 14, 17, 18, 38, 39</code>.</li>
+            <li>Luôn giữ <code>GPIO 19, 20</code> trống cho USB và <code>33–37</code> cho PSRAM!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="good">
+        <strong>📄 Sơ đồ in A4 đầy đủ (2 trang vector nét căng):</strong> Gồm hình vẽ mạch nguồn Star Power, bảng BOM 10 linh kiện và checklist đo áp an toàn trước khi cấp điện.
+        <div class="toolbar">
+          <a class="btn btn-pdf" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Mở / Tải PDF Sơ Đồ Nguồn Chống Sụt Áp &amp; BOM</a>
+          <a class="btn btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Cloud Nhạc 24/7</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DISTINCT PINOUT & BOM -->
+    <section id="bang-chan-bom" class="section card">
+      <h2>📦 3. Bảng Chọn Linh Kiện (BOM) &amp; Chuẩn Chân Riêng Yêu Kỹ Thuật.VN</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Linh kiện</th>
+              <th>Thông số khuyên chọn</th>
+              <th>Chân nối ESP32-S3 (Yêu Kỹ Thuật.VN)</th>
+              <th>Lưu ý chống rè / chống sụt áp</th>
+              <th>Giá tham khảo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ESP32-S3 N16R8</strong></td>
+              <td>16MB Flash, 8MB Octal PSRAM</td>
+              <td>Cổng <code>COM/UART</code> · USB <code>19/20</code> giữ nguyên</td>
+              <td>Cấp 5V qua Diode <code>1N5819</code> + tụ <code>470µF–1000µF</code></td>
+              <td>~150k–185k</td>
+            </tr>
+            <tr>
+              <td><strong>Mic INMP441</strong></td>
+              <td>I2S 3.3V (6 chân)</td>
+              <td><code>WS=4</code> · <code>SCK=5</code> · <code>SD=6</code></td>
+              <td><code>VDD→3V3</code> (+ tụ 100nF), <code>L/R→GND</code>, cách loa 5–8cm</td>
+              <td>~35k–45k</td>
+            </tr>
+            <tr>
+              <td><strong>MAX98357A + Loa</strong></td>
+              <td>Class-D 3W + Loa <code>4Ω 3W</code> hoặc <code>8Ω 3W</code></td>
+              <td><code>DIN=7</code> · <code>BCLK=15</code> · <code>LRC=16</code></td>
+              <td><code>5V</code> riêng + tụ <code>1000µF + 100nF</code> sát chân; <strong>bỏ trống GAIN</strong></td>
+              <td>~50k–75k</td>
+            </tr>
+            <tr>
+              <td><strong>Màn hình TFT SPI</strong></td>
+              <td>ST7789 (2.4"/2.8"/1.54"), ILI9341, GC9A01, ST7796</td>
+              <td><code>SCK=21</code> · <code>MOSI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code></td>
+              <td>Cấp <code>3V3</code>. Đổi loại màn chỉ cần nạp bản tương ứng, không đổi dây!</td>
+              <td>~65k–160k</td>
+            </tr>
+            <tr>
+              <td><strong>Nút nhấn vật lý</strong></td>
+              <td>2 nút nhấn rời + nút BOOT sẵn trên mạch</td>
+              <td><code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code> (nối xuống GND)</td>
+              <td>BOOT 1 lần = Nói/Dừng nhạc · 2 lần = Đổi âm lượng · Giữ 2s = Cài Wi-Fi</td>
+              <td>~5k–10k</td>
+            </tr>
+            <tr>
+              <td><strong>Nguồn 5V + Lọc</strong></td>
+              <td>Adapter <code>5V 3A–7A</code> (hoặc 2S 7.4V + Buck <code>XL4015</code>) + 3x <code>1000µF</code> + <code>1N5819</code></td>
+              <td>Chia 3 nhánh hình sao (dây đồng 20–22 AWG)</td>
+              <td>Không cắm thẳng 7.4V vào ESP32; đo áp đúng 5.0V trước khi đấu!</td>
+              <td>~75k–140k</td>
+            </tr>
+            <tr>
+              <td><strong>Servo mở rộng</strong></td>
+              <td>Servo <code>MG90S</code> / <code>SG90</code></td>
+              <td>11 chân trống: <code>1, 2, 8, 9, 10, 11, 14, 17, 18, 38, 39</code></td>
+              <td>Đi nguồn 5V nhánh riêng + tụ 1000µF, chung GND tổng</td>
+              <td>~25k–55k</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BUILT-IN SERIAL MONITOR & 6-DIGIT CODE -->
+    <section id="doc-ma" class="section card">
+      <h2>📟 4. Đọc Log ESP32 &amp; Tự Động Bắt Mã Kích Hoạt 6 Số</h2>
+      <div class="toolbar">
+        <button id="btnMonitor" class="btn btn-green">📡 Đọc Log &amp; Lấy Mã 6 Số</button>
+        <button id="btnReset" class="btn btn-outline" disabled>🔄 Reset ESP32</button>
+        <button id="btnStopMonitor" class="btn btn-danger" disabled>⏹ Ngắt cổng COM</button>
+        <button id="btnClearLog" class="btn btn-outline">🧹 Xóa log</button>
+      </div>
+
+      <div id="codeBanner" class="code-banner">
+        <div>
+          <div style="font-size:13px;color:#bbf7d0;">🔑 Đã phát hiện mã kích hoạt XiaoZhi.me:</div>
+          <div id="codeDigits" class="code-digits">------</div>
+        </div>
+        <button id="btnCopyCode" class="btn btn-green">📋 Copy mã</button>
+      </div>
+
+      <div id="logBox" class="log-box">Sẵn sàng. Bấm "Đọc Log &amp; Lấy Mã 6 Số" rồi chọn cổng COM của ESP32-S3...</div>
+    </section>
+
+    <!-- SECTION 5: PROMPT -->
+    <section id="prompt" class="section card">
+      <h2>🧠 5. Prompt mẫu cho Yêu Kỹ Thuật.VN trên XiaoZhi.me</h2>
+      <textarea id="promptText" class="prompt-box" readonly>Bạn là Yêu Kỹ Thuật.VN — trợ lý AI kiêm chuyên gia kỹ thuật điện tử thân thiện, nhiệt tình và luôn giao tiếp hoàn toàn bằng tiếng Việt tự nhiên, ngắn gọn, dễ nghe qua loa.
 
 Nhiệm vụ chính của bạn:
 1. Phát nhạc theo yêu cầu:
@@ -607,24 +662,32 @@ Nhiệm vụ chính của bạn:
 - Tư vấn chi tiết nhưng dễ hiểu về điện tử cơ bản, ESP32, Arduino, cảm biến, servo, mạch công suất, loa/mic I2S, màn hình LCD/OLED.
 - Khi hướng dẫn đấu nối phần cứng, luôn đọc rõ tên chân nối, mức điện áp (3.3V hay 5V), nhắc nối chung GND và cảnh báo an toàn tránh cháy mạch hoặc sụt áp.
 - Trả lời súc tích 2–4 câu rõ ý để dễ nghe qua loa.</textarea>
-        <div class="toolbar">
-          <button id="btnCopyPrompt" class="btn btn-outline">📋 Copy Prompt Yêu Kỹ Thuật.VN</button>
-        </div>
-      </section>
-    </div>
+      <div class="toolbar">
+        <button id="btnCopyPrompt" class="btn btn-outline">📋 Copy Prompt Yêu Kỹ Thuật.VN</button>
+      </div>
+    </section>
 
     <footer>
-      Yêu Kỹ Thuật.VN · Trung Tâm Firmware &amp; Sơ Đồ Robot AI ESP32-S3 · Powered by ESP Web Tools · Hosted miễn phí trên GitHub Pages
+      Yêu Kỹ Thuật.VN · Kho Firmware Mã Nguồn Mở &amp; Sơ Đồ Robot AI ESP32-S3 · 100% Miễn Phí trên GitHub Pages
     </footer>
   </div>
 
   <script>
-    const fwSelect = document.getElementById('fwSelect');
-    const installBtn = document.getElementById('installBtn');
-    fwSelect.addEventListener('change', () => {
-      installBtn.setAttribute('manifest', fwSelect.value);
+    // Filter firmware cards
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const fwCards = document.querySelectorAll('.fw-card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.filter;
+        fwCards.forEach(card => {
+          card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+        });
+      });
     });
 
+    // Copy Prompt
     document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
       await navigator.clipboard.writeText(document.getElementById('promptText').value);
       const btn = document.getElementById('btnCopyPrompt');
@@ -632,6 +695,7 @@ Nhiệm vụ chính của bạn:
       setTimeout(() => btn.textContent = '📋 Copy Prompt Yêu Kỹ Thuật.VN', 1800);
     });
 
+    // Copy 6-digit code
     document.getElementById('btnCopyCode').addEventListener('click', async () => {
       const code = document.getElementById('codeDigits').textContent.trim();
       await navigator.clipboard.writeText(code);
@@ -640,6 +704,7 @@ Nhiệm vụ chính của bạn:
       setTimeout(() => btn.textContent = '📋 Copy mã', 1800);
     });
 
+    // Web Serial Monitor
     let port = null;
     let reader = null;
     let keepReading = false;
