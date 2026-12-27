@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOAT AI Robot — Nạp Firmware ESP32-S3 Trực Tuyến</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 780px) {
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+      }
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .flash-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+    }
+    esp-web-install-button button,
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    esp-web-install-button button:hover,
+    .btn:hover { opacity: 0.92; }
+    esp-web-install-button button:active,
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+    }
+    .btn-outline {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pill-list li {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .code-banner {
+      display: none;
+      margin: 12px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .code-banner.show { display: flex; }
+    .code-digits {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: #4ade80;
+    }
+    .log-box {
+      width: 100%;
+      height: 220px;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1e293b;
+      text-align: left;
+    }
+    th { color: var(--accent); font-weight: 600; }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .warn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .prompt-box {
+      width: 100%;
+      min-height: 120px;
+      background: #020617;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">ESP32-S3 N16R8 · v2.6.0 Cloud Music v2</div>
+      <h1>🤖 GOAT AI Robot — Web Flasher</h1>
+      <p class="subtitle">Nạp firmware trực tiếp trên trình duyệt Chrome / Edge · Tiếng Việt · Hát nhạc Cloud 24/7 · WakeNet9 "Hi Telly" &amp; "Hi Lily"</p>
+    </header>
+
+    <div class="grid">
+      <div class="grid-2">
+        <!-- Flash Card -->
+        <section class="card">
+          <h2>⚡ 1. Nạp Firmware qua USB</h2>
+          <label for="fwSelect">Chọn chế độ nạp cho ESP32-S3 N16R8 (16MB Flash, 8MB PSRAM):</label>
+          <select id="fwSelect">
+            <option value="./manifest-full.json">Bản Đầy Đủ (Khuyên dùng cho mạch mới / chuyển từ firmware khác)</option>
+            <option value="./manifest-app.json">Cập Nhật Nhanh App (Chỉ nạp xiaozhi.bin, giữ nguyên Wi-Fi cũ)</option>
+          </select>
+
+          <div class="flash-box">
+            <esp-web-install-button id="installBtn" manifest="./manifest-full.json">
+              <button slot="activate" class="btn btn-primary">🔌 Kết nối &amp; Nạp Firmware</button>
+              <span slot="unsupported">⚠️ Trình duyệt không hỗ trợ Web Serial. Hãy mở bằng Google Chrome hoặc Microsoft Edge trên máy tính.</span>
+              <span slot="not-allowed">⚠️ Trang cần chạy trên HTTPS hoặc localhost để nạp qua USB.</span>
+            </esp-web-install-button>
+            <span style="font-size:13px;color:var(--muted)">Cắm cáp dữ liệu vào cổng <code>COM / UART</code></span>
+          </div>
+
+          <ul class="pill-list">
+            <li>🎙️ WakeNet9: "Hi Telly" &amp; "Hi Lily"</li>
+            <li>🎵 Cloud: luli-music.onrender.com</li>
+            <li>🔁 Tự nối bài HTTP Range</li>
+            <li>🔇 Tự tắt mic lúc đang hát</li>
+            <li>📻 Đài VOV1/2/3/GT &amp; Lofi</li>
+            <li>🔘 Double-click BOOT chỉnh âm lượng</li>
+          </ul>
+
+          <div class="warn">
+            <strong>Mẹo:</strong> Nếu nạp xong muốn xem mã kích hoạt 6 số, hãy đóng hộp thoại nạp rồi bấm nút <strong>"Đọc Log &amp; Lấy Mã 6 Số"</strong> ngay bên dưới!
+          </div>
+        </section>
+
+        <!-- Quick Links & Controls -->
+        <section class="card">
+          <h2>🧭 2. Điều Khiển &amp; Liên Kết Nhanh</h2>
+          <ul style="padding-left:18px;margin:0 0 14px;font-size:14px;">
+            <li><strong>Gọi đánh thức:</strong> Nói <code>Hi Telly</code> hoặc <code>Hi Lily</code></li>
+            <li><strong>Nút BOOT (1 lần):</strong> Bật hội thoại / Dừng nhạc đang phát</li>
+            <li><strong>Nút BOOT (2 lần):</strong> Đổi âm lượng <code>40% → 60% → 80% → 100%</code></li>
+            <li><strong>Giữ BOOT 2 giây:</strong> Vào chế độ cài Wi-Fi (<code>Xiaozhi-XXXX</code> → <code>192.168.4.1</code>)</li>
+          </ul>
+          <div class="toolbar">
+            <a class="btn btn-outline" href="https://xiaozhi.me" target="_blank" rel="noopener">🌐 Mở XiaoZhi.me</a>
+            <a class="btn btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Server Nhạc</a>
+          </div>
+          <p class="note">
+            <strong>Tắt máy tính vẫn hát:</strong> Firmware đã gắn sẵn địa chỉ Cloud <code>https://luli-music.onrender.com</code> và tự ping giữ server thức mỗi 9 phút khi robot đang bật.
+          </p>
+        </section>
+      </div>
+
+      <!-- Built-in Serial Monitor & 6-digit code detector -->
+      <section class="card">
+        <h2>📟 3. Xem Log &amp; Tự Động Bắt Mã Kích Hoạt 6 Số (Không cần màn hình)</h2>
+        <div class="toolbar">
+          <button id="btnMonitor" class="btn btn-green">📡 Đọc Log &amp; Lấy Mã 6 Số</button>
+          <button id="btnReset" class="btn btn-outline" disabled>🔄 Reset ESP32</button>
+          <button id="btnStopMonitor" class="btn btn-danger" disabled>⏹ Ngắt cổng COM</button>
+          <button id="btnClearLog" class="btn btn-outline">🧹 Xóa log</button>
+        </div>
+
+        <div id="codeBanner" class="code-banner">
+          <div>
+            <div style="font-size:13px;color:#bbf7d0;">🔑 Đã phát hiện mã kích hoạt XiaoZhi.me:</div>
+            <div id="codeDigits" class="code-digits">------</div>
+          </div>
+          <button id="btnCopyCode" class="btn btn-green">📋 Copy mã</button>
+        </div>
+
+        <div id="logBox" class="log-box">Sẵn sàng. Bấm "Đọc Log &amp; Lấy Mã 6 Số" rồi chọn cổng COM của ESP32-S3...</div>
+      </section>
+
+      <!-- Wiring Diagram Table -->
+      <section class="card">
+        <h2>🔌 4. Sơ Đồ Đấu Chân ESP32-S3 N16R8 (bread-compact-wifi-lcd)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Linh kiện</th>
+              <th>Chân nối vào ESP32-S3</th>
+              <th>Nguồn &amp; Lưu ý</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mic INMP441</strong></td>
+              <td><code>WS=4</code> · <code>SCK=5</code> · <code>SD=6</code></td>
+              <td><code>VDD → 3V3</code> · <code>GND, L/R → GND</code></td>
+            </tr>
+            <tr>
+              <td><strong>Loa MAX98357A</strong></td>
+              <td><code>DIN=7</code> · <code>BCLK=15</code> · <code>LRC=16</code></td>
+              <td><code>Vin → 5V</code> (nên gắn thêm tụ 470–1000µF ở Vin-GND, không nối GAIN xuống GND)</td>
+            </tr>
+            <tr>
+              <td><strong>TFT 2.4" ST7789</strong> <em>(tùy chọn)</em></td>
+              <td><code>SCK=21</code> · <code>MOSI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code></td>
+              <td><code>VCC → 3V3</code> · Không gắn màn vẫn chạy bình thường</td>
+            </tr>
+            <tr>
+              <td><strong>Nút BOOT / LED RGB</strong></td>
+              <td><code>BOOT=0</code> · <code>LED=48</code></td>
+              <td>Có sẵn trên mạch DevKit</td>
+            </tr>
+            <tr>
+              <td><strong>Chân trống độ Servo / Nút</strong></td>
+              <td><code>GPIO 1, 2, 8, 9, 10, 11, 12, 13, 14, 17, 18, 38, 39</code></td>
+              <td>Servo cấp nguồn <code>5V</code> trực tiếp từ adapter (chung <code>GND</code> với ESP32). Tránh <code>33–37</code> (PSRAM).</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- System Prompt Copy Card -->
+      <section class="card">
+        <h2>🧠 5. Prompt mẫu cho GOAT trên XiaoZhi.me</h2>
+        <textarea id="promptText" class="prompt-box" readonly>Bạn là GOAT — trợ lý AI kiêm chuyên gia kỹ thuật điện tử thân thiện, nhiệt tình và luôn giao tiếp hoàn toàn bằng tiếng Việt tự nhiên, ngắn gọn, dễ nghe qua loa.
+
+Nhiệm vụ chính của bạn:
+1. Phát nhạc theo yêu cầu:
+- Khi người dùng yêu cầu mở nhạc, phát bài hát, nhạc trẻ, bolero, remix hay lofi, hãy gọi ngay công cụ phát nhạc (self.music.play, self.music.online hoặc self.music.youtube) hoặc mở đài VOV bằng self.music.play_radio.
+- Chỉ trả lời xác nhận thật ngắn gọn 1 câu (ví dụ: "OK, GOAT mở bài này cho bạn ngay nhé!") để nhạc phát lên liền.
+- Khi người dùng yêu cầu dừng nhạc, gọi ngay self.music.stop.
+
+2. Hướng dẫn làm mạch và dự án điện tử:
+- Tư vấn chi tiết nhưng dễ hiểu về điện tử cơ bản, ESP32, Arduino, cảm biến, servo, mạch công suất, loa/mic I2S, màn hình LCD/OLED.
+- Khi hướng dẫn đấu nối phần cứng, luôn đọc rõ tên chân nối, mức điện áp (3.3V hay 5V), nhắc nối chung GND và cảnh báo an toàn tránh cháy mạch hoặc sụt áp.
+- Trả lời súc tích 2–4 câu rõ ý để dễ nghe qua loa.</textarea>
+        <div class="toolbar">
+          <button id="btnCopyPrompt" class="btn btn-outline">📋 Copy Prompt GOAT</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      GOAT / Lu Li ESP32-S3 Web Flasher · Powered by ESP Web Tools · Hosted miễn phí trên GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    const fwSelect = document.getElementById('fwSelect');
+    const installBtn = document.getElementById('installBtn');
+    fwSelect.addEventListener('change', () => {
+      installBtn.setAttribute('manifest', fwSelect.value);
+    });
+
+    // Copy Prompt
+    document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('promptText').value);
+      const btn = document.getElementById('btnCopyPrompt');
+      btn.textContent = '✅ Đã copy Prompt!';
+      setTimeout(() => btn.textContent = '📋 Copy Prompt GOAT', 1800);
+    });
+
+    // Copy 6-digit code
+    document.getElementById('btnCopyCode').addEventListener('click', async () => {
+      const code = document.getElementById('codeDigits').textContent.trim();
+      await navigator.clipboard.writeText(code);
+      const btn = document.getElementById('btnCopyCode');
+      btn.textContent = '✅ Đã copy!';
+      setTimeout(() => btn.textContent = '📋 Copy mã', 1800);
+    });
+
+    // Built-in Web Serial Monitor + Activation Code detector
+    let port = null;
+    let reader = null;
+    let keepReading = false;
+    let recentLines = '';
+    const logBox = document.getElementById('logBox');
+    const btnMonitor = document.getElementById('btnMonitor');
+    const btnReset = document.getElementById('btnReset');
+    const btnStop = document.getElementById('btnStopMonitor');
+    const codeBanner = document.getElementById('codeBanner');
+    const codeDigits = document.getElementById('codeDigits');
+
+    function appendLog(text) {
+      logBox.textContent += text;
+      if (logBox.textContent.length > 35000) {
+        logBox.textContent = logBox.textContent.slice(-25000);
+      }
+      logBox.scrollTop = logBox.scrollHeight;
+
+      recentLines = (recentLines + text).slice(-600);
+      const match = recentLines.match(/(?:xiaozhi\.me|kich hoat|activation)[^\d]{0,40}(\d{6})\b/i)
+        || recentLines.match(/\r?\n(\d{6})\r?\n/);
+      if (match) {
+        codeDigits.textContent = match[1];
+        codeBanner.classList.add('show');
+      }
+    }
+
+    async function resetEsp32() {
+      if (!port) return;
+      try {
+        await port.setSignals({ dataTerminalReady: false, requestToSend: true });
+        await new Promise(r => setTimeout(r, 150));
+        await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+      } catch (e) {
+        appendLog('\n[Reset error] ' + e.message + '\n');
+      }
+    }
+
+    async function stopMonitor() {
+      keepReading = false;
+      try { if (reader) await reader.cancel(); } catch {}
+      try { if (port) await port.close(); } catch {}
+      reader = null;
+      port = null;
+      btnMonitor.disabled = false;
+      btnReset.disabled = true;
+      btnStop.disabled = true;
+      appendLog('\n--- Đã ngắt kết nối cổng COM ---\n');
+    }
+
+    btnMonitor.addEventListener('click', async () => {
+      if (!('serial' in navigator)) {
+        alert('Trình duyệt không hỗ trợ Web Serial. Hãy mở bằng Chrome hoặc Edge trên máy tính.');
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        btnMonitor.disabled = true;
+        btnReset.disabled = false;
+        btnStop.disabled = false;
+        logBox.textContent = '=== Đã kết nối cổng COM (115200 baud) ===\n';
+        recentLines = '';
+        codeBanner.classList.remove('show');
+        keepReading = true;
+        await resetEsp32();
+
+        const decoder = new TextDecoderStream();
+        const inputDone = port.readable.pipeTo(decoder.writable);
+        reader = decoder.readable.getReader();
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) appendLog(value);
+        }
+        await inputDone.catch(() => {});
+      } catch (err) {
+        appendLog('\n[Lỗi kết nối COM] ' + err.message + '\n');
+        await stopMonitor();
+      }
+    });
+
+    btnReset.addEventListener('click', resetEsp32);
+    btnStop.addEventListener('click', stopMonitor);
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      logBox.textContent = '';
+      recentLines = '';
+      codeBanner.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

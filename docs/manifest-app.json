@@ -1,0 +1,13 @@
+{
+  "name": "GOAT AI Robot — Cập Nhật Nhanh App (Giữ Wi-Fi)",
+  "version": "2.6.0-goat-cloud-v2",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "xiaozhi.bin", "offset": 131072 }
+      ]
+    }
+  ]
+}
