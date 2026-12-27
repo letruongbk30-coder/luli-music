@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-Xiaozhi ESP32-S3 Vietnamese Music & Radio Server.
+Xiaozhi ESP32-S3 GOAT / Lu Li Cloud Music & Radio Server.
 
-Searches YouTube / Vietnamese music via yt-dlp and live VOV radio stations,
-transcoding on-the-fly with ffmpeg into mono 24kHz 60ms Ogg Opus streams
-compatible with XiaoZhi ESP32's built-in OggDemuxer and AudioService.
+Features:
+- Multi-source search: Personal uploaded songs -> YouTube (yt-dlp IPv4 + Invidious/Piped fallback)
+  -> SoundCloud (auto-skips 30s Go+ previews) -> Live VOV Radio & Lofi.
+- Background ffmpeg transcoding into mono 24kHz 60ms Ogg Opus (~40kbps) with on-disk cache
+  and full HTTP Range (206 Partial Content) resume so ESP32-S3 never cuts off mid-song.
+- Built-in web UI for testing tracks, radio stations, and uploading personal audio files.
 """
 
 import argparse
@@ -12,6 +15,7 @@ import base64
 import html
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -20,16 +24,33 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
+import urllib.error
 import urllib.parse
+import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Optional
 
 DEFAULT_PORT = int(os.environ.get("PORT", "8080"))
-TRACK_CACHE_TTL_SEC = 1800  # 30 minutes
-MAX_CACHE_ITEMS = 64
+TRACK_CACHE_TTL_SEC = 3600  # 60 minutes
+MAX_CACHE_ITEMS = 48
+MAX_DISK_CACHE_BYTES = 45 * 1024 * 1024  # 45 MB LRU cache in /tmp
+OGG_CACHE_DIR = Path(tempfile.gettempdir()) / "luli_ogg_cache"
+SONGS_DIR = Path(__file__).with_name("songs")
 _COOKIES_FILE_PATH: Optional[str] = None
+
+INVIDIOUS_INSTANCES = [
+    "https://inv.nadeko.net",
+    "https://invidious.nerdvpn.de",
+    "https://yewtu.be",
+]
+
+PIPED_INSTANCES = [
+    "https://pipedapi.kavin.rocks",
+    "https://api.piped.private.coffee",
+]
 
 RADIO_STATIONS: dict[str, dict[str, str]] = {
     "vov1": {
@@ -54,7 +75,7 @@ RADIO_STATIONS: dict[str, dict[str, str]] = {
     },
     "lofi": {
         "title": "Nhạc Lofi Chill 24/7",
-        "yt_query": "lofi hip hop radio beats to relax study to",
+        "yt_query": "lofi hip hop beats to relax study",
     },
 }
 
@@ -85,40 +106,197 @@ RADIO_ALIASES: dict[str, str] = {
 }
 
 
+def normalize_text(text: str) -> str:
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    text = text.replace("đ", "d")
+    text = re.sub(r"[^a-z0-9]+", " ", text).strip()
+    return text
+
+
+class TranscodeJob:
+    """Runs ffmpeg once per track, writing Ogg Opus to disk so multiple/resumed readers can seek."""
+
+    def __init__(self, token: str, title: str, source_url: str,
+                 http_headers: Optional[dict[str, str]] = None,
+                 is_live: bool = False, duration: int = 0,
+                 source_name: str = "online") -> None:
+        self.token = token
+        self.title = title
+        self.source_url = source_url
+        self.http_headers = http_headers or {}
+        self.is_live = is_live
+        self.duration = duration
+        self.source_name = source_name
+        self.created_at = time.time()
+
+        OGG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        self.final_path = OGG_CACHE_DIR / f"{token}.ogg"
+        self.part_path = OGG_CACHE_DIR / f"{token}.ogg.part"
+
+        self.cond = threading.Condition()
+        self.started = False
+        self.done = False
+        self.error: Optional[str] = None
+        self.bytes_written = 0
+
+    def ensure_started(self, ffmpeg_path: str) -> None:
+        with self.cond:
+            if self.started or self.done:
+                return
+            self.started = True
+        thread = threading.Thread(target=self._run, args=(ffmpeg_path,), daemon=True)
+        thread.start()
+
+    def _run(self, ffmpeg_path: str) -> None:
+        cmd = build_ffmpeg_command(
+            ffmpeg_path,
+            self.source_url,
+            self.http_headers,
+            is_live=self.is_live,
+        )
+        print(f"[TRANSCODE] Bắt đầu ({self.source_name}): {self.title}", flush=True)
+        proc = None
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                bufsize=0,
+            )
+            assert proc.stdout is not None
+            with open(self.part_path, "wb") as out_f:
+                while True:
+                    chunk = proc.stdout.read(4096)
+                    if not chunk:
+                        break
+                    out_f.write(chunk)
+                    out_f.flush()
+                    with self.cond:
+                        self.bytes_written += len(chunk)
+                        self.cond.notify_all()
+            ret = proc.wait(timeout=10)
+            err_text = ""
+            if proc.stderr:
+                err_text = proc.stderr.read().decode("utf-8", errors="replace").strip()
+            if self.bytes_written > 0:
+                try:
+                    os.replace(self.part_path, self.final_path)
+                except OSError:
+                    pass
+                print(
+                    f"[TRANSCODE] Hoàn tất: {self.title} ({self.bytes_written / 1024:.1f} KB, rc={ret})",
+                    flush=True,
+                )
+            else:
+                self.error = err_text or f"ffmpeg thoát mã lỗi {ret}"
+                print(f"[FFMPEG] Lỗi: {self.error}", file=sys.stderr, flush=True)
+        except Exception as exc:
+            with self.cond:
+                self.error = str(exc)
+            print(f"[FFMPEG] Ngoại lệ: {exc}", file=sys.stderr, flush=True)
+        finally:
+            if proc is not None:
+                if proc.poll() is None:
+                    proc.terminate()
+                if proc.stdout:
+                    proc.stdout.close()
+                if proc.stderr:
+                    proc.stderr.close()
+            with self.cond:
+                self.done = True
+                self.cond.notify_all()
+            prune_disk_cache()
+
+    def current_file_path(self) -> Path:
+        if self.final_path.is_file():
+            return self.final_path
+        return self.part_path
+
+
+def prune_disk_cache() -> None:
+    if not OGG_CACHE_DIR.is_dir():
+        return
+    try:
+        files = [
+            p for p in OGG_CACHE_DIR.iterdir()
+            if p.is_file() and p.suffix == ".ogg"
+        ]
+        files.sort(key=lambda p: p.stat().st_mtime)
+        total = sum(p.stat().st_size for p in files)
+        while total > MAX_DISK_CACHE_BYTES and len(files) > 2:
+            victim = files.pop(0)
+            size = victim.stat().st_size
+            try:
+                victim.unlink(missing_ok=True)
+                total -= size
+            except OSError:
+                break
+    except OSError:
+        pass
+
+
 class TrackCache:
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._items: dict[str, dict[str, Any]] = {}
+        self._items: dict[str, TranscodeJob] = {}
+        self._query_index: dict[str, str] = {}
 
     def put(self, title: str, source_url: str, http_headers: Optional[dict[str, str]] = None,
-            is_live: bool = False, duration: int = 0) -> str:
+            is_live: bool = False, duration: int = 0, source_name: str = "online",
+            cache_key: Optional[str] = None) -> TranscodeJob:
         token = secrets.token_hex(8)
+        job = TranscodeJob(
+            token=token,
+            title=title,
+            source_url=source_url,
+            http_headers=http_headers,
+            is_live=is_live,
+            duration=duration,
+            source_name=source_name,
+        )
         now = time.time()
         with self._lock:
             self._prune_locked(now)
-            self._items[token] = {
-                "title": title,
-                "source_url": source_url,
-                "http_headers": http_headers or {},
-                "is_live": is_live,
-                "duration": duration,
-                "created_at": now,
-            }
-        return token
+            self._items[token] = job
+            if cache_key and not is_live:
+                self._query_index[cache_key] = token
+        return job
 
-    def get(self, token: str) -> Optional[dict[str, Any]]:
+    def get(self, token: str) -> Optional[TranscodeJob]:
         now = time.time()
         with self._lock:
             self._prune_locked(now)
             return self._items.get(token)
 
+    def get_by_query(self, cache_key: str) -> Optional[TranscodeJob]:
+        now = time.time()
+        with self._lock:
+            self._prune_locked(now)
+            token = self._query_index.get(cache_key)
+            if not token:
+                return None
+            job = self._items.get(token)
+            if job and job.error is None:
+                return job
+            return None
+
     def _prune_locked(self, now: float) -> None:
-        expired = [k for k, v in self._items.items() if now - v["created_at"] > TRACK_CACHE_TTL_SEC]
+        expired = [k for k, v in self._items.items() if now - v.created_at > TRACK_CACHE_TTL_SEC]
         for k in expired:
-            del self._items[k]
+            job = self._items.pop(k, None)
+            if job:
+                job.final_path.unlink(missing_ok=True)
+                job.part_path.unlink(missing_ok=True)
         while len(self._items) >= MAX_CACHE_ITEMS:
-            oldest_key = min(self._items, key=lambda k: self._items[k]["created_at"])
-            del self._items[oldest_key]
+            oldest_key = min(self._items, key=lambda k: self._items[k].created_at)
+            job = self._items.pop(oldest_key, None)
+            if job:
+                job.final_path.unlink(missing_ok=True)
+                job.part_path.unlink(missing_ok=True)
+        stale_q = [q for q, tok in self._query_index.items() if tok not in self._items]
+        for q in stale_q:
+            del self._query_index[q]
 
 
 TRACK_CACHE = TrackCache()
@@ -198,7 +376,151 @@ def get_cookies_file() -> Optional[str]:
     return None
 
 
-def _run_yt_dlp_search(search_target: str, allow_live: bool) -> Optional[dict[str, Any]]:
+def list_local_songs() -> list[dict[str, str]]:
+    if not SONGS_DIR.is_dir():
+        return []
+    supported = {".mp3", ".ogg", ".opus", ".m4a", ".wav", ".flac", ".webm"}
+    songs = []
+    for p in sorted(SONGS_DIR.iterdir()):
+        if p.is_file() and p.suffix.lower() in supported:
+            songs.append({"name": p.stem, "filename": p.name, "path": str(p)})
+    return songs
+
+
+def find_local_song(query: str) -> Optional[dict[str, Any]]:
+    q_norm = normalize_text(query)
+    if not q_norm:
+        return None
+    q_words = set(q_norm.split())
+    best: Optional[tuple[float, dict[str, str]]] = None
+    for song in list_local_songs():
+        s_norm = normalize_text(song["name"])
+        if not s_norm:
+            continue
+        if q_norm in s_norm or s_norm in q_norm:
+            score = 1.0
+        else:
+            s_words = set(s_norm.split())
+            overlap = len(q_words & s_words)
+            score = overlap / max(len(q_words), 1)
+        if score >= 0.7 and (best is None or score > best[0]):
+            best = (score, song)
+    if best is None:
+        return None
+    song = best[1]
+    return {
+        "title": song["name"],
+        "source_url": song["path"],
+        "http_headers": {},
+        "is_live": False,
+        "duration": 0,
+        "source_name": "cloud_library",
+    }
+
+
+def _http_get_json(url: str, timeout: float = 5.0) -> Any:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; XiaoZhiMusic/2.0)"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def _search_youtube_via_invidious(query: str) -> Optional[dict[str, Any]]:
+    encoded = urllib.parse.quote(query)
+    for base in INVIDIOUS_INSTANCES:
+        try:
+            results = _http_get_json(f"{base}/api/v1/search?q={encoded}&type=video", timeout=4.5)
+            if not isinstance(results, list):
+                continue
+            video_id = None
+            title = query
+            duration = 0
+            for item in results[:5]:
+                if not isinstance(item, dict) or not item.get("videoId"):
+                    continue
+                dur = int(item.get("lengthSeconds") or 0)
+                if dur > 1200 or dur < 30:
+                    continue
+                video_id = item["videoId"]
+                title = str(item.get("title") or query).strip()
+                duration = dur
+                break
+            if not video_id:
+                continue
+            video = _http_get_json(f"{base}/api/v1/videos/{video_id}", timeout=5.0)
+            formats = video.get("adaptiveFormats") or []
+            audio_fmts = [
+                f for f in formats
+                if isinstance(f, dict) and str(f.get("type", "")).startswith("audio/") and f.get("url")
+            ]
+            if not audio_fmts:
+                continue
+            audio_fmts.sort(key=lambda f: int(f.get("bitrate") or 0), reverse=True)
+            chosen_url = str(audio_fmts[0]["url"])
+            return {
+                "title": title,
+                "source_url": chosen_url,
+                "http_headers": {"User-Agent": "Mozilla/5.0"},
+                "is_live": False,
+                "duration": duration,
+                "source_name": "youtube_invidious",
+            }
+        except Exception as exc:
+            print(f"[WARN] Invidious {base} thất bại: {exc}", file=sys.stderr, flush=True)
+    return None
+
+
+def _search_youtube_via_piped(query: str) -> Optional[dict[str, Any]]:
+    encoded = urllib.parse.quote(query)
+    for base in PIPED_INSTANCES:
+        try:
+            data = _http_get_json(f"{base}/search?q={encoded}&filter=music_songs", timeout=4.5)
+            items = data.get("items") if isinstance(data, dict) else []
+            if not items:
+                data = _http_get_json(f"{base}/search?q={encoded}&filter=videos", timeout=4.5)
+                items = data.get("items") if isinstance(data, dict) else []
+            video_id = None
+            title = query
+            duration = 0
+            for item in items[:5]:
+                if not isinstance(item, dict):
+                    continue
+                url_part = str(item.get("url") or "")
+                m = re.search(r"v=([A-Za-z0-9_-]{11})", url_part)
+                if not m:
+                    continue
+                dur = int(item.get("duration") or 0)
+                if dur > 1200 or (0 < dur < 30):
+                    continue
+                video_id = m.group(1)
+                title = str(item.get("title") or query).strip()
+                duration = dur
+                break
+            if not video_id:
+                continue
+            streams_data = _http_get_json(f"{base}/streams/{video_id}", timeout=5.0)
+            audio_streams = streams_data.get("audioStreams") or []
+            audio_streams = [s for s in audio_streams if isinstance(s, dict) and s.get("url")]
+            if not audio_streams:
+                continue
+            audio_streams.sort(key=lambda s: int(s.get("bitrate") or 0), reverse=True)
+            return {
+                "title": title,
+                "source_url": str(audio_streams[0]["url"]),
+                "http_headers": {"User-Agent": "Mozilla/5.0"},
+                "is_live": False,
+                "duration": duration,
+                "source_name": "youtube_piped",
+            }
+        except Exception as exc:
+            print(f"[WARN] Piped {base} thất bại: {exc}", file=sys.stderr, flush=True)
+    return None
+
+
+def _run_yt_dlp_search(search_target: str, allow_live: bool,
+                       source_name: str = "yt_dlp") -> Optional[dict[str, Any]]:
     import yt_dlp
 
     ydl_opts: dict[str, Any] = {
@@ -207,10 +529,12 @@ def _run_yt_dlp_search(search_target: str, allow_live: bool) -> Optional[dict[st
         "quiet": True,
         "no_warnings": True,
         "extract_flat": False,
-        "socket_timeout": 12,
+        "cachedir": False,
+        "source_address": "0.0.0.0",  # Force IPv4 on cloud hosts
+        "socket_timeout": 10,
         "extractor_args": {
             "youtube": {
-                "player_client": ["android_vr", "ios", "web"],
+                "player_client": ["tv", "mweb", "web_embedded", "android_vr"],
             }
         },
     }
@@ -230,18 +554,26 @@ def _run_yt_dlp_search(search_target: str, allow_live: bool) -> Optional[dict[st
     if not entries:
         return None
 
+    # Pass 1: prefer full-length non-preview tracks (>= 60s, <= 20min)
     chosen: Optional[dict[str, Any]] = None
     for entry in entries:
         is_live = bool(entry.get("is_live"))
         duration = int(entry.get("duration") or 0)
+        url = str(entry.get("url") or "")
+        if not url:
+            continue
         if not allow_live and is_live:
             continue
         if not allow_live and duration > 1200:
             continue
-        if entry.get("url"):
-            chosen = entry
-            break
+        if not allow_live and 0 < duration < 60:
+            continue  # Skip 30-second SoundCloud Go+ previews!
+        if "/preview/" in url:
+            continue
+        chosen = entry
+        break
 
+    # Pass 2: fallback to any playable entry if all results are short
     if chosen is None:
         chosen = next((e for e in entries if e.get("url")), None)
     if chosen is None:
@@ -256,32 +588,52 @@ def _run_yt_dlp_search(search_target: str, allow_live: bool) -> Optional[dict[st
         "http_headers": {str(k): str(v) for k, v in headers.items()},
         "is_live": bool(chosen.get("is_live")),
         "duration": int(chosen.get("duration") or 0),
+        "source_name": source_name,
     }
 
 
-def extract_with_yt_dlp(query: str, allow_live: bool = False) -> dict[str, Any]:
-    """Search YouTube (with SoundCloud fallback on cloud IPs) and return title + audio URL."""
-    try:
-        import yt_dlp  # noqa: F401
-    except ImportError as exc:
-        raise RuntimeError(
-            "Chưa cài yt-dlp trên máy chủ nhạc. Hãy chạy: pip install yt-dlp"
-        ) from exc
+def extract_track(query: str, allow_live: bool = False,
+                  prefer_source: str = "auto") -> dict[str, Any]:
+    """Search personal library -> YouTube (yt-dlp + Invidious/Piped) -> SoundCloud."""
+    if not allow_live and not query.startswith(("http://", "https://")) and prefer_source != "youtube":
+        local_match = find_local_song(query)
+        if local_match is not None:
+            return local_match
 
-    targets = [query] if query.startswith(("http://", "https://")) else [
-        f"ytsearch5:{query}",
-        f"scsearch3:{query}",
-    ]
+    if query.startswith(("http://", "https://")):
+        res = _run_yt_dlp_search(query, allow_live=allow_live, source_name="direct_url")
+        if res:
+            return res
+        raise ValueError(f"Không trích xuất được link: {query}")
 
     last_error: Optional[Exception] = None
-    for target in targets:
-        try:
-            result = _run_yt_dlp_search(target, allow_live=allow_live)
-            if result is not None:
-                return result
-        except Exception as exc:
-            last_error = exc
-            print(f"[WARN] Tìm kiếm '{target}' thất bại: {exc}", file=sys.stderr, flush=True)
+
+    # 1. Try YouTube via yt-dlp (IPv4 + tv/mweb/web_embedded/android_vr)
+    try:
+        res = _run_yt_dlp_search(f"ytsearch3:{query}", allow_live=allow_live, source_name="youtube")
+        if res is not None:
+            return res
+    except Exception as exc:
+        last_error = exc
+        print(f"[WARN] YouTube yt-dlp thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
+
+    # 2. Try YouTube via Invidious / Piped public mirrors when cloud IP is YouTube bot-blocked
+    if not allow_live:
+        res = _search_youtube_via_invidious(query)
+        if res is not None:
+            return res
+        res = _search_youtube_via_piped(query)
+        if res is not None:
+            return res
+
+    # 3. Rock-solid SoundCloud fallback (skips 30s previews automatically)
+    try:
+        res = _run_yt_dlp_search(f"scsearch5:{query}", allow_live=allow_live, source_name="soundcloud")
+        if res is not None:
+            return res
+    except Exception as exc:
+        last_error = exc
+        print(f"[WARN] SoundCloud thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
 
     if last_error is not None:
         raise ValueError(f"Không tìm được bài hát '{query}': {last_error}") from last_error
@@ -302,14 +654,14 @@ def build_ffmpeg_command(ffmpeg_path: str, source_url: str,
         cmd += ["-fflags", "+nobuffer"]
 
     # Exact format expected by XiaoZhi ESP32-S3 OggDemuxer + AudioService:
-    # Mono (1 ch), 24000 Hz, Opus 60ms frames inside an Ogg container.
+    # Mono (1 ch), 24000 Hz, Opus 60ms frames (~40kbps = ~5 KB/s for ultra-smooth Wi-Fi).
     cmd += [
         "-i", source_url,
         "-vn",
         "-ac", "1",
         "-ar", "24000",
         "-c:a", "libopus",
-        "-b:a", "48k",
+        "-b:a", "40k",
         "-vbr", "on",
         "-frame_duration", "60",
         "-application", "audio",
@@ -321,7 +673,7 @@ def build_ffmpeg_command(ffmpeg_path: str, source_url: str,
 
 
 class MusicRequestHandler(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.0"
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         timestamp = time.strftime("%H:%M:%S")
@@ -345,9 +697,16 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def _stream_audio(self, source_url: str, title: str,
-                      http_headers: Optional[dict[str, str]] = None,
-                      is_live: bool = False) -> None:
+    def _parse_range_start(self) -> int:
+        range_hdr = (self.headers.get("Range") or "").strip()
+        if not range_hdr:
+            return 0
+        m = re.match(r"bytes=(\d+)-", range_hdr, re.IGNORECASE)
+        if not m:
+            return 0
+        return max(0, int(m.group(1)))
+
+    def _stream_job(self, job: TranscodeJob) -> None:
         ffmpeg_path = find_ffmpeg()
         if not ffmpeg_path:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {
@@ -356,16 +715,112 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
-        cmd = build_ffmpeg_command(ffmpeg_path, source_url, http_headers, is_live=is_live)
-        print(f"[STREAM] Bắt đầu phát: {title}", flush=True)
+        job.ensure_started(ffmpeg_path)
+        start_offset = self._parse_range_start()
 
+        # Wait until at least first bytes (or start_offset) are available, or job finishes
+        deadline = time.time() + 25.0
+        with job.cond:
+            while not job.done and job.bytes_written <= start_offset and time.time() < deadline:
+                job.cond.wait(timeout=1.0)
+            if job.error and job.bytes_written <= start_offset:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {
+                    "ok": False,
+                    "error": job.error,
+                })
+                return
+            is_complete = job.done and job.final_path.is_file()
+            total_size = job.final_path.stat().st_size if is_complete else 0
+
+        if is_complete and start_offset >= total_size:
+            self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+            self.send_header("Content-Range", f"bytes */{total_size}")
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            return
+
+        try:
+            if is_complete:
+                remaining = total_size - start_offset
+                if start_offset > 0:
+                    self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                    self.send_header("Content-Range", f"bytes {start_offset}-{total_size - 1}/{total_size}")
+                else:
+                    self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "audio/ogg")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Length", str(remaining))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Accel-Buffering", "no")
+                self.send_header("Connection", "close")
+                self.end_headers()
+
+                with open(job.final_path, "rb") as f:
+                    f.seek(start_offset)
+                    while True:
+                        chunk = f.read(4096)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        self.wfile.flush()
+                return
+
+            # Progressive stream while ffmpeg is actively writing to disk cache
+            if start_offset > 0:
+                self.send_response(HTTPStatus.PARTIAL_CONTENT)
+                self.send_header("Content-Range", f"bytes {start_offset}-*/*")
+            else:
+                self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "audio/ogg")
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Connection", "close")
+            self.end_headers()
+
+            pos = start_offset
+            while True:
+                with job.cond:
+                    while not job.done and job.bytes_written <= pos:
+                        job.cond.wait(timeout=1.0)
+                    available = job.bytes_written
+                    done = job.done
+                if pos < available:
+                    file_path = job.current_file_path()
+                    if file_path.is_file():
+                        with open(file_path, "rb") as f:
+                            f.seek(pos)
+                            while True:
+                                chunk = f.read(4096)
+                                if not chunk:
+                                    break
+                                self.wfile.write(chunk)
+                                self.wfile.flush()
+                                pos += len(chunk)
+                        continue
+                if done:
+                    break
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            print(f"[STREAM] Thiết bị tạm ngắt tại byte {start_offset}+: {job.title}", flush=True)
+
+    def _stream_live_radio(self, source_url: str, title: str) -> None:
+        ffmpeg_path = find_ffmpeg()
+        if not ffmpeg_path:
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {
+                "ok": False,
+                "error": "Không tìm thấy ffmpeg trên máy chủ.",
+            })
+            return
+
+        cmd = build_ffmpeg_command(ffmpeg_path, source_url, is_live=True)
+        print(f"[RADIO] Bắt đầu phát: {title}", flush=True)
         proc = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             bufsize=0,
         )
-
         try:
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "audio/ogg")
@@ -382,7 +837,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
-            print(f"[STREAM] Thiết bị đã dừng phát: {title}", flush=True)
+            print(f"[RADIO] Thiết bị đã dừng: {title}", flush=True)
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -393,10 +848,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
             if proc.stdout:
                 proc.stdout.close()
             if proc.stderr:
-                err_text = proc.stderr.read().decode("utf-8", errors="replace").strip()
                 proc.stderr.close()
-                if err_text and proc.returncode not in (0, None, -15):
-                    print(f"[FFMPEG] {err_text}", file=sys.stderr, flush=True)
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
@@ -413,31 +865,54 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
                 "stations": list(RADIO_STATIONS.keys()),
+                "library_songs": len(list_local_songs()),
+                "range_resume": True,
             })
             return
 
         if path == "/api/resolve":
             query = (params.get("q") or [""])[0].strip()
+            source = (params.get("source") or ["auto"])[0].strip().lower()
             if not query:
                 self._send_json(HTTPStatus.BAD_REQUEST, {
                     "ok": False,
                     "error": "Thiếu từ khóa tìm kiếm (tham số q).",
                 })
                 return
+            cache_key = f"{source}:{normalize_text(query)}"
+            cached_job = TRACK_CACHE.get_by_query(cache_key)
+            if cached_job is not None:
+                self._send_json(HTTPStatus.OK, {
+                    "ok": True,
+                    "title": cached_job.title,
+                    "duration": cached_job.duration,
+                    "source": cached_job.source_name,
+                    "cached": True,
+                    "stream_url": f"/stream/track/{cached_job.token}",
+                })
+                return
             try:
-                track = extract_with_yt_dlp(query, allow_live=False)
-                token = TRACK_CACHE.put(
+                track = extract_track(query, allow_live=False, prefer_source=source)
+                job = TRACK_CACHE.put(
                     title=track["title"],
                     source_url=track["source_url"],
                     http_headers=track["http_headers"],
                     is_live=track["is_live"],
                     duration=track["duration"],
+                    source_name=track.get("source_name", "online"),
+                    cache_key=cache_key,
                 )
+                # Pre-start ffmpeg immediately while ESP32 finishes speaking its confirmation!
+                ffmpeg_path = find_ffmpeg()
+                if ffmpeg_path:
+                    job.ensure_started(ffmpeg_path)
                 self._send_json(HTTPStatus.OK, {
                     "ok": True,
-                    "title": track["title"],
-                    "duration": track["duration"],
-                    "stream_url": f"/stream/track/{token}",
+                    "title": job.title,
+                    "duration": job.duration,
+                    "source": job.source_name,
+                    "cached": False,
+                    "stream_url": f"/stream/track/{job.token}",
                 })
             except Exception as exc:
                 self._send_json(HTTPStatus.BAD_GATEWAY, {
@@ -459,18 +934,22 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
 
             if "yt_query" in station and "url" not in station:
                 try:
-                    track = extract_with_yt_dlp(station["yt_query"], allow_live=True)
-                    token = TRACK_CACHE.put(
+                    track = extract_track(station["yt_query"], allow_live=True)
+                    job = TRACK_CACHE.put(
                         title=station["title"],
                         source_url=track["source_url"],
                         http_headers=track["http_headers"],
-                        is_live=True,
+                        is_live=track["is_live"],
+                        source_name=track.get("source_name", "lofi"),
                     )
+                    ffmpeg_path = find_ffmpeg()
+                    if ffmpeg_path:
+                        job.ensure_started(ffmpeg_path)
                     self._send_json(HTTPStatus.OK, {
                         "ok": True,
                         "station": station_id,
                         "title": station["title"],
-                        "stream_url": f"/stream/track/{token}",
+                        "stream_url": f"/stream/track/{job.token}",
                     })
                 except Exception as exc:
                     self._send_json(HTTPStatus.BAD_GATEWAY, {"ok": False, "error": str(exc)})
@@ -486,19 +965,14 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
 
         if path.startswith("/stream/track/"):
             token = path.removeprefix("/stream/track/").strip("/")
-            item = TRACK_CACHE.get(token)
-            if not item:
+            job = TRACK_CACHE.get(token)
+            if not job:
                 self._send_json(HTTPStatus.NOT_FOUND, {
                     "ok": False,
                     "error": "Link bài hát đã hết hạn, vui lòng tìm lại.",
                 })
                 return
-            self._stream_audio(
-                source_url=item["source_url"],
-                title=item["title"],
-                http_headers=item["http_headers"],
-                is_live=item["is_live"],
-            )
+            self._stream_job(job)
             return
 
         if path.startswith("/stream/radio/"):
@@ -510,7 +984,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                     "error": f"Không tìm thấy kênh radio: {station_id}",
                 })
                 return
-            self._stream_audio(source_url=station["url"], title=station["title"], is_live=True)
+            self._stream_live_radio(source_url=station["url"], title=station["title"])
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
@@ -519,14 +993,14 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         host_header = self.headers.get("Host", "").strip()
         proto = self.headers.get("X-Forwarded-Proto", "").strip()
         if host_header and not host_header.startswith(("localhost", "127.0.0.1")):
-            scheme = proto if proto in ("http", "https") else "http"
+            scheme = proto if proto in ("http", "https") else "https"
             server_addr = f"{scheme}://{host_header}"
         else:
             lan_ip = get_lan_ip()
             port = self.server.server_port
             server_addr = f"http://{lan_ip}:{port}"
         ffmpeg_ok = "Sẵn sàng" if find_ffmpeg() else "Chưa cài ffmpeg!"
-        ytdlp_ok = "Sẵn sàng" if has_yt_dlp() else "Chưa cài yt-dlp (chạy: pip install yt-dlp)"
+        ytdlp_ok = "Sẵn sàng" if has_yt_dlp() else "Chưa cài yt-dlp"
         station_buttons = "".join(
             f'<button onclick="playRadio(\'{html.escape(k)}\')">{html.escape(v["title"])}</button> '
             for k, v in RADIO_STATIONS.items()
@@ -535,7 +1009,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Xiaozhi ESP32 Music Server</title>
+<title>GOAT / Lu Li Cloud Music Server</title>
 <style>
   body {{ font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }}
   code {{ background: #f2f2f2; padding: 2px 6px; border-radius: 4px; }}
@@ -546,14 +1020,14 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
 </style>
 </head>
 <body>
-  <h2>Xiaozhi ESP32-S3 Music &amp; Radio Server</h2>
+  <h2>GOAT / Lu Li Cloud Music &amp; Radio Server (v2 - Cache &amp; Resume)</h2>
   <div class="card">
     <div><strong>Địa chỉ nhập vào ESP32:</strong> <code>{html.escape(server_addr)}</code></div>
-    <div><strong>FFmpeg:</strong> {html.escape(ffmpeg_ok)} | <strong>yt-dlp:</strong> {html.escape(ytdlp_ok)}</div>
+    <div><strong>FFmpeg:</strong> {html.escape(ffmpeg_ok)} | <strong>yt-dlp:</strong> {html.escape(ytdlp_ok)} | <strong>HTTP Range Resume:</strong> Bật</div>
   </div>
   <div class="card">
-    <h3>Thử tìm &amp; phát nhạc (Ogg Opus 24kHz mono)</h3>
-    <input id="q" placeholder="VD: Lạc Trôi Sơn Tùng, Bolero, Nhạc trẻ..." />
+    <h3>Thử tìm &amp; phát nhạc (YouTube / SoundCloud / VOV Radio)</h3>
+    <input id="q" placeholder="VD: Lạc Trôi Sơn Tùng, Sóng Gió, Bolero..." />
     <button onclick="searchMusic()">Phát thử</button>
     <div style="margin-top:10px">{station_buttons}</div>
     <p id="status"></p>
@@ -571,7 +1045,7 @@ async function playFromApi(url) {{
       st.textContent = 'Lỗi: ' + (data.error || res.status);
       return;
     }}
-    st.textContent = 'Đang phát: ' + data.title;
+    st.textContent = 'Đang phát (' + (data.source || 'online') + '): ' + data.title;
     player.src = data.stream_url;
     player.play();
   }} catch (e) {{
@@ -592,23 +1066,23 @@ function playRadio(station) {{
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Xiaozhi ESP32-S3 Music & Radio Server")
-    parser.add_argument("--host", default="0.0.0.0", help="Host để lắng nghe (mặc định: 0.0.0.0)")
+    parser = argparse.ArgumentParser(description="GOAT / Lu Li Cloud Music & Radio Server")
+    parser.add_argument("--host", default="0.0.0.0", help="Host lắng nghe (mặc định: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Cổng HTTP (mặc định: 8080)")
     args = parser.parse_args()
 
     load_custom_stations()
+    OGG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     lan_ip = get_lan_ip()
 
     print("=" * 60)
-    print("  XIAOZHI ESP32-S3 MUSIC & RADIO SERVER")
+    print("  GOAT / LU LI CLOUD MUSIC SERVER v2 (Cache + Range Resume)")
     print("=" * 60)
     print(f"  Truy cập trên PC   : http://localhost:{args.port}")
     print(f"  Địa chỉ cho ESP32  : http://{lan_ip}:{args.port}")
     print(f"  FFmpeg             : {find_ffmpeg() or 'KHÔNG TÌM THẤY'}")
-    print(f"  yt-dlp             : {'OK' if has_yt_dlp() else 'CHƯA CÀI (chạy: pip install yt-dlp)'}")
-    print("=" * 60)
-    print("  Nhấn Ctrl+C để dừng server.\n", flush=True)
+    print(f"  yt-dlp             : {'OK' if has_yt_dlp() else 'CHƯA CÀI'}")
+    print("=" * 60, flush=True)
 
     server = ThreadingHTTPServer((args.host, args.port), MusicRequestHandler)
     server.daemon_threads = True
