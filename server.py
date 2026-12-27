@@ -28,6 +28,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -519,6 +520,88 @@ def _search_youtube_via_piped(query: str) -> Optional[dict[str, Any]]:
     return None
 
 
+def _search_youtube_mirrors_parallel(query: str) -> Optional[dict[str, Any]]:
+    """Query Invidious/Piped mirrors in parallel with tight timeouts so fallback adds <=3s."""
+    encoded = urllib.parse.quote(query)
+
+    def try_invidious(base: str) -> Optional[dict[str, Any]]:
+        results = _http_get_json(f"{base}/api/v1/search?q={encoded}&type=video", timeout=2.5)
+        if not isinstance(results, list):
+            return None
+        for item in results[:5]:
+            if not isinstance(item, dict) or not item.get("videoId"):
+                continue
+            dur = int(item.get("lengthSeconds") or 0)
+            if dur > 1200 or dur < 30:
+                continue
+            video = _http_get_json(f"{base}/api/v1/videos/{item['videoId']}", timeout=2.5)
+            formats = video.get("adaptiveFormats") or []
+            audio_fmts = [
+                f for f in formats
+                if isinstance(f, dict) and str(f.get("type", "")).startswith("audio/") and f.get("url")
+            ]
+            if not audio_fmts:
+                continue
+            audio_fmts.sort(key=lambda f: int(f.get("bitrate") or 0), reverse=True)
+            return {
+                "title": str(item.get("title") or query).strip(),
+                "source_url": str(audio_fmts[0]["url"]),
+                "http_headers": {"User-Agent": "Mozilla/5.0"},
+                "is_live": False,
+                "duration": dur,
+                "source_name": "youtube_invidious",
+            }
+        return None
+
+    def try_piped(base: str) -> Optional[dict[str, Any]]:
+        data = _http_get_json(f"{base}/search?q={encoded}&filter=music_songs", timeout=2.5)
+        items = data.get("items") if isinstance(data, dict) else []
+        for item in items[:5]:
+            if not isinstance(item, dict):
+                continue
+            m = re.search(r"v=([A-Za-z0-9_-]{11})", str(item.get("url") or ""))
+            if not m:
+                continue
+            dur = int(item.get("duration") or 0)
+            if dur > 1200 or (0 < dur < 30):
+                continue
+            streams_data = _http_get_json(f"{base}/streams/{m.group(1)}", timeout=2.5)
+            audio_streams = [
+                s for s in (streams_data.get("audioStreams") or [])
+                if isinstance(s, dict) and s.get("url")
+            ]
+            if not audio_streams:
+                continue
+            audio_streams.sort(key=lambda s: int(s.get("bitrate") or 0), reverse=True)
+            return {
+                "title": str(item.get("title") or query).strip(),
+                "source_url": str(audio_streams[0]["url"]),
+                "http_headers": {"User-Agent": "Mozilla/5.0"},
+                "is_live": False,
+                "duration": dur,
+                "source_name": "youtube_piped",
+            }
+        return None
+
+    pool = ThreadPoolExecutor(max_workers=len(INVIDIOUS_INSTANCES) + len(PIPED_INSTANCES))
+    futures = [pool.submit(try_invidious, b) for b in INVIDIOUS_INSTANCES] + [
+        pool.submit(try_piped, b) for b in PIPED_INSTANCES
+    ]
+    try:
+        for fut in as_completed(futures, timeout=3.5):
+            try:
+                res = fut.result()
+                if res is not None:
+                    return res
+            except Exception:
+                continue
+    except Exception:
+        pass
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return None
+
+
 def _run_yt_dlp_search(search_target: str, allow_live: bool,
                        source_name: str = "yt_dlp") -> Optional[dict[str, Any]]:
     import yt_dlp
@@ -617,12 +700,9 @@ def extract_track(query: str, allow_live: bool = False,
         last_error = exc
         print(f"[WARN] YouTube yt-dlp thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
 
-    # 2. Try YouTube via Invidious / Piped public mirrors when cloud IP is YouTube bot-blocked
+    # 2. Try YouTube via Invidious / Piped public mirrors in parallel (max 3.5s total)
     if not allow_live:
-        res = _search_youtube_via_invidious(query)
-        if res is not None:
-            return res
-        res = _search_youtube_via_piped(query)
+        res = _search_youtube_mirrors_parallel(query)
         if res is not None:
             return res
 
