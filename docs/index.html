@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yêu Kỹ Thuật.VN — Kho Firmware &amp; Sơ Đồ Robot AI ESP32-S3</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -77,15 +78,35 @@
       text-decoration: none;
     }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0284c7;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+    .hero-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.85);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .fritzing-box {
+      margin: 14px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+    .fritzing-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
     }
     .brand-sub {
       font-size: 11px;
@@ -526,7 +547,7 @@
   <nav class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#">
-        <span class="brand-icon">🤖</span>
+        <img class="brand-icon" src="./logo.png" alt="Logo Yêu Kỹ Thuật.VN" />
         <span>Yêu Kỹ Thuật.VN</span>
         <span class="brand-sub">100% Miễn Phí</span>
       </a>
@@ -544,15 +565,18 @@
   <div class="wrap">
     <!-- Hero -->
     <section class="hero">
-      <div>
-        <div class="hero-badges">
-          <span class="hero-badge">CHIP ESP32-S3 N16R8</span>
-          <span class="hero-badge">CHUẨN CHÂN RIÊNG YÊU KỸ THUẬT.VN</span>
-          <span class="hero-badge">WAKE: HI TELLY / HI LILY</span>
-          <span class="hero-badge">CLOUD NHẠC 24/7</span>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex:1;min-width:280px;">
+        <img class="hero-logo" src="./logo.png" alt="Yêu Kỹ Thuật.VN" />
+        <div>
+          <div class="hero-badges">
+            <span class="hero-badge">CHIP ESP32-S3 N16R8</span>
+            <span class="hero-badge">CHUẨN CHÂN RIÊNG YÊU KỸ THUẬT.VN</span>
+            <span class="hero-badge">WAKE: HI TELLY / HI LILY</span>
+            <span class="hero-badge">CLOUD NHẠC 24/7</span>
+          </div>
+          <h1>Kho Firmware &amp; Sơ Đồ Mạch Robot AI — Yêu Kỹ Thuật.VN</h1>
+          <p>Nạp trực tiếp qua Chrome / Edge chỉ với 1 bấm cho 5 dòng màn hình phổ biến. Thiết kế chuẩn chân riêng (giữ nguyên USB <code>19/20</code>, nút âm lượng rời <code>12/13</code>), tích hợp sẵn nhạc Cloud 24/7 + Đài VOV + sơ đồ nguồn hình sao chống sụt áp.</p>
         </div>
-        <h1>Kho Firmware &amp; Sơ Đồ Mạch Robot AI — Yêu Kỹ Thuật.VN</h1>
-        <p>Nạp trực tiếp qua Chrome / Edge chỉ với 1 bấm cho 5 dòng màn hình phổ biến. Thiết kế chuẩn chân riêng (giữ nguyên USB <code>19/20</code>, nút âm lượng rời <code>12/13</code>), tích hợp sẵn nhạc Cloud 24/7 + Đài VOV + sơ đồ nguồn hình sao chống sụt áp.</p>
       </div>
       <div class="toolbar" style="margin-top:0;">
         <a class="btn btn-auto btn-blue" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Tải PDF Nguồn &amp; BOM</a>
@@ -943,10 +967,20 @@
       </div>
     </section>
 
-    <!-- SECTION 2: ANTI-BROWNOUT STAR POWER -->
+    <!-- SECTION 2: ANTI-BROWNOUT STAR POWER & FRITZING WIRING DIAGRAM -->
     <section id="chong-sut-ap" class="card">
-      <h2>🔋 2. Thiết Kế Nguồn Hình Sao (Star Power) Chống Sụt Áp &amp; Chống Rè Loa</h2>
-      <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted);">
+      <h2>🔋 2. Sơ Đồ Đấu Dây Thực Tế &amp; Nguồn Hình Sao Chống Sụt Áp (Yêu Kỹ Thuật.VN)</h2>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">
+        Sơ đồ đấu nối trực quan chuẩn từng vị trí chân vật lý trên mạch <strong>ESP32-S3 DevKitC-1 N16R8</strong> (bấm vào ảnh để phóng to xem nét căng, hoặc tải bản PDF in A4 bên dưới):
+      </p>
+
+      <div class="fritzing-box">
+        <a href="./so-do-day-ykt.png" target="_blank" rel="noopener" title="Bấm để phóng to sơ đồ đấu dây">
+          <img src="./so-do-day-ykt.png" alt="Sơ đồ đấu dây thực tế Robot AI ESP32-S3 Yêu Kỹ Thuật.VN" />
+        </a>
+      </div>
+
+      <p style="margin:12px 0 14px;font-size:13.5px;color:var(--muted);">
         Để loa MAX98357A đánh bass mạnh (hoặc Servo quay) <strong>không bao giờ kéo tụt điện áp làm reset ESP32-S3 hay rè âm thanh</strong>, hãy chia nguồn thành <strong>3 nhánh dây to 20–22 AWG riêng biệt</strong> ngay từ nguồn <code>5V 3A–7A</code>:
       </p>
 
