@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yêu Kỹ Thuật.VN — Kho Firmware &amp; Sơ Đồ Robot AI ESP32-S3</title>
+  <title>Yêu Kỹ Thuật.VN — Kho Firmware &amp; Sơ Đồ Mạch Robot AI ESP32-S3</title>
   <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
       --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.12), transparent 36%),
+                 radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.10), transparent 36%);
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --border: #e2e8f0;
@@ -16,52 +21,56 @@
       --text: #0f172a;
       --muted: #64748b;
       --accent: #0284c7;
-      --green: #22c55e;
-      --green-dark: #16a34a;
-      --purple: #7c3aed;
-      --red: #dc2626;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.12);
+      --accent-soft: #e0f2fe;
+      --green: #16a34a;
+      --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.13);
     }
     body.dark {
       --bg: #070d1a;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 38%),
+                 radial-gradient(circle at 85% 10%, rgba(139, 92, 246, 0.12), transparent 38%);
       --surface: #0f172a;
       --surface-soft: #1e293b;
-      --border: #2c3b52;
+      --border: #26354d;
       --border-strong: #334155;
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.5);
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+      --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.58);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Top Sticky Navbar */
+    /* Sticky Glass Navbar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
     body.dark .topbar {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.88);
     }
     .topbar-inner {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 11px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -76,6 +85,7 @@
       font-size: 18px;
       color: var(--text);
       text-decoration: none;
+      letter-spacing: -0.02em;
     }
     .brand-icon {
       width: 38px;
@@ -83,39 +93,21 @@
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #0284c7;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
-    }
-    .hero-logo {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid rgba(255,255,255,0.85);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      flex-shrink: 0;
-    }
-    .fritzing-box {
-      margin: 14px 0;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-strong);
-      background: #ffffff;
-      box-shadow: var(--shadow);
-    }
-    .fritzing-box img {
-      width: 100%;
-      height: auto;
-      display: block;
-      cursor: zoom-in;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.28);
     }
     .brand-sub {
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: #dcfce7;
       color: #15803d;
       border: 1px solid #86efac;
+    }
+    body.dark .brand-sub {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
     }
     .nav-links {
       display: flex;
@@ -124,51 +116,87 @@
       align-items: center;
     }
     .nav-links a, .theme-btn {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       text-decoration: none;
       border: 1px solid var(--border);
       background: var(--surface);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .nav-links a:hover, .theme-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+      transform: translateY(-1px);
     }
 
     .wrap {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 22px 16px 64px;
+      padding: 24px 18px 72px;
     }
 
     /* Hero Banner */
     .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 52%, #0284c7 100%);
       color: #fff;
-      border-radius: 20px;
-      padding: 24px 26px;
-      margin-bottom: 22px;
+      border-radius: 24px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 12px 30px rgba(3, 105, 161, 0.22);
+      gap: 20px;
+      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.24);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -80px;
+      top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.32), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
     }
     .hero h1 {
-      margin: 6px 0;
-      font-size: clamp(22px, 3.4vw, 30px);
-      letter-spacing: -0.02em;
+      margin: 8px 0 6px;
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
     }
     .hero p {
       margin: 0;
       color: #dbeafe;
       font-size: 14px;
-      max-width: 680px;
+      max-width: 660px;
     }
     .hero-badges {
       display: flex;
@@ -180,27 +208,48 @@
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #f0f9ff;
+      backdrop-filter: blur(4px);
     }
-
-    /* Filter Bar */
-    .filter-bar {
+    .hero-cta {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
     }
+    .sec-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Filter Pills */
     .filter-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
     .filter-btn {
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
@@ -210,151 +259,194 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
     .filter-btn.active {
-      background: #0284c7;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff;
-      border-color: #0284c7;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     }
 
-    /* Cards Grid - Crisp Showcase Style */
+    /* Firmware Product Cards Grid */
     .fw-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 18px;
-      margin-bottom: 26px;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    @media (max-width: 420px) {
+      .fw-grid { grid-template-columns: 1fr; }
     }
     .fw-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 22px;
+      padding: 15px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .fw-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       box-shadow: var(--shadow-hover);
       border-color: #38bdf8;
     }
     .fw-card.hidden { display: none; }
 
-    /* Visual Screen Preview Window */
+    /* Interactive 2-Slide Preview Frame (Zero Clipped Badges!) */
     .preview-frame {
       position: relative;
-      border-radius: 13px;
+      border-radius: 15px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #ffffff;
       aspect-ratio: 16 / 10;
+      user-select: none;
     }
-    .preview-frame svg {
+    .preview-slide {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
+      cursor: zoom-in;
+      transition: transform 0.25s ease;
+    }
+    .preview-slide.diagram-mode {
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+    }
+    .preview-frame:hover .preview-slide {
+      transform: scale(1.015);
+    }
+    .card-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 3;
     }
     .v-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
     }
     .v-badge.hot {
       background: linear-gradient(135deg, #16a34a, #059669);
     }
-    .preview-note {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(15, 23, 42, 0.88);
+    .slide-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      transition: all 0.15s ease;
+    }
+    .slide-pill:hover {
+      background: #0284c7;
       color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-align: center;
-      padding: 4px 8px;
+      border-color: #0284c7;
     }
-
-    /* Blink & Equalizer Animations on SVG screens */
-    @keyframes blinkEye {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.12); }
+    .slide-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.18s ease, background 0.15s ease;
     }
-    .eye-anim {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: blinkEye 4.2s infinite;
-    }
-    @keyframes eqBar {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-    .eq-b1 { transform-box: fill-box; transform-origin: bottom; animation: eqBar 1.1s ease-in-out infinite; }
-    .eq-b2 { transform-box: fill-box; transform-origin: bottom; animation: eqBar 0.85s ease-in-out infinite 0.15s; }
-    .eq-b3 { transform-box: fill-box; transform-origin: bottom; animation: eqBar 1.25s ease-in-out infinite 0.3s; }
-    .eq-b4 { transform-box: fill-box; transform-origin: bottom; animation: eqBar 0.95s ease-in-out infinite 0.1s; }
+    .preview-frame:hover .slide-nav { opacity: 1; }
+    .slide-nav:hover { background: #0284c7; }
+    .slide-prev { left: 8px; }
+    .slide-next { right: 8px; }
 
     .fw-title {
-      margin: 2px 0 6px;
-      font-size: 16px;
+      margin: 4px 0 6px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--text);
       line-height: 1.35;
+      letter-spacing: -0.01em;
     }
     .pill-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .pill {
       font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 7px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--surface-soft);
       color: var(--muted);
     }
-    .pill-free {
-      background: #dcfce7;
-      color: #15803d;
-      border-color: #86efac;
-      font-weight: 700;
-    }
-    .pill-chip {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #7dd3fc;
-      font-weight: 700;
-    }
-    .pill-ykt {
-      background: #ede9fe;
-      color: #6d28d9;
-      border-color: #c4b5fd;
-      font-weight: 700;
-    }
+    .pill-free { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .pill-chip { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .pill-pin  { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .pill-ykt  { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
     body.dark .pill-free { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.4); }
     body.dark .pill-chip { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
-    body.dark .pill-ykt { background: rgba(168,85,247,0.18); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+    body.dark .pill-pin  { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+    body.dark .pill-ykt  { background: rgba(168,85,247,0.18); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
 
-    .fw-actions {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 8px;
-      margin-top: 2px;
+    /* Compact Screen-Specific Pin Strip inside Card */
+    .pin-mini {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      line-height: 1.5;
     }
-    .fw-actions esp-web-install-button {
+    .pin-mini strong { color: var(--text); }
+
+    /* Buttons */
+    .fw-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fw-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    esp-web-install-button {
       display: block;
       width: 100%;
     }
@@ -363,8 +455,9 @@
       width: 100%;
       appearance: none;
       border: none;
-      border-radius: 11px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -373,15 +466,22 @@
       justify-content: center;
       gap: 6px;
       text-decoration: none;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-auto { width: auto; }
-    esp-web-install-button button:hover, .btn:hover { opacity: 0.92; }
+    esp-web-install-button button:hover, .btn:hover { opacity: 0.93; transform: translateY(-1px); }
     esp-web-install-button button:active, .btn:active { transform: scale(0.98); }
     .btn-flash {
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.26);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+    .btn-view {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(2, 132, 199, 0.35);
     }
     .btn-pdf {
       background: #fee2e2;
@@ -389,93 +489,112 @@
       border: 1px solid #fca5a5;
     }
     body.dark .btn-pdf {
-      background: rgba(220, 38, 38, 0.22);
+      background: rgba(220, 38, 38, 0.20);
       color: #fca5a5;
       border-color: rgba(220, 38, 38, 0.45);
     }
-    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
     .btn-outline { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.4); }
 
     /* Content Sections */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 22px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
     .card h2 {
-      margin: 0 0 12px;
-      font-size: 18px;
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      letter-spacing: -0.015em;
     }
+
+    /* Interactive 5-Screen Wiring Diagram Switcher */
+    .diag-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 14px;
+    }
+    .diag-tab {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .diag-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .diag-tab.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+    }
+
+    .diag-stage {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+    .diag-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+    .diag-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+    }
+    .diag-pin-summary {
+      font-size: 13px;
+      color: var(--text);
+      flex: 1;
+      min-width: 260px;
+    }
+
     .power-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
     .sub-card {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 14px;
+      border-radius: 15px;
+      padding: 15px;
     }
-    .sub-card h3 { margin: 6px 0; font-size: 15px; }
+    .sub-card h3 { margin: 7px 0; font-size: 15px; font-weight: 800; }
 
-    .info-strip {
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-    body.dark .info-strip {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-    }
-    .good-strip {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      color: #14532d;
-      font-size: 13px;
-      margin-top: 12px;
-    }
-    body.dark .good-strip {
-      background: rgba(34, 197, 94, 0.12);
-      border-color: rgba(34, 197, 94, 0.4);
-      color: #bbf7d0;
-    }
-
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 600px;
-    }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th { background: var(--surface-soft); color: var(--accent); font-weight: 700; }
     code {
       font-family: ui-monospace, Consolas, monospace;
       background: rgba(148, 163, 184, 0.18);
       padding: 2px 6px;
       border-radius: 5px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .toolbar {
       display: flex;
@@ -485,13 +604,14 @@
       align-items: center;
     }
 
+    /* Serial Monitor & 6-digit Code Banner */
     .code-banner {
       display: none;
       margin: 12px 0;
-      padding: 14px 16px;
-      border-radius: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
       background: #dcfce7;
-      border: 1px solid #22c55e;
+      border: 1.5px solid #22c55e;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -501,20 +621,19 @@
     .code-banner.show { display: flex; }
     .code-digits {
       font-family: ui-monospace, Consolas, monospace;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 800;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.18em;
       color: #15803d;
     }
     body.dark .code-digits { color: #4ade80; }
-
     .log-box {
       width: 100%;
-      height: 210px;
+      height: 205px;
       margin-top: 12px;
-      padding: 12px;
-      border-radius: 11px;
-      background: #0f172a;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0b1120;
       border: 1px solid #334155;
       color: #e2e8f0;
       font-family: ui-monospace, Consolas, monospace;
@@ -529,15 +648,68 @@
       background: var(--surface-soft);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 11px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 12px;
       font-size: 13px;
       font-family: inherit;
       resize: vertical;
     }
+
+    /* Fullscreen Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-box {
+      max-width: 1260px;
+      width: 100%;
+      max-height: 94vh;
+      background: var(--surface);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .lightbox-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .lightbox-body {
+      overflow: auto;
+      background: #ffffff;
+      padding: 8px;
+      text-align: center;
+    }
+    .lightbox-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
     footer {
       text-align: center;
-      margin-top: 26px;
+      margin-top: 28px;
       color: var(--muted);
       font-size: 12.5px;
     }
@@ -548,555 +720,301 @@
     <div class="topbar-inner">
       <a class="brand" href="#">
         <img class="brand-icon" src="./logo.png" alt="Logo Yêu Kỹ Thuật.VN" />
-        <span>Yêu Kỹ Thuật.VN</span>
+        <span>Yêu Kỹ Thuật<span style="color:#0284c7;">.VN</span></span>
         <span class="brand-sub">100% Miễn Phí</span>
       </a>
       <div class="nav-links">
         <a href="#kho-firmware">⚡ Firmware (5)</a>
+        <a href="#so-do-tung-man">🔌 Sơ Đồ Từng Màn</a>
         <a href="#chong-sut-ap">🔋 Chống Sụt Áp</a>
-        <a href="#bang-chan-bom">📦 Sơ Đồ &amp; BOM</a>
-        <a href="#doc-ma">📟 Lấy Mã 6 Số</a>
+        <a href="#doc-ma">📟 Mã 6 Số</a>
         <a href="#prompt">🧠 Prompt AI</a>
-        <button id="themeToggle" class="theme-btn">🌙 Giao diện tối</button>
+        <button id="themeToggle" class="theme-btn">🌙 Tối</button>
       </div>
     </div>
   </nav>
 
   <div class="wrap">
-    <!-- Hero -->
+    <!-- HERO -->
     <section class="hero">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex:1;min-width:280px;">
+      <div class="hero-left">
         <img class="hero-logo" src="./logo.png" alt="Yêu Kỹ Thuật.VN" />
         <div>
           <div class="hero-badges">
-            <span class="hero-badge">CHIP ESP32-S3 N16R8</span>
-            <span class="hero-badge">CHUẨN CHÂN RIÊNG YÊU KỸ THUẬT.VN</span>
+            <span class="hero-badge">ESP32-S3 N16R8</span>
+            <span class="hero-badge">5 SƠ ĐỒ RIÊNG TỪNG MÀN</span>
             <span class="hero-badge">WAKE: HI TELLY / HI LILY</span>
             <span class="hero-badge">CLOUD NHẠC 24/7</span>
           </div>
-          <h1>Kho Firmware &amp; Sơ Đồ Mạch Robot AI — Yêu Kỹ Thuật.VN</h1>
-          <p>Nạp trực tiếp qua Chrome / Edge chỉ với 1 bấm cho 5 dòng màn hình phổ biến. Thiết kế chuẩn chân riêng (giữ nguyên USB <code>19/20</code>, nút âm lượng rời <code>12/13</code>), tích hợp sẵn nhạc Cloud 24/7 + Đài VOV + sơ đồ nguồn hình sao chống sụt áp.</p>
+          <h1>Kho Firmware &amp; Sơ Đồ Robot AI — Yêu Kỹ Thuật.VN</h1>
+          <p>Nạp trực tiếp bằng Chrome / Edge cho 5 dòng màn hình phổ biến. Mỗi bản firmware đi kèm <strong>sơ đồ đấu dây linh kiện thực tế riêng</strong> đúng thứ tự chân vật lý từng loại màn, tích hợp nhạc Cloud 24/7 + Đài VOV + nút âm lượng rời <code>12/13</code>.</p>
         </div>
       </div>
-      <div class="toolbar" style="margin-top:0;">
-        <a class="btn btn-auto btn-blue" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Tải PDF Nguồn &amp; BOM</a>
-        <a class="btn btn-auto btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.3);" href="https://xiaozhi.me" target="_blank" rel="noopener">🌐 XiaoZhi.me</a>
+      <div class="hero-cta">
+        <a class="btn btn-auto btn-blue" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 PDF Nguồn Chống Sụt Áp</a>
+        <a class="btn btn-auto btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);" href="https://xiaozhi.me" target="_blank" rel="noopener">🌐 XiaoZhi.me</a>
       </div>
     </section>
 
-    <!-- SECTION 1: MULTI-CARD VISUAL FIRMWARE SHOWCASE -->
+    <!-- SECTION 1: 5 FIRMWARE CARDS WITH PER-SCREEN WIRING SLIDER -->
     <section id="kho-firmware">
-      <div class="info-strip">
-        <strong>📌 Chuẩn chân riêng Yêu Kỹ Thuật.VN (dùng chung cho cả 5 bản firmware):</strong>
-        Màn hình SPI: <code>SCK=21 · MOSI=47 · DC=40 · RST=45 · CS=41 · LED=42</code> |
-        Mic INMP441: <code>4, 5, 6</code> | Loa MAX98357A: <code>7, 15, 16</code> |
-        Nút âm lượng rời: <code>VOL+=12 · VOL−=13</code> | Giữ nguyên USB <code>19/20</code>.
-        Cắm cáp dữ liệu vào cổng <code>COM / UART</code> để nạp.
-      </div>
-
-      <div class="filter-bar">
-        <div class="filter-tabs">
-          <button class="filter-btn active" data-filter="all">Tất cả firmware (5)</button>
-          <button class="filter-btn" data-filter="vertical">Màn Dọc &amp; Không Màn (3)</button>
-          <button class="filter-btn" data-filter="compact">Màn Vuông &amp; Tròn (2)</button>
+      <div class="sec-head">
+        <div>
+          <h2 class="sec-title">⚡ 1. Chọn Firmware &amp; Sơ Đồ Đấu Dây Theo Đúng Màn Hình</h2>
+          <p class="sec-sub">Bấm nút <strong>Sơ đồ dây (2/2)</strong> trên từng thẻ để xem ngay sơ đồ linh kiện thực tế riêng cho màn đó · Cắm cáp vào cổng <code>COM/UART</code> để nạp.</p>
         </div>
-        <div style="font-size:13px;color:var(--muted);font-weight:600;">
-          💡 Đổi loại màn hình không cần đổi dây hàn!
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-filter="all">Tất cả (5)</button>
+          <button class="filter-btn" data-filter="rect">Màn PCB Đỏ 14 Chân (3)</button>
+          <button class="filter-btn" data-filter="bottom8">Màn Vuông &amp; Tròn 8 Chân Đáy (2)</button>
         </div>
       </div>
 
       <div class="fw-grid">
-        <!-- CARD 1: ST7789 2.4/2.8 240x320 -->
-        <article class="fw-card" data-cat="vertical">
+        <!-- CARD 1: ST7789 2.4"/2.8" -->
+        <article class="fw-card" data-cat="rect" data-key="st7789_28">
           <div>
-            <div class="preview-frame">
-              <span class="v-badge hot">Khuyên dùng · v2.6</span>
-              <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-                <rect width="480" height="300" fill="#f8fafc"/>
-                <!-- Left: ESP32-S3 + Anti-brownout cap -->
-                <rect x="16" y="34" width="108" height="205" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <rect x="34" y="48" width="72" height="58" rx="4" fill="#94a3b8"/>
-                <text x="70" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ESP32-S3</text>
-                <text x="70" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">N16R8</text>
-                <rect x="26" y="122" width="40" height="24" rx="4" fill="#16a34a"/>
-                <text x="46" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">MAX98357</text>
-                <rect x="72" y="122" width="42" height="24" rx="4" fill="#2563eb"/>
-                <text x="93" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INMP441</text>
-                <rect x="26" y="156" width="88" height="26" rx="5" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8"/>
-                <text x="70" y="172" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7dd3fc">1000µF + 1N5819</text>
-                <rect x="28" y="216" width="26" height="16" rx="3" fill="#cbd5e1"/>
-                <rect x="86" y="216" width="26" height="16" rx="3" fill="#cbd5e1"/>
-                <text x="41" y="227" text-anchor="middle" font-size="7" font-weight="800" fill="#0f172a">COM</text>
-                <text x="99" y="227" text-anchor="middle" font-size="7" font-weight="800" fill="#0f172a">USB</text>
-
-                <!-- Center: 2.4/2.8" Vertical ST7789 Display -->
-                <rect x="148" y="22" width="166" height="232" rx="12" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
-                <rect x="158" y="34" width="146" height="202" rx="6" fill="#020617"/>
-                <text x="231" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#38bdf8">Yêu Kỹ Thuật.VN · Wi-Fi</text>
-                <!-- Glowing Dual Neon Robot Eyes -->
-                <defs>
-                  <linearGradient id="eye1a" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="100%" stop-color="#f97316"/>
-                  </linearGradient>
-                  <linearGradient id="eye1b" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#22d3ee"/>
-                    <stop offset="100%" stop-color="#22c55e"/>
-                  </linearGradient>
-                </defs>
-                <rect class="eye-anim" x="176" y="78" width="46" height="82" rx="16" fill="url(#eye1a)"/>
-                <rect class="eye-anim" x="240" y="78" width="46" height="82" rx="16" fill="url(#eye1b)"/>
-                <text x="231" y="192" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">♪ Đang phát nhạc Cloud</text>
-                <!-- Equalizer -->
-                <rect class="eq-b1" x="196" y="204" width="10" height="18" rx="3" fill="#38bdf8"/>
-                <rect class="eq-b2" x="212" y="200" width="10" height="22" rx="3" fill="#22c55e"/>
-                <rect class="eq-b3" x="228" y="198" width="10" height="24" rx="3" fill="#f59e0b"/>
-                <rect class="eq-b4" x="244" y="202" width="10" height="20" rx="3" fill="#ec4899"/>
-                <rect class="eq-b1" x="260" y="205" width="10" height="17" rx="3" fill="#a855f7"/>
-
-                <!-- Right: Mini config.h Pinout Code Card -->
-                <rect x="332" y="26" width="134" height="224" rx="8" fill="#0f172a" stroke="#334155"/>
-                <text x="342" y="45" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#38bdf8">// Yêu Kỹ Thuật.VN</text>
-                <text x="342" y="63" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">MIC WS/SCK/SD</text>
-                <text x="342" y="76" font-family="Consolas,monospace" font-size="8.5" fill="#4ade80">GPIO 4, 5, 6</text>
-                <text x="342" y="95" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">SPK DIN/BCLK/LRC</text>
-                <text x="342" y="108" font-family="Consolas,monospace" font-size="8.5" fill="#fbbf24">GPIO 7, 15, 16</text>
-                <text x="342" y="128" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">ST7789 240x320</text>
-                <text x="342" y="142" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">SCK=21  MOSI=47</text>
-                <text x="342" y="155" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">DC=40   RST=45</text>
-                <text x="342" y="168" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">CS=41   LED=42</text>
-                <text x="342" y="190" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">BUTTONS</text>
-                <text x="342" y="204" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">BOOT=0  LED=48</text>
-                <text x="342" y="218" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">VOL+=12 VOL-=13</text>
-                <text x="342" y="236" font-family="Consolas,monospace" font-size="8" fill="#a7f3d0">USB 19/20: FREE</text>
-              </svg>
-              <div class="preview-note">Lưu ý: chọn đúng chip ST7789 240×320 (hoặc bản không màn hình)</div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-st7789-28.png" data-diag-img="./so-do-st7789-240x320.png" data-title='Sơ đồ đấu dây Màn 2.4"/2.8" ST7789 (240×320)' data-pdf="./so-do-tft-st7789-240x320.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge hot">Khuyên dùng · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-st7789-28.png" alt='Màn 2.4"/2.8" ST7789 240x320' />
             </div>
 
             <h3 class="fw-title">Màn to 240×320 Dọc TFT 2.4"/2.8" ST7789 &amp; Không Màn Hình</h3>
             <div class="pill-row">
               <span class="pill pill-free">Miễn phí 100%</span>
-              <span class="pill pill-chip">ESP32-S3 N16R8</span>
-              <span class="pill">xiaozhi.bin</span>
-              <span class="pill pill-ykt">VOL+ 12 / VOL− 13</span>
-              <span class="pill">Cập nhật 27/12/2026</span>
+              <span class="pill pill-chip">ST7789 · 240×320</span>
+              <span class="pill pill-pin">14 chân ngang (nối 8 chân đầu)</span>
+            </div>
+            <div class="pin-mini">
+              <strong>Thứ tự chân màn:</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>MOSI→47</code> · <code>SCK→21</code> · <code>LED→42</code>
             </div>
           </div>
 
-          <div>
-            <div class="fw-actions">
-              <esp-web-install-button manifest="./manifest-full.json">
-                <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
-                <span slot="unsupported">Mở bằng Chrome/Edge</span>
-              </esp-web-install-button>
-              <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-full.json">
+              <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí (Đầy đủ)</button>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
+            </esp-web-install-button>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="st7789_28">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
             </div>
-            <div style="margin-top:6px;">
-              <esp-web-install-button manifest="./manifest-app.json" style="display:block;width:100%;">
-                <button slot="activate" class="btn btn-outline" style="padding:7px 10px;font-size:12px;">🚀 Cập nhật nhanh App (chỉ nạp xiaozhi.bin, giữ Wi-Fi)</button>
-              </esp-web-install-button>
-            </div>
+            <esp-web-install-button manifest="./manifest-app.json">
+              <button slot="activate" class="btn btn-outline" style="padding:7px 10px;font-size:12px;">🚀 Cập nhật nhanh App (giữ Wi-Fi cũ)</button>
+            </esp-web-install-button>
           </div>
         </article>
 
-        <!-- CARD 2: ST7789 1.54 Square 240x240 -->
-        <article class="fw-card" data-cat="compact">
+        <!-- CARD 2: ST7789 1.54" SQUARE -->
+        <article class="fw-card" data-cat="bottom8" data-key="st7789_154">
           <div>
-            <div class="preview-frame">
-              <span class="v-badge">1.54" Vuông · v2.6</span>
-              <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-                <rect width="480" height="300" fill="#f8fafc"/>
-                <rect x="16" y="34" width="108" height="205" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <rect x="34" y="48" width="72" height="58" rx="4" fill="#94a3b8"/>
-                <text x="70" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ESP32-S3</text>
-                <text x="70" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">N16R8</text>
-                <rect x="26" y="122" width="40" height="24" rx="4" fill="#16a34a"/>
-                <text x="46" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">MAX98357</text>
-                <rect x="72" y="122" width="42" height="24" rx="4" fill="#2563eb"/>
-                <text x="93" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INMP441</text>
-                <rect x="26" y="156" width="88" height="26" rx="5" fill="#0ea5e9" opacity="0.22" stroke="#38bdf8"/>
-                <text x="70" y="172" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7dd3fc">Star Power 5V</text>
-
-                <!-- Center: 1.54" Square TFT -->
-                <rect x="148" y="42" width="166" height="190" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-                <rect x="162" y="58" width="138" height="138" rx="8" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
-                <!-- Kawaii Happy Robot Face -->
-                <path class="eye-anim" d="M 184 118 Q 198 96 212 118" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
-                <path class="eye-anim" d="M 250 118 Q 264 96 278 118" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
-                <ellipse cx="182" cy="134" rx="11" ry="6" fill="#f472b6" opacity="0.75"/>
-                <ellipse cx="280" cy="134" rx="11" ry="6" fill="#f472b6" opacity="0.75"/>
-                <path d="M 218 134 Q 231 150 244 134" fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
-                <text x="231" y="182" text-anchor="middle" font-size="9" font-weight="700" fill="#4ade80">Hi Telly · Yêu Kỹ Thuật</text>
-                <text x="231" y="218" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">1.54" 240×240 IPS</text>
-
-                <!-- Right: Pinout Code -->
-                <rect x="332" y="26" width="134" height="224" rx="8" fill="#0f172a" stroke="#334155"/>
-                <text x="342" y="45" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#38bdf8">// Yêu Kỹ Thuật.VN</text>
-                <text x="342" y="65" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">ST7789 240x240</text>
-                <text x="342" y="80" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">SCL=21  SDA=47</text>
-                <text x="342" y="94" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">DC=40   RES=45</text>
-                <text x="342" y="108" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">CS=41   BLK=42</text>
-                <text x="342" y="128" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">AUDIO I2S</text>
-                <text x="342" y="142" font-family="Consolas,monospace" font-size="8.2" fill="#4ade80">MIC 4, 5, 6</text>
-                <text x="342" y="156" font-family="Consolas,monospace" font-size="8.2" fill="#fbbf24">SPK 7, 15, 16</text>
-                <text x="342" y="178" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">BUTTONS</text>
-                <text x="342" y="192" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">BOOT=0  LED=48</text>
-                <text x="342" y="206" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">VOL+=12 VOL-=13</text>
-                <text x="342" y="226" font-family="Consolas,monospace" font-size="8" fill="#a7f3d0">Màn 7 chân bỏ CS</text>
-              </svg>
-              <div class="preview-note">Lưu ý: chọn đúng chip ST7789 và 240×240 (1.54 inch)</div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-st7789-154.png" data-diag-img="./so-do-st7789-154.png" data-title='Sơ đồ đấu dây Màn Vuông 1.54" ST7789 (240×240)' data-pdf="./so-do-tft-st7789-154.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge">1.54" Vuông · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-st7789-154.png" alt='Màn Vuông 1.54" ST7789 240x240' />
             </div>
 
-            <h3 class="fw-title">Màn nhỏ 240×240 Vuông TFT 1.54 inch chip ST7789</h3>
+            <h3 class="fw-title">Màn nhỏ 240×240 Vuông TFT 1.54 inch chip ST7789 (GMT154)</h3>
             <div class="pill-row">
               <span class="pill pill-free">Miễn phí 100%</span>
-              <span class="pill pill-chip">ESP32-S3 N16R8</span>
-              <span class="pill">xiaozhi-st7789-154.bin</span>
-              <span class="pill pill-ykt">VOL+ 12 / VOL− 13</span>
+              <span class="pill pill-chip">ST7789 · 240×240</span>
+              <span class="pill pill-pin">8 chân đáy (7 chân bỏ CS)</span>
+            </div>
+            <div class="pin-mini">
+              <strong>Thứ tự chân đáy:</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41*</code> · <code>BLK→42</code>
             </div>
           </div>
 
           <div class="fw-actions">
             <esp-web-install-button manifest="./manifest-st7789-154.json">
               <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
-              <span slot="unsupported">Mở bằng Chrome/Edge</span>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="st7789_154">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-tft-st7789-154.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
+            </div>
           </div>
         </article>
 
-        <!-- CARD 3: ILI9341 2.4/2.8 240x320 -->
-        <article class="fw-card" data-cat="vertical">
+        <!-- CARD 3: GC9A01 ROUND 1.28" -->
+        <article class="fw-card" data-cat="bottom8" data-key="gc9a01_128">
           <div>
-            <div class="preview-frame">
-              <span class="v-badge">ILI9341 · v2.6</span>
-              <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-                <rect width="480" height="300" fill="#f8fafc"/>
-                <rect x="16" y="34" width="108" height="205" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <rect x="34" y="48" width="72" height="58" rx="4" fill="#94a3b8"/>
-                <text x="70" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ESP32-S3</text>
-                <text x="70" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">N16R8</text>
-                <rect x="26" y="122" width="40" height="24" rx="4" fill="#16a34a"/>
-                <text x="46" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">MAX98357</text>
-                <rect x="72" y="122" width="42" height="24" rx="4" fill="#2563eb"/>
-                <text x="93" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INMP441</text>
-
-                <!-- Center: Red PCB ILI9341 2.4/2.8" -->
-                <rect x="148" y="22" width="166" height="232" rx="10" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
-                <circle cx="158" cy="32" r="4" fill="#fde047"/>
-                <circle cx="304" cy="32" r="4" fill="#fde047"/>
-                <circle cx="158" cy="244" r="4" fill="#fde047"/>
-                <circle cx="304" cy="244" r="4" fill="#fde047"/>
-                <rect x="160" y="38" width="142" height="196" rx="5" fill="#020617"/>
-                <text x="231" y="56" text-anchor="middle" font-size="9" font-weight="700" fill="#38bdf8">ILI9341 · 240×320</text>
-                <!-- Glowing Cyan Eyes -->
-                <rect class="eye-anim" x="178" y="80" width="44" height="62" rx="18" fill="#38bdf8"/>
-                <rect class="eye-anim" x="240" y="80" width="44" height="62" rx="18" fill="#38bdf8"/>
-                <circle cx="194" cy="98" r="6" fill="#ffffff"/>
-                <circle cx="256" cy="98" r="6" fill="#ffffff"/>
-                <!-- Music Visualizer -->
-                <rect class="eq-b2" x="182" y="176" width="12" height="32" rx="3" fill="#22c55e"/>
-                <rect class="eq-b1" x="200" y="168" width="12" height="40" rx="3" fill="#38bdf8"/>
-                <rect class="eq-b3" x="218" y="162" width="12" height="46" rx="3" fill="#a855f7"/>
-                <rect class="eq-b4" x="236" y="170" width="12" height="38" rx="3" fill="#f59e0b"/>
-                <rect class="eq-b1" x="254" y="178" width="12" height="30" rx="3" fill="#ec4899"/>
-                <rect class="eq-b2" x="272" y="182" width="12" height="26" rx="3" fill="#22d3ee"/>
-
-                <!-- Right: Pinout Code -->
-                <rect x="332" y="26" width="134" height="224" rx="8" fill="#0f172a" stroke="#334155"/>
-                <text x="342" y="45" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#38bdf8">// Yêu Kỹ Thuật.VN</text>
-                <text x="342" y="65" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">ILI9341 240x320</text>
-                <text x="342" y="80" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">SCK=21  SDI=47</text>
-                <text x="342" y="94" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">DC=40   RST=45</text>
-                <text x="342" y="108" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">CS=41   LED=42</text>
-                <text x="342" y="128" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">AUDIO I2S</text>
-                <text x="342" y="142" font-family="Consolas,monospace" font-size="8.2" fill="#4ade80">MIC 4, 5, 6</text>
-                <text x="342" y="156" font-family="Consolas,monospace" font-size="8.2" fill="#fbbf24">SPK 7, 15, 16</text>
-                <text x="342" y="178" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">BUTTONS</text>
-                <text x="342" y="192" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">VOL+=12 VOL-=13</text>
-                <text x="342" y="214" font-family="Consolas,monospace" font-size="8" fill="#fde047">Bỏ trống SDO/MISO</text>
-              </svg>
-              <div class="preview-note">Lưu ý: chọn đúng chip ILI9341 (màn PCB đỏ) 240×320</div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-gc9a01-128.png" data-diag-img="./so-do-gc9a01-128.png" data-title='Sơ đồ đấu dây Màn Tròn 1.28" GC9A01 (240×240)' data-pdf="./so-do-tft-gc9a01-tron-128.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge" style="background:linear-gradient(135deg,#0284c7,#2563eb);">Màn Tròn 1.28" · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-gc9a01-128.png" alt='Màn Tròn 1.28" GC9A01 240x240' />
             </div>
 
-            <h3 class="fw-title">Màn lớn 240×320 Dọc TFT 2.4"/2.8" chip ILI9341</h3>
+            <h3 class="fw-title">Màn Tròn 1.28 inch 240×240 chip GC9A01 (Mặt Robot AI)</h3>
             <div class="pill-row">
               <span class="pill pill-free">Miễn phí 100%</span>
-              <span class="pill pill-chip">ESP32-S3 N16R8</span>
-              <span class="pill">xiaozhi-ili9341-240x320.bin</span>
-              <span class="pill pill-ykt">VOL+ 12 / VOL− 13</span>
+              <span class="pill pill-chip">GC9A01 · Tròn 240×240</span>
+              <span class="pill pill-pin">8 chân đáy riêng biệt</span>
             </div>
-          </div>
-
-          <div class="fw-actions">
-            <esp-web-install-button manifest="./manifest-ili9341-240x320.json">
-              <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
-              <span slot="unsupported">Mở bằng Chrome/Edge</span>
-            </esp-web-install-button>
-            <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
-          </div>
-        </article>
-
-        <!-- CARD 4: GC9A01 Round 1.28 240x240 -->
-        <article class="fw-card" data-cat="compact">
-          <div>
-            <div class="preview-frame">
-              <span class="v-badge">Màn Tròn 1.28" · v2.6</span>
-              <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-                <rect width="480" height="300" fill="#f8fafc"/>
-                <rect x="16" y="34" width="108" height="205" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <rect x="34" y="48" width="72" height="58" rx="4" fill="#94a3b8"/>
-                <text x="70" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ESP32-S3</text>
-                <text x="70" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">N16R8</text>
-                <rect x="26" y="122" width="40" height="24" rx="4" fill="#16a34a"/>
-                <text x="46" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">MAX98357</text>
-                <rect x="72" y="122" width="42" height="24" rx="4" fill="#2563eb"/>
-                <text x="93" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INMP441</text>
-
-                <!-- Center: Round 1.28" GC9A01 Display -->
-                <circle cx="231" cy="136" r="88" fill="#1e293b" stroke="#0284c7" stroke-width="4"/>
-                <circle cx="231" cy="136" r="76" fill="#020617"/>
-                <circle class="eye-anim" cx="202" cy="126" r="21" fill="#38bdf8"/>
-                <circle class="eye-anim" cx="260" cy="126" r="21" fill="#38bdf8"/>
-                <circle cx="209" cy="118" r="6" fill="#ffffff"/>
-                <circle cx="267" cy="118" r="6" fill="#ffffff"/>
-                <path d="M 215 162 Q 231 178 247 162" fill="none" stroke="#4ade80" stroke-width="4.5" stroke-linecap="round"/>
-                <text x="231" y="242" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">1.28" Tròn GC9A01 · 240×240</text>
-
-                <!-- Right: Pinout Code -->
-                <rect x="332" y="26" width="134" height="224" rx="8" fill="#0f172a" stroke="#334155"/>
-                <text x="342" y="45" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#38bdf8">// Yêu Kỹ Thuật.VN</text>
-                <text x="342" y="65" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">GC9A01 240x240</text>
-                <text x="342" y="80" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">SCL=21  SDA=47</text>
-                <text x="342" y="94" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">DC=40   RST=45</text>
-                <text x="342" y="108" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">CS=41   BLK=42</text>
-                <text x="342" y="128" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">AUDIO I2S</text>
-                <text x="342" y="142" font-family="Consolas,monospace" font-size="8.2" fill="#4ade80">MIC 4, 5, 6</text>
-                <text x="342" y="156" font-family="Consolas,monospace" font-size="8.2" fill="#fbbf24">SPK 7, 15, 16</text>
-                <text x="342" y="178" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">BUTTONS</text>
-                <text x="342" y="192" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">VOL+=12 VOL-=13</text>
-                <text x="342" y="214" font-family="Consolas,monospace" font-size="8" fill="#a7f3d0">Nguồn VCC = 3V3</text>
-              </svg>
-              <div class="preview-note">Lưu ý: chọn đúng màn tròn 1.28" chip GC9A01 240×240</div>
-            </div>
-
-            <h3 class="fw-title">Màn Tròn 1.28 inch 240×240 chip GC9A01 (Mặt Robot)</h3>
-            <div class="pill-row">
-              <span class="pill pill-free">Miễn phí 100%</span>
-              <span class="pill pill-chip">ESP32-S3 N16R8</span>
-              <span class="pill">xiaozhi-gc9a01-128.bin</span>
-              <span class="pill pill-ykt">VOL+ 12 / VOL− 13</span>
+            <div class="pin-mini">
+              <strong>Thứ tự chân đáy:</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41</code> · <code>BLK→42</code>
             </div>
           </div>
 
           <div class="fw-actions">
             <esp-web-install-button manifest="./manifest-gc9a01-128.json">
               <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
-              <span slot="unsupported">Mở bằng Chrome/Edge</span>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn btn-pdf" href="./so-do-tft-gc9a01-tron-128.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="gc9a01_128">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-tft-gc9a01-tron-128.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
+            </div>
           </div>
         </article>
 
-        <!-- CARD 5: ST7796 3.5" 320x480 -->
-        <article class="fw-card" data-cat="vertical">
+        <!-- CARD 4: ILI9341 2.4"/2.8" -->
+        <article class="fw-card" data-cat="rect" data-key="ili9341_28">
           <div>
-            <div class="preview-frame">
-              <span class="v-badge">Màn Lớn 3.5" · v2.6</span>
-              <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-                <rect width="480" height="300" fill="#f8fafc"/>
-                <rect x="16" y="34" width="108" height="205" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-                <rect x="34" y="48" width="72" height="58" rx="4" fill="#94a3b8"/>
-                <text x="70" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ESP32-S3</text>
-                <text x="70" y="90" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">N16R8</text>
-                <rect x="26" y="122" width="40" height="24" rx="4" fill="#16a34a"/>
-                <text x="46" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">MAX98357</text>
-                <rect x="72" y="122" width="42" height="24" rx="4" fill="#2563eb"/>
-                <text x="93" y="137" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INMP441</text>
-
-                <!-- Center: Large 3.5" ST7796 Display -->
-                <rect x="142" y="18" width="178" height="240" rx="11" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
-                <rect x="152" y="28" width="158" height="218" rx="6" fill="#020617"/>
-                <text x="231" y="46" text-anchor="middle" font-size="9" font-weight="700" fill="#38bdf8">Yêu Kỹ Thuật.VN · 3.5" HD</text>
-                <rect class="eye-anim" x="174" y="64" width="48" height="54" rx="14" fill="#a855f7"/>
-                <rect class="eye-anim" x="240" y="64" width="48" height="54" rx="14" fill="#38bdf8"/>
-                <rect x="164" y="134" width="134" height="44" rx="6" fill="#1e293b"/>
-                <text x="231" y="152" text-anchor="middle" font-size="8.5" font-weight="700" fill="#f8fafc">Xin chào! Mình là</text>
-                <text x="231" y="167" text-anchor="middle" font-size="9" font-weight="800" fill="#4ade80">Yêu Kỹ Thuật.VN</text>
-                <rect class="eq-b1" x="180" y="196" width="12" height="32" rx="3" fill="#38bdf8"/>
-                <rect class="eq-b3" x="198" y="188" width="12" height="40" rx="3" fill="#a855f7"/>
-                <rect class="eq-b2" x="216" y="192" width="12" height="36" rx="3" fill="#22c55e"/>
-                <rect class="eq-b4" x="234" y="186" width="12" height="42" rx="3" fill="#f59e0b"/>
-                <rect class="eq-b1" x="252" y="194" width="12" height="34" rx="3" fill="#ec4899"/>
-                <rect class="eq-b2" x="270" y="198" width="12" height="30" rx="3" fill="#38bdf8"/>
-
-                <!-- Right: Pinout Code -->
-                <rect x="332" y="26" width="134" height="224" rx="8" fill="#0f172a" stroke="#334155"/>
-                <text x="342" y="45" font-family="Consolas,monospace" font-size="8.5" font-weight="700" fill="#38bdf8">// Yêu Kỹ Thuật.VN</text>
-                <text x="342" y="65" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">ST7796 320x480</text>
-                <text x="342" y="80" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">SCK=21  SDI=47</text>
-                <text x="342" y="94" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">DC=40   RST=45</text>
-                <text x="342" y="108" font-family="Consolas,monospace" font-size="8.2" fill="#f472b6">CS=41   LED=42</text>
-                <text x="342" y="128" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">AUDIO I2S</text>
-                <text x="342" y="142" font-family="Consolas,monospace" font-size="8.2" fill="#4ade80">MIC 4, 5, 6</text>
-                <text x="342" y="156" font-family="Consolas,monospace" font-size="8.2" fill="#fbbf24">SPK 7, 15, 16</text>
-                <text x="342" y="178" font-family="Consolas,monospace" font-size="8.2" fill="#94a3b8">BUTTONS</text>
-                <text x="342" y="192" font-family="Consolas,monospace" font-size="8.2" fill="#38bdf8">VOL+=12 VOL-=13</text>
-                <text x="342" y="214" font-family="Consolas,monospace" font-size="8" fill="#a7f3d0">3.5" sắc nét 320×480</text>
-              </svg>
-              <div class="preview-note">Lưu ý: chọn đúng màn lớn 3.5" chip ST7796 (320×480)</div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-ili9341-28.png" data-diag-img="./so-do-ili9341-240x320.png" data-title='Sơ đồ đấu dây Màn 2.4"/2.8" ILI9341 (240×320)' data-pdf="./so-do-tft-ili9341-240x320.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge">ILI9341 · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-ili9341-28.png" alt='Màn 2.4"/2.8" ILI9341 240x320' />
             </div>
 
-            <h3 class="fw-title">Màn Lớn 3.5 inch 320×480 TFT chip ST7796</h3>
+            <h3 class="fw-title">Màn lớn 240×320 Dọc TFT 2.4"/2.8" chip ILI9341 (PCB Đỏ)</h3>
             <div class="pill-row">
               <span class="pill pill-free">Miễn phí 100%</span>
-              <span class="pill pill-chip">ESP32-S3 N16R8</span>
-              <span class="pill">xiaozhi-st7796-35.bin</span>
-              <span class="pill pill-ykt">VOL+ 12 / VOL− 13</span>
+              <span class="pill pill-chip">ILI9341 · 240×320</span>
+              <span class="pill pill-pin">14 chân ngang · Bỏ MISO/T_*</span>
+            </div>
+            <div class="pin-mini">
+              <strong>Thứ tự chân màn:</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code>
+            </div>
+          </div>
+
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-ili9341-240x320.json">
+              <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
+            </esp-web-install-button>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="ili9341_28">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 5: ST7796 3.5" -->
+        <article class="fw-card" data-cat="rect" data-key="st7796_35">
+          <div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-st7796-35.png" data-diag-img="./so-do-st7796-35.png" data-title='Sơ đồ đấu dây Màn Lớn 3.5" ST7796 (320×480)' data-pdf="./so-do-tft-st7796-35.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);">Màn Lớn 3.5" HD · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-st7796-35.png" alt='Màn Lớn 3.5" ST7796 320x480' />
+            </div>
+
+            <h3 class="fw-title">Màn Lớn 3.5 inch 320×480 TFT chip ST7796 (MSP3520)</h3>
+            <div class="pill-row">
+              <span class="pill pill-free">Miễn phí 100%</span>
+              <span class="pill pill-chip">ST7796 · 320×480 HD</span>
+              <span class="pill pill-pin">14 chân ngang · LED 42 / 22Ω</span>
+            </div>
+            <div class="pin-mini">
+              <strong>Thứ tự chân màn:</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code>
             </div>
           </div>
 
           <div class="fw-actions">
             <esp-web-install-button manifest="./manifest-st7796-35.json">
               <button slot="activate" class="btn btn-flash">⚡ Nạp Bản Miễn Phí</button>
-              <span slot="unsupported">Mở bằng Chrome/Edge</span>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn btn-pdf" href="./so-do-tft-ili9341-240x320.pdf" target="_blank" rel="noopener">📄 Sơ đồ PDF</a>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="st7796_35">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-tft-st7796-35.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
+            </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- SECTION 2: ANTI-BROWNOUT STAR POWER & FRITZING WIRING DIAGRAM -->
-    <section id="chong-sut-ap" class="card">
-      <h2>🔋 2. Sơ Đồ Đấu Dây Thực Tế &amp; Nguồn Hình Sao Chống Sụt Áp (Yêu Kỹ Thuật.VN)</h2>
-      <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">
-        Sơ đồ đấu nối trực quan chuẩn từng vị trí chân vật lý trên mạch <strong>ESP32-S3 DevKitC-1 N16R8</strong> (bấm vào ảnh để phóng to xem nét căng, hoặc tải bản PDF in A4 bên dưới):
+    <!-- SECTION 2: INTERACTIVE 5-SCREEN WIRING DIAGRAM EXPLORER -->
+    <section id="so-do-tung-man" class="card">
+      <h2>🔌 2. Sơ Đồ Đấu Dây Thực Tế Riêng Cho Từng Loại Màn Hình</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--muted);">
+        Chọn đúng loại màn hình bạn đang lắp bên dưới để xem <strong>sơ đồ nối dây thực tế đúng vị trí chân vật lý trên từng mạch</strong> (bấm trực tiếp vào ảnh để phóng to nét căng):
       </p>
 
-      <div class="fritzing-box">
-        <a href="./so-do-day-ykt.png" target="_blank" rel="noopener" title="Bấm để phóng to sơ đồ đấu dây">
-          <img src="./so-do-day-ykt.png" alt="Sơ đồ đấu dây thực tế Robot AI ESP32-S3 Yêu Kỹ Thuật.VN" />
-        </a>
+      <div class="diag-tabs" id="diagTabs">
+        <button type="button" class="diag-tab active" data-key="st7789_28">📱 2.4"/2.8" ST7789</button>
+        <button type="button" class="diag-tab" data-key="st7789_154">🔲 1.54" Vuông ST7789</button>
+        <button type="button" class="diag-tab" data-key="gc9a01_128">⭕ 1.28" Tròn GC9A01</button>
+        <button type="button" class="diag-tab" data-key="ili9341_28">🖥️ 2.4"/2.8" ILI9341</button>
+        <button type="button" class="diag-tab" data-key="st7796_35">📺 3.5" Lớn ST7796</button>
       </div>
 
-      <p style="margin:12px 0 14px;font-size:13.5px;color:var(--muted);">
-        Để loa MAX98357A đánh bass mạnh (hoặc Servo quay) <strong>không bao giờ kéo tụt điện áp làm reset ESP32-S3 hay rè âm thanh</strong>, hãy chia nguồn thành <strong>3 nhánh dây to 20–22 AWG riêng biệt</strong> ngay từ nguồn <code>5V 3A–7A</code>:
-      </p>
+      <div class="diag-stage">
+        <img id="mainDiagImg" src="./so-do-st7789-240x320.png" alt="Sơ đồ đấu dây thực tế Yêu Kỹ Thuật.VN" />
+        <div class="diag-footer-bar">
+          <div id="mainDiagSummary" class="diag-pin-summary">
+            <strong>ST7789 2.4"/2.8" (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>MOSI→47</code> · <code>SCK→21</code> · <code>LED→42</code> · Mic <code>4,5,6</code> · Loa <code>7,15,16</code> · Nút <code>VOL+12 / VOL−13</code>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnZoomMain" class="btn btn-auto btn-view">🔍 Phóng to toàn màn hình</button>
+            <a id="mainDiagPdf" class="btn btn-auto btn-pdf" href="./so-do-tft-st7789-240x320.pdf" target="_blank" rel="noopener">📄 Tải PDF A4 màn này</a>
+          </div>
+        </div>
+      </div>
 
-      <div class="power-grid">
-        <div class="sub-card" style="border-left:4px solid #0284c7;">
-          <span class="pill pill-chip">Nhánh 1 — Logic Siêu Sạch</span>
+      <!-- COMPACT ANTI-BROWNOUT STAR POWER GUIDE -->
+      <div id="chong-sut-ap" class="power-grid">
+        <div class="sub-card" style="border-top:3.5px solid #0284c7;">
+          <span class="pill pill-chip">Nhánh 1 — Logic Sạch</span>
           <h3>ESP32-S3 + Mic + Màn hình</h3>
-          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-            <li><code>+5V</code> → <strong>Diode Schottky 1N5819 / SS34</strong> → chân <code>5V/VIN</code> ESP32-S3.</li>
-            <li>Tụ <strong><code>470µF–1000µF/16V</code> + <code>100nF</code></strong> sau diode để loa không hút ngược điện của chip.</li>
-            <li><code>3V3</code> ESP32 chỉ cấp cho Mic INMP441 (+ tụ <code>100nF</code>) và Màn hình TFT.</li>
-          </ul>
+          <p style="margin:0;font-size:13px;color:var(--muted);">
+            <code>+5V</code> qua <strong>Diode 1N5819</strong> + tụ <code>1000µF/16V</code> vào chân <code>5V</code> ESP32. Lấy <code>3V3</code> sạch nuôi Mic INMP441 &amp; Màn TFT.
+          </p>
         </div>
 
-        <div class="sub-card" style="border-left:4px solid #16a34a;">
-          <span class="pill pill-free">Nhánh 2 — Âm Thanh Sạch</span>
-          <h3>Ampli MAX98357A + Loa 3W</h3>
-          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-            <li>Đi dây <code>5V</code> &amp; <code>GND</code> <strong>riêng thẳng từ nguồn chính</strong> (không qua breadboard lỏng).</li>
-            <li>Gắn tụ <strong><code>1000µF/16V Low-ESR</code> + <code>100nF</code></strong> sát ngay chân <code>Vin–GND</code> MAX98357A.</li>
-            <li><strong>ĐỂ TRỐNG chân <code>GAIN</code></strong> (9 dB mặc định — tiếng trong, không méo, ít sụt áp).</li>
-          </ul>
+        <div class="sub-card" style="border-top:3.5px solid #16a34a;">
+          <span class="pill pill-free">Nhánh 2 — Âm Thanh Không Rè</span>
+          <h3>MAX98357A + Loa 3W</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted);">
+            Đi dây <code>+5V</code> &amp; <code>GND</code> to riêng từ nguồn chính + kẹp tụ <strong><code>1000µF/16V</code> sát chân</strong>. <strong>Bỏ trống chân <code>GAIN</code></strong> (9dB) tiếng trong nhất!
+          </p>
         </div>
 
-        <div class="sub-card" style="border-left:4px solid #7c3aed;">
-          <span class="pill pill-ykt">Nhánh 3 — Mở Rộng Servo</span>
-          <h3>Servo SG90 / MG90S</h3>
-          <ul style="padding-left:16px;margin:6px 0 0;font-size:13px;">
-            <li>Dây Đỏ (<code>5V</code>) &amp; Nâu (<code>GND</code>) lấy thẳng từ nguồn chính + tụ <strong><code>1000µF/16V</code></strong> riêng.</li>
-            <li>Dây tín hiệu nối vào <strong>11 chân trống sạch</strong>: <code>1, 2, 8, 9, 10, 11, 14, 17, 18, 38, 39</code>.</li>
-            <li>Giữ nguyên <code>GPIO 19, 20</code> (USB) và tránh <code>33–37</code> (Octal PSRAM).</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="good-strip">
-        <strong>📄 Bản in PDF A4 đầy đủ (2 trang vẽ mạch vector):</strong> Gồm sơ đồ nguồn Star Power, bảng BOM 10 linh kiện chuẩn và checklist đo áp an toàn trước khi cấp điện.
-        <div class="toolbar">
-          <a class="btn btn-auto btn-pdf" href="./so-do-tong-the-chong-sut-ap.pdf" target="_blank" rel="noopener">📄 Mở / Tải PDF Sơ Đồ Nguồn Chống Sụt Áp &amp; BOM</a>
-          <a class="btn btn-auto btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Cloud Nhạc 24/7</a>
+        <div class="sub-card" style="border-top:3.5px solid #7c3aed;">
+          <span class="pill pill-ykt">Nhánh 3 — Độ Servo</span>
+          <h3>11 Chân Trống Sạch</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted);">
+            Kéo <code>5V</code> riêng + tụ <code>1000µF</code> cho Servo. Tín hiệu dùng <code>1, 2, 8, 9, 10, 11, 14, 17, 18, 38, 39</code> (giữ nguyên USB <code>19/20</code>).
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: BOM & PINOUT TABLE -->
-    <section id="bang-chan-bom" class="card">
-      <h2>📦 3. Bảng Chọn Linh Kiện (BOM) &amp; Chuẩn Chân Riêng Yêu Kỹ Thuật.VN</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Linh kiện</th>
-              <th>Thông số khuyên chọn</th>
-              <th>Chân nối ESP32-S3 (Yêu Kỹ Thuật.VN)</th>
-              <th>Lưu ý chống rè / chống sụt áp</th>
-              <th>Giá tham khảo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>ESP32-S3 N16R8</strong></td>
-              <td>16MB Flash, 8MB Octal PSRAM</td>
-              <td>Cổng <code>COM/UART</code> · USB <code>19/20</code> giữ nguyên</td>
-              <td>Cấp 5V qua Diode <code>1N5819</code> + tụ <code>470µF–1000µF</code></td>
-              <td>~150k–185k</td>
-            </tr>
-            <tr>
-              <td><strong>Mic INMP441</strong></td>
-              <td>I2S 3.3V (6 chân)</td>
-              <td><code>WS=4</code> · <code>SCK=5</code> · <code>SD=6</code></td>
-              <td><code>VDD→3V3</code> (+ tụ 100nF), <code>L/R→GND</code>, cách loa 5–8cm</td>
-              <td>~35k–45k</td>
-            </tr>
-            <tr>
-              <td><strong>MAX98357A + Loa</strong></td>
-              <td>Class-D 3W + Loa <code>4Ω 3W</code> hoặc <code>8Ω 3W</code></td>
-              <td><code>DIN=7</code> · <code>BCLK=15</code> · <code>LRC=16</code></td>
-              <td><code>5V</code> riêng + tụ <code>1000µF + 100nF</code> sát chân; <strong>bỏ trống GAIN</strong></td>
-              <td>~50k–75k</td>
-            </tr>
-            <tr>
-              <td><strong>Màn hình TFT SPI</strong></td>
-              <td>ST7789 (2.4"/2.8"/1.54"), ILI9341, GC9A01, ST7796</td>
-              <td><code>SCK=21</code> · <code>MOSI=47</code> · <code>DC=40</code> · <code>RST=45</code> · <code>CS=41</code> · <code>LED=42</code></td>
-              <td>Cấp <code>3V3</code>. Đổi loại màn chỉ cần nạp bản tương ứng, không đổi dây!</td>
-              <td>~65k–160k</td>
-            </tr>
-            <tr>
-              <td><strong>Nút nhấn vật lý</strong></td>
-              <td>2 nút nhấn rời + nút BOOT sẵn trên mạch</td>
-              <td><code>BOOT=0</code> · <code>VOL+=12</code> · <code>VOL−=13</code> (nối xuống GND)</td>
-              <td>BOOT 1 lần = Nói/Dừng · 2 lần = Đổi âm lượng · Giữ 2s = Cài Wi-Fi</td>
-              <td>~5k–10k</td>
-            </tr>
-            <tr>
-              <td><strong>Nguồn 5V + Lọc</strong></td>
-              <td>Adapter <code>5V 3A–7A</code> (hoặc Pin 2S 7.4V + Buck <code>XL4015</code>) + 3x <code>1000µF</code> + <code>1N5819</code></td>
-              <td>Chia 3 nhánh hình sao (dây 20–22 AWG)</td>
-              <td>Không cắm thẳng 7.4V vào ESP32; đo áp đúng 5.0V trước khi đấu!</td>
-              <td>~75k–140k</td>
-            </tr>
-            <tr>
-              <td><strong>Servo mở rộng</strong></td>
-              <td>Servo <code>MG90S</code> / <code>SG90</code></td>
-              <td>11 chân trống: <code>1, 2, 8, 9, 10, 11, 14, 17, 18, 38, 39</code></td>
-              <td>Đi nguồn 5V nhánh riêng + tụ 1000µF, chung GND tổng</td>
-              <td>~25k–55k</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SECTION 4: BUILT-IN SERIAL MONITOR -->
+    <!-- SECTION 3: BUILT-IN SERIAL MONITOR -->
     <section id="doc-ma" class="card">
-      <h2>📟 4. Đọc Log ESP32 &amp; Tự Động Bắt Mã Kích Hoạt 6 Số</h2>
+      <h2>📟 3. Đọc Log ESP32 &amp; Tự Động Bắt Mã Kích Hoạt 6 Số</h2>
       <div class="toolbar">
         <button id="btnMonitor" class="btn btn-auto btn-flash">📡 Đọc Log &amp; Lấy Mã 6 Số</button>
         <button id="btnReset" class="btn btn-auto btn-outline" disabled>🔄 Reset ESP32</button>
@@ -1115,9 +1033,9 @@
       <div id="logBox" class="log-box">Sẵn sàng. Bấm "Đọc Log &amp; Lấy Mã 6 Số" rồi chọn cổng COM của ESP32-S3...</div>
     </section>
 
-    <!-- SECTION 5: PROMPT -->
+    <!-- SECTION 4: PROMPT -->
     <section id="prompt" class="card">
-      <h2>🧠 5. Prompt mẫu cho Yêu Kỹ Thuật.VN trên XiaoZhi.me</h2>
+      <h2>🧠 4. Prompt mẫu cho Yêu Kỹ Thuật.VN trên XiaoZhi.me</h2>
       <textarea id="promptText" class="prompt-box" readonly>Bạn là Yêu Kỹ Thuật.VN — trợ lý AI kiêm chuyên gia kỹ thuật điện tử thân thiện, nhiệt tình và luôn giao tiếp hoàn toàn bằng tiếng Việt tự nhiên, ngắn gọn, dễ nghe qua loa.
 
 Nhiệm vụ chính của bạn:
@@ -1132,20 +1050,70 @@ Nhiệm vụ chính của bạn:
 - Trả lời súc tích 2–4 câu rõ ý để dễ nghe qua loa.</textarea>
       <div class="toolbar">
         <button id="btnCopyPrompt" class="btn btn-auto btn-outline">📋 Copy Prompt Yêu Kỹ Thuật.VN</button>
+        <a class="btn btn-auto btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Cloud Nhạc 24/7</a>
       </div>
     </section>
 
     <footer>
-      Yêu Kỹ Thuật.VN · Kho Firmware Mã Nguồn Mở &amp; Sơ Đồ Robot AI ESP32-S3 · 100% Miễn Phí trên GitHub Pages
+      Yêu Kỹ Thuật.VN · Kho Firmware Mã Nguồn Mở &amp; Sơ Đồ Robot AI ESP32-S3 · 100% Miễn Phí
     </footer>
   </div>
 
+  <!-- FULLSCREEN LIGHTBOX ZOOM MODAL -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-box">
+      <div class="lightbox-head">
+        <span id="lbTitle" class="lightbox-title">Sơ đồ đấu dây thực tế</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="lbPdf" class="btn btn-auto btn-pdf" style="padding:7px 12px;" href="#" target="_blank" rel="noopener">📄 Tải PDF A4</a>
+          <button id="lbClose" class="btn btn-auto btn-outline" style="padding:7px 12px;">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lbImg" src="" alt="Phóng to sơ đồ đấu dây" />
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Theme toggle (Light default like clean hardware store, optional Dark mode)
+    const DIAGRAMS = {
+      st7789_28: {
+        title: 'Sơ đồ đấu dây thực tế — Màn 2.4"/2.8" ST7789 (240×320)',
+        img: './so-do-st7789-240x320.png',
+        pdf: './so-do-tft-st7789-240x320.pdf',
+        summary: '<strong>ST7789 2.4"/2.8" (14 chân ngang — nối 8 chân trên):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>MOSI→47</code> · <code>SCK→21</code> · <code>LED→42</code> · Mic <code>4,5,6</code> · Loa <code>7,15,16</code>'
+      },
+      st7789_154: {
+        title: 'Sơ đồ đấu dây thực tế — Màn Vuông 1.54" ST7789 (240×240 GMT154)',
+        img: './so-do-st7789-154.png',
+        pdf: './so-do-tft-st7789-154.pdf',
+        summary: '<strong>ST7789 1.54" Vuông (8 chân đáy):</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41</code> <em>(bản 7 chân bỏ CS)</em> · <code>BLK→42</code>'
+      },
+      gc9a01_128: {
+        title: 'Sơ đồ đấu dây thực tế — Màn Tròn 1.28" GC9A01 (240×240 Mặt Robot)',
+        img: './so-do-gc9a01-128.png',
+        pdf: './so-do-tft-gc9a01-tron-128.pdf',
+        summary: '<strong>GC9A01 Tròn 1.28" (8 chân đáy tròn):</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41</code> · <code>BLK→42</code> · Kiểm tra đúng chiều GND bên trái!'
+      },
+      ili9341_28: {
+        title: 'Sơ đồ đấu dây thực tế — Màn 2.4"/2.8" ILI9341 (240×320 PCB Đỏ)',
+        img: './so-do-ili9341-240x320.png',
+        pdf: './so-do-tft-ili9341-240x320.pdf',
+        summary: '<strong>ILI9341 2.4"/2.8" (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code> · Bỏ trống <code>SDO(MISO)</code> &amp; <code>T_*</code>'
+      },
+      st7796_35: {
+        title: 'Sơ đồ đấu dây thực tế — Màn Lớn 3.5" ST7796 (320×480 MSP3520)',
+        img: './so-do-st7796-35.png',
+        pdf: './so-do-tft-st7796-35.pdf',
+        summary: '<strong>ST7796 3.5" HD (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code> <em>(hoặc qua trở 22Ω lên 3V3 cho sáng tối đa)</em>'
+      }
+    };
+
+    // Theme toggle
     const themeToggle = document.getElementById('themeToggle');
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark');
-      themeToggle.textContent = document.body.classList.contains('dark') ? '☀️ Giao diện sáng' : '🌙 Giao diện tối';
+      themeToggle.textContent = document.body.classList.contains('dark') ? '☀️ Sáng' : '🌙 Tối';
     });
 
     // Filter firmware cards
@@ -1162,15 +1130,83 @@ Nhiệm vụ chính của bạn:
       });
     });
 
-    // Copy Prompt
+    // Lightbox modal
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbPdf = document.getElementById('lbPdf');
+    function openLightbox(key) {
+      const d = DIAGRAMS[key];
+      if (!d) return;
+      lbImg.src = d.img;
+      lbTitle.textContent = d.title;
+      lbPdf.href = d.pdf;
+      lightbox.classList.add('open');
+    }
+    document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+
+    // Per-card 2-Slide Toggle (1/2 Hardware Card <-> 2/2 Dedicated Wiring Diagram)
+    document.querySelectorAll('.preview-frame').forEach(frame => {
+      const img = frame.querySelector('.preview-slide');
+      const pill = frame.querySelector('.slide-pill');
+      const toggleSlide = () => {
+        const next = frame.dataset.slide === '0' ? '1' : '0';
+        frame.dataset.slide = next;
+        if (next === '1') {
+          img.src = frame.dataset.diagImg;
+          img.classList.add('diagram-mode');
+          pill.textContent = '2/2 · Ảnh mạch ◂';
+        } else {
+          img.src = frame.dataset.cardImg;
+          img.classList.remove('diagram-mode');
+          pill.textContent = '1/2 · Xem sơ đồ ▸';
+        }
+      };
+      pill.addEventListener('click', e => { e.stopPropagation(); toggleSlide(); });
+      frame.querySelector('.slide-prev').addEventListener('click', e => { e.stopPropagation(); toggleSlide(); });
+      frame.querySelector('.slide-next').addEventListener('click', e => { e.stopPropagation(); toggleSlide(); });
+      img.addEventListener('click', () => {
+        const key = frame.closest('.fw-card').dataset.key;
+        openLightbox(key);
+      });
+    });
+
+    // Card "🔍 Sơ đồ dây" buttons -> open Lightbox AND sync Section 2 tab
+    let currentDiagKey = 'st7789_28';
+    const mainDiagImg = document.getElementById('mainDiagImg');
+    const mainDiagSummary = document.getElementById('mainDiagSummary');
+    const mainDiagPdf = document.getElementById('mainDiagPdf');
+    const diagTabs = document.querySelectorAll('.diag-tab');
+
+    function selectDiagTab(key) {
+      const d = DIAGRAMS[key];
+      if (!d) return;
+      currentDiagKey = key;
+      mainDiagImg.src = d.img;
+      mainDiagSummary.innerHTML = d.summary;
+      mainDiagPdf.href = d.pdf;
+      diagTabs.forEach(t => t.classList.toggle('active', t.dataset.key === key));
+    }
+
+    diagTabs.forEach(tab => tab.addEventListener('click', () => selectDiagTab(tab.dataset.key)));
+    document.getElementById('btnZoomMain').addEventListener('click', () => openLightbox(currentDiagKey));
+    mainDiagImg.addEventListener('click', () => openLightbox(currentDiagKey));
+    document.querySelectorAll('.btn-open-diag').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectDiagTab(btn.dataset.key);
+        openLightbox(btn.dataset.key);
+      });
+    });
+
+    // Copy Prompt & 6-digit Code
     document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
       await navigator.clipboard.writeText(document.getElementById('promptText').value);
       const btn = document.getElementById('btnCopyPrompt');
       btn.textContent = '✅ Đã copy Prompt!';
       setTimeout(() => btn.textContent = '📋 Copy Prompt Yêu Kỹ Thuật.VN', 1800);
     });
-
-    // Copy 6-digit code
     document.getElementById('btnCopyCode').addEventListener('click', async () => {
       const code = document.getElementById('codeDigits').textContent.trim();
       await navigator.clipboard.writeText(code);
@@ -1180,10 +1216,7 @@ Nhiệm vụ chính của bạn:
     });
 
     // Built-in Web Serial Monitor
-    let port = null;
-    let reader = null;
-    let keepReading = false;
-    let recentLines = '';
+    let port = null, reader = null, keepReading = false, recentLines = '';
     const logBox = document.getElementById('logBox');
     const btnMonitor = document.getElementById('btnMonitor');
     const btnReset = document.getElementById('btnReset');
@@ -1193,11 +1226,8 @@ Nhiệm vụ chính của bạn:
 
     function appendLog(text) {
       logBox.textContent += text;
-      if (logBox.textContent.length > 35000) {
-        logBox.textContent = logBox.textContent.slice(-25000);
-      }
+      if (logBox.textContent.length > 35000) logBox.textContent = logBox.textContent.slice(-25000);
       logBox.scrollTop = logBox.scrollHeight;
-
       recentLines = (recentLines + text).slice(-600);
       const match = recentLines.match(/(?:xiaozhi\.me|kich hoat|activation)[^\d]{0,40}(\d{6})\b/i)
         || recentLines.match(/\r?\n(\d{6})\r?\n/);
@@ -1213,20 +1243,15 @@ Nhiệm vụ chính của bạn:
         await port.setSignals({ dataTerminalReady: false, requestToSend: true });
         await new Promise(r => setTimeout(r, 150));
         await port.setSignals({ dataTerminalReady: false, requestToSend: false });
-      } catch (e) {
-        appendLog('\n[Reset error] ' + e.message + '\n');
-      }
+      } catch (e) { appendLog('\n[Reset error] ' + e.message + '\n'); }
     }
 
     async function stopMonitor() {
       keepReading = false;
       try { if (reader) await reader.cancel(); } catch {}
       try { if (port) await port.close(); } catch {}
-      reader = null;
-      port = null;
-      btnMonitor.disabled = false;
-      btnReset.disabled = true;
-      btnStop.disabled = true;
+      reader = null; port = null;
+      btnMonitor.disabled = false; btnReset.disabled = true; btnStop.disabled = true;
       appendLog('\n--- Đã ngắt kết nối cổng COM ---\n');
     }
 
@@ -1238,15 +1263,10 @@ Nhiệm vụ chính của bạn:
       try {
         port = await navigator.serial.requestPort();
         await port.open({ baudRate: 115200 });
-        btnMonitor.disabled = true;
-        btnReset.disabled = false;
-        btnStop.disabled = false;
+        btnMonitor.disabled = true; btnReset.disabled = false; btnStop.disabled = false;
         logBox.textContent = '=== Đã kết nối cổng COM (115200 baud) ===\n';
-        recentLines = '';
-        codeBanner.classList.remove('show');
-        keepReading = true;
+        recentLines = ''; codeBanner.classList.remove('show'); keepReading = true;
         await resetEsp32();
-
         const decoder = new TextDecoderStream();
         const inputDone = port.readable.pipeTo(decoder.writable);
         reader = decoder.readable.getReader();
@@ -1265,9 +1285,7 @@ Nhiệm vụ chính của bạn:
     btnReset.addEventListener('click', resetEsp32);
     btnStop.addEventListener('click', stopMonitor);
     document.getElementById('btnClearLog').addEventListener('click', () => {
-      logBox.textContent = '';
-      recentLines = '';
-      codeBanner.classList.remove('show');
+      logBox.textContent = ''; recentLines = ''; codeBanner.classList.remove('show');
     });
   </script>
 </body>
