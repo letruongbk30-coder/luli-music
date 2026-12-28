@@ -724,7 +724,7 @@
         <span class="brand-sub">100% Miễn Phí</span>
       </a>
       <div class="nav-links">
-        <a href="#kho-firmware">⚡ Firmware (5)</a>
+        <a href="#kho-firmware">⚡ Firmware (6)</a>
         <a href="#so-do-tung-man">🔌 Sơ Đồ Từng Màn</a>
         <a href="#chong-sut-ap">🔋 Chống Sụt Áp</a>
         <a href="#doc-ma">📟 Mã 6 Số</a>
@@ -742,7 +742,7 @@
         <div>
           <div class="hero-badges">
             <span class="hero-badge">ESP32-S3 N16R8</span>
-            <span class="hero-badge">5 SƠ ĐỒ RIÊNG TỪNG MÀN</span>
+            <span class="hero-badge">6 FIRMWARE · 5 MÀN + ROBOT SERVO</span>
             <span class="hero-badge">WAKE: HI TELLY / HI LILY</span>
             <span class="hero-badge">CLOUD NHẠC 24/7</span>
           </div>
@@ -764,9 +764,10 @@
           <p class="sec-sub">Bấm nút <strong>Sơ đồ dây (2/2)</strong> trên từng thẻ để xem ngay sơ đồ linh kiện thực tế riêng cho màn đó · Cắm cáp vào cổng <code>COM/UART</code> để nạp.</p>
         </div>
         <div class="filter-tabs">
-          <button class="filter-btn active" data-filter="all">Tất cả (5)</button>
+          <button class="filter-btn active" data-filter="all">Tất cả (6)</button>
           <button class="filter-btn" data-filter="rect">Màn PCB Đỏ 14 Chân (3)</button>
-          <button class="filter-btn" data-filter="bottom8">Màn Vuông &amp; Tròn 8 Chân Đáy (2)</button>
+          <button class="filter-btn" data-filter="bottom8">Màn Vuông & Tròn 8 Chân Đáy (2)</button>
+          <button class="filter-btn" data-filter="robot">🤖 Robot Servo (1)</button>
         </div>
       </div>
 
@@ -953,6 +954,44 @@
             </div>
           </div>
         </article>
+
+        <!-- CARD 6: ROBOT 2 SERVO (quay đầu + gật đầu) -->
+        <article class="fw-card" data-cat="robot" data-key="robot_2servo">
+          <div>
+            <div class="preview-frame" data-slide="0" data-card-img="./card-robot-2servo.png" data-diag-img="./so-do-robot-2servo.png" data-title="Sơ đồ đấu dây Robot 2 Servo (quay đầu + gật đầu)" data-pdf="./so-do-robot-2servo.pdf">
+              <div class="card-top-bar">
+                <span class="v-badge" style="background:linear-gradient(135deg,#ea580c,#dc2626);">🤖 Robot 2 Servo · v2.6</span>
+                <button type="button" class="slide-pill" title="Chuyển giữa ảnh mạch và sơ đồ đấu dây">1/2 · Xem sơ đồ ▸</button>
+              </div>
+              <button type="button" class="slide-nav slide-prev" aria-label="Trước">‹</button>
+              <button type="button" class="slide-nav slide-next" aria-label="Sau">›</button>
+              <img class="preview-slide" src="./card-robot-2servo.png" alt="Robot 2 servo quay đầu gật đầu" />
+            </div>
+
+            <h3 class="fw-title">Robot 2 Servo: Quay Đầu + Gật Đầu, Tự Lắc Lư Theo Nhạc</h3>
+            <div class="pill-row">
+              <span class="pill pill-free">Miễn phí 100%</span>
+              <span class="pill pill-chip">ST7789 240×320 / Không màn</span>
+              <span class="pill pill-pin">Servo SG90/MG90S</span>
+              <span class="pill" style="background:#fef9c3;color:#854d0e;border-color:#fde047;">Bản thử nghiệm</span>
+            </div>
+            <div class="pin-mini">
+              <strong>Servo:</strong> <code>PAN (quay)→GPIO 1</code> · <code>TILT (gật)→GPIO 2</code> · <code>VCC→5V riêng</code> · <code>GND chung</code><br />
+              <strong>Lệnh giọng nói:</strong> “nhìn trái/phải/lên/xuống”, “gật đầu”, “lắc đầu”, “nhìn quanh” · Đang hát thì đầu tự lắc lư.
+            </div>
+          </div>
+
+          <div class="fw-actions">
+            <esp-web-install-button manifest="./manifest-robot-2servo.json">
+              <button slot="activate" class="btn btn-flash">⚡ Nạp Robot 2 Servo</button>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
+            </esp-web-install-button>
+            <div class="fw-actions-row">
+              <button type="button" class="btn btn-view btn-open-diag" data-key="robot_2servo">🔍 Sơ đồ dây</button>
+              <a class="btn btn-pdf" href="./so-do-robot-2servo.pdf" target="_blank" rel="noopener">📄 Tải PDF</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -969,6 +1008,7 @@
         <button type="button" class="diag-tab" data-key="gc9a01_128">⭕ 1.28" Tròn GC9A01</button>
         <button type="button" class="diag-tab" data-key="ili9341_28">🖥️ 2.4"/2.8" ILI9341</button>
         <button type="button" class="diag-tab" data-key="st7796_35">📺 3.5" Lớn ST7796</button>
+        <button type="button" class="diag-tab" data-key="robot_2servo">🤖 Robot 2 Servo</button>
       </div>
 
       <div class="diag-stage">
@@ -1047,7 +1087,12 @@ Nhiệm vụ chính của bạn:
 2. Hướng dẫn làm mạch và dự án điện tử:
 - Tư vấn chi tiết nhưng dễ hiểu về điện tử cơ bản, ESP32, Arduino, cảm biến, servo, mạch công suất, loa/mic I2S, màn hình LCD/OLED.
 - Khi hướng dẫn đấu nối phần cứng, luôn đọc rõ tên chân nối, mức điện áp (3.3V hay 5V), nhắc nối chung GND và cảnh báo an toàn tránh cháy mạch hoặc sụt áp.
-- Trả lời súc tích 2–4 câu rõ ý để dễ nghe qua loa.</textarea>
+- Trả lời súc tích 2–4 câu rõ ý để dễ nghe qua loa.
+
+3. Nếu là Robot 2 Servo (có đầu quay được):
+- Khi người dùng bảo nhìn trái/phải/lên/xuống, gọi self.head.look với direction tương ứng (left, right, up, down, center).
+- Khi đồng ý hoặc xác nhận, gọi self.head.nod để gật đầu; khi từ chối, gọi self.head.shake để lắc đầu.
+- Khi được yêu cầu nhìn quanh, gọi self.head.scan; khi hát thì đầu tự lắc lư theo nhạc.</textarea>
       <div class="toolbar">
         <button id="btnCopyPrompt" class="btn btn-auto btn-outline">📋 Copy Prompt Yêu Kỹ Thuật.VN</button>
         <a class="btn btn-auto btn-outline" href="https://luli-music.onrender.com" target="_blank" rel="noopener">🎵 Test Cloud Nhạc 24/7</a>
@@ -1100,6 +1145,12 @@ Nhiệm vụ chính của bạn:
         img: './so-do-ili9341-240x320.png',
         pdf: './so-do-tft-ili9341-240x320.pdf',
         summary: '<strong>ILI9341 2.4"/2.8" (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code> · Bỏ trống <code>SDO(MISO)</code> &amp; <code>T_*</code>'
+      },
+      robot_2servo: {
+        title: 'Sơ đồ đấu dây — Robot 2 Servo (quay đầu + gật đầu)',
+        img: './so-do-robot-2servo.png',
+        pdf: './so-do-robot-2servo.pdf',
+        summary: '<strong>Robot 2 Servo:</strong> <code>PAN (quay)→GPIO 1</code> · <code>TILT (gật)→GPIO 2</code> · dây đỏ <code>5V riêng + tụ 1000µF</code> · dây nâu <code>GND chung</code> · Giữ nguyên dây Loa/Mic/Màn.'
       },
       st7796_35: {
         title: 'Sơ đồ đấu dây thực tế — Màn Lớn 3.5" ST7796 (320×480 MSP3520)',

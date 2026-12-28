@@ -1,0 +1,17 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Robot 2 Servo (Quay đầu + Gật đầu) · ST7789 240×320 / Không màn",
+  "version": "2.6.0-ykt-robot-2servo",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "bootloader.bin", "offset": 0 },
+        { "path": "partition-table.bin", "offset": 32768 },
+        { "path": "ota_data_initial.bin", "offset": 53248 },
+        { "path": "xiaozhi-robot-2servo.bin", "offset": 131072 },
+        { "path": "generated_assets.bin", "offset": 8388608 }
+      ]
+    }
+  ]
+}
