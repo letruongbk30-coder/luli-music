@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Đồng Hồ Vàng Đen Sang Trọng (Thời Gian Thực)",
+  "version": "2.7.0",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "./theme-clock-minimal-gold.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Đồng Hồ Cờ Đỏ Sao Vàng (Thời Gian Thực)",
+  "version": "2.7.0",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "./theme-clock-vn-flag.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}
