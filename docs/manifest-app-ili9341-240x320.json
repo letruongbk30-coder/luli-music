@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Cập nhật nhanh ILI9341 2.4/2.8″",
+  "version": "2.7.1",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "xiaozhi-ili9341-240x320.bin",
+          "offset": 131072
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Cập nhật nhanh Robot 2 Servo",
+  "version": "2.7.1",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "xiaozhi-robot-2servo.bin",
+          "offset": 131072
+        }
+      ]
+    }
+  ]
+}

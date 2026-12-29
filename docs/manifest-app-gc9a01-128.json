@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Cập nhật nhanh Màn Tròn 1.28″",
+  "version": "2.7.1",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "xiaozhi-gc9a01-128.bin",
+          "offset": 131072
+        }
+      ]
+    }
+  ]
+}

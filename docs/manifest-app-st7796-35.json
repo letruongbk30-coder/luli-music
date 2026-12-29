@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Cập nhật nhanh 3.5″ ST7796",
+  "version": "2.7.1",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "xiaozhi-st7796-35.bin",
+          "offset": 131072
+        }
+      ]
+    }
+  ]
+}
