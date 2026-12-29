@@ -65,6 +65,55 @@
     }
     a { color: inherit; }
 
+
+    body { user-select: none; -webkit-user-select: none; }
+    input, textarea, .log-box, .code-digits { user-select: text; -webkit-user-select: text; }
+    .vn-flag-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.14), rgba(250, 204, 21, 0.08));
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      margin-bottom: 14px;
+    }
+    .vn-flag-banner canvas {
+      display: block;
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+    .vn-flag-text {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #f4f4f5;
+    }
+    .vn-flag-text strong {
+      display: block;
+      font-size: 13.5px;
+      color: #fde047;
+      letter-spacing: -0.01em;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .quick-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .quick-grid { grid-template-columns: 1fr; } }
+    .home-support {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
     /* Top Utility Bar (clean light/subtle bar like rb5320.io.vn) */
     .utilbar {
       background: var(--surface);
@@ -675,10 +724,7 @@
     }
     .t-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
     .t-act-row {
-      display: grid;
-      grid-template-columns: 1fr 40px;
-      gap: 8px;
-      align-items: center;
+      display: block;
     }
     .btn-cyan {
       background: #06b6d4 !important;
@@ -906,7 +952,6 @@
         <button type="button" data-go="home" class="active">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
         <button type="button" data-go="theme">Theme</button>
-        <button type="button" data-go="creator">Tự tạo Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -916,60 +961,44 @@
     </div>
   </header>
 
-  <!-- SUBTLE ANNOUNCEMENT BAR -->
-  <div class="announce">
-    <div class="container announce-inner">
-      <div>
-        <span class="announce-badge">Mới</span>
-        Firmware <strong>Robot 2 Servo</strong> (quay đầu + gật đầu, tự lắc lư theo nhạc) và 6 sơ đồ linh kiện thực tế đã sẵn sàng miễn phí.
-      </div>
-      <button type="button" class="link-btn" data-go="firmware">Xem firmware →</button>
-    </div>
-  </div>
-
   <!-- ==================== VIEW 1: TRANG CHỦ ==================== -->
   <main id="view-home" class="view active">
     <div class="container">
-      <!-- HERO 2 COLUMNS -->
-      <section class="hero">
+      <section class="hero" style="padding:12px 0 36px;">
         <div>
-          <div class="eyebrow">Robot AI XiaoZhi · ESP32-S3 N16R8</div>
-          <h1>Robot AI biết trò chuyện.<br/>Tự nạp, tự đấu mạch ngay trên trình duyệt.</h1>
+          <div class="eyebrow">Yêu Kỹ Thuật.VN · ESP32-S3 N16R8</div>
+          <h1>Robot AI tiếng Việt.<br/>Cắm USB là nạp ngay.</h1>
           <p class="hero-desc">
-            Cắm cáp dữ liệu vào cổng <code>COM/UART</code> trên Chrome hoặc Edge để nạp firmware miễn phí cho 5 dòng màn hình &amp; Robot 2 Servo. Không cần cài phần mềm, tích hợp sẵn nhạc Cloud 24/7 và sơ đồ linh kiện thực tế.
+            Nạp firmware &amp; 24 bộ theme GIF động trực tiếp trên Chrome hoặc Edge. Tích hợp sẵn nhạc Cloud 24/7, Đài VOV, Robot 2 Servo và sơ đồ đấu dây chống sụt áp.
           </p>
           <div class="hero-cta">
             <button type="button" class="btn btn-primary" data-go="firmware">Nạp firmware</button>
-            <button type="button" class="btn btn-outline" data-go="theme">Đổi theme</button>
-            <button type="button" class="btn btn-outline" data-go="sodo">Xem sơ đồ</button>
+            <button type="button" class="btn btn-outline" data-go="theme">Kho 24 Theme</button>
+            <button type="button" class="btn btn-outline" data-go="sodo">Sơ đồ đấu dây</button>
           </div>
           <div class="hero-note">
-            Máy tính không nhận cổng COM? <button type="button" class="link-btn" data-go="driver">Kiểm tra và cài driver</button>
-          </div>
-          <div class="hero-ask" id="heroAskBtn">
-            <span><strong>Chưa biết bắt đầu từ đâu?</strong> Hỏi cách nạp, đấu loa chống sụt áp hoặc 2 servo.</span>
-            <span style="font-weight:700;white-space:nowrap;">Hỏi ngay →</span>
+            Không nhận cổng COM? <button type="button" class="link-btn" data-go="driver">Kiểm tra &amp; cài driver</button>
+            &nbsp;·&nbsp;
+            <button type="button" class="link-btn" id="heroAskBtn">Hỏi trợ lý AI</button>
           </div>
           <div class="hero-stats">
-            <span><strong>6 bản</strong> firmware miễn phí</span>
-            <span><strong>24 bộ theme</strong> GIF động + Tự tạo bằng ảnh</span>
-            <span><strong>6 sơ đồ</strong> linh kiện thực tế &amp; PDF A4</span>
+            <span><strong>6 bản</strong> firmware</span>
+            <span><strong>24 bộ</strong> theme GIF động</span>
+            <span><strong>6 sơ đồ</strong> thực tế</span>
           </div>
         </div>
 
-        <!-- LIVE USB TERMINAL SHOWCASE -->
+        <!-- SHOWCASE WITH WAVING VIETNAMESE FLAG + LIVE USB TERMINAL -->
         <div class="showcase-card">
-          <div class="sc-top">
-            <div class="sc-dev">
-              <img src="./logo.png" alt="Yêu Kỹ Thuật.VN" />
-              <div>
-                <div style="font-weight:700;font-size:14px;">YKT-ESP32-S3</div>
-                <div style="font-size:11.5px;color:#a1a1aa;">1.28″ Tròn · 1.54″ · 2.4/2.8″ · 3.5″ · 2 Servo</div>
-              </div>
+          <div class="vn-flag-banner">
+            <canvas id="vnFlagCanvas" width="116" height="72" aria-label="Lá cờ Việt Nam bay phất phới"></canvas>
+            <div class="vn-flag-text">
+              <strong>Tự hào Robot AI Việt Nam</strong>
+              <span>Giao diện tiếng Việt · Cờ đỏ sao vàng · Nhạc Cloud 24/7</span>
             </div>
-            <span class="live-pill">LIVE</span>
           </div>
-          <div class="term-box">
+
+          <div class="term-box" style="margin-bottom:12px;">
             <div class="term-bar">
               <div class="term-dots">
                 <i style="background:#ef4444;"></i>
@@ -979,151 +1008,67 @@
               <span>ykt-flasher · nạp qua USB</span>
               <button type="button" id="replayTerm" style="background:none;border:none;color:#a1a1aa;font-size:11px;cursor:pointer;">Chạy lại</button>
             </div>
-            <div id="termBody" class="term-body"></div>
+            <div id="termBody" class="term-body" style="min-height:142px;"></div>
           </div>
+
           <div class="sc-foot">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <span class="sc-tag">Wake: “Hi Telly” / “Hi Lily”</span>
-              <span class="sc-tag">Nút VOL+ 12 / VOL− 13</span>
+              <span class="sc-tag">VOL+ 12 · VOL− 13</span>
             </div>
-            <button type="button" class="link-btn" style="color:#4ade80;" data-go="firmware">Nạp →</button>
+            <button type="button" class="link-btn" style="color:#4ade80;" data-go="firmware">Nạp ngay →</button>
           </div>
         </div>
       </section>
 
-      <!-- 6-TOOL GRID (01..06) -->
-      <section class="sec">
-        <div class="sec-head">
-          <div>
-            <div class="sec-kicker">Công cụ</div>
-            <h2 class="sec-title">Nạp &amp; tùy biến robot</h2>
-            <p class="sec-sub">Dùng trình duyệt Chrome hoặc Edge trên máy tính, cáp dữ liệu 4 lõi và chọn đúng cỡ màn hình.</p>
-          </div>
-        </div>
-
-        <div class="tools-grid">
+      <!-- CONCISE 4-CARD QUICK HUB -->
+      <section class="sec" style="padding-top:28px;">
+        <div class="quick-grid">
           <button type="button" class="tool-card" data-go="firmware">
             <div>
               <div class="tool-idx">01 · FIRMWARE</div>
-              <h3>Nạp Firmware ESP32-S3</h3>
-              <p>Nạp trực tiếp cho màn 1.28″ tròn, 1.54″ vuông, 2.4/2.8″ ST7789 &amp; ILI9341, 3.5″ ST7796 và Robot 2 Servo.</p>
+              <h3>Nạp Firmware USB</h3>
+              <p>6 bản cho màn 1.28″ tròn, 1.54″, 2.4/2.8″, 3.5″ và Robot 2 Servo.</p>
             </div>
-            <div class="tool-foot"><span>6 bản miễn phí</span><span>Mở →</span></div>
+            <div class="tool-foot"><span>Chỉ cắm USB nạp</span><span>Mở →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="theme">
             <div>
-              <div class="tool-idx">02 · THEME · MỚI</div>
-              <h3>Kho Theme khuôn mặt Robot</h3>
-              <p>Đổi 21 biểu cảm &amp; màu giao diện trực tiếp qua USB (phân vùng assets) mà không mất firmware, không mất Wi-Fi.</p>
+              <div class="tool-idx">02 · THEME ĐỘNG</div>
+              <h3>Kho 24 Theme GIF</h3>
+              <p>Cờ Việt Nam, Rồng Lửa, Mochi, Nhân vật — nạp 12s không mất Wi-Fi.</p>
             </div>
-            <div class="tool-foot"><span>24 bộ theme GIF động</span><span>Đổi theme →</span></div>
-          </button>
-
-          <button type="button" class="tool-card" data-go="creator">
-            <div>
-              <div class="tool-idx">03 · MỚI · TỰ TẠO THEME</div>
-              <h3>Bỏ ảnh vào → Nạp Theme riêng</h3>
-              <p>Tải ảnh PNG/JPG/GIF của bạn lên, trình duyệt tự đóng gói .bin nạp thẳng vào ESP32-S3. Có gửi duyệt lên Kho Theme web.</p>
-            </div>
-            <div class="tool-foot"><span>Chủ web duyệt mới đăng</span><span>Tự tạo ngay →</span></div>
+            <div class="tool-foot"><span>24 bộ GIF động</span><span>Đổi ngay →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="sodo">
             <div>
-              <div class="tool-idx">04 · SƠ ĐỒ MẠCH</div>
-              <h3>Sơ đồ nối dây thực tế</h3>
-              <p>Ảnh linh kiện đúng vị trí chân vật lý cho từng loại màn hình, kèm sơ đồ nguồn hình sao chống sụt áp &amp; file PDF A4.</p>
+              <div class="tool-idx">03 · SƠ ĐỒ MẠCH</div>
+              <h3>Sơ đồ chống sụt áp</h3>
+              <p>Đúng chân thực tế từng màn hình, nguồn Star Power &amp; PDF A4.</p>
             </div>
-            <div class="tool-foot"><span>6 sơ đồ &amp; PDF A4</span><span>Xem →</span></div>
-          </button>
-
-          <button type="button" class="tool-card" data-go="mcp">
-            <div>
-              <div class="tool-idx">05 · KỸ NĂNG AI</div>
-              <h3>Kho lệnh MCP &amp; Prompt</h3>
-              <p>Danh sách lệnh giọng nói tiếng Việt điều khiển nhạc Cloud, YouTube, Đài VOV, Robot 2 Servo và Prompt mẫu XiaoZhi.me.</p>
-            </div>
-            <div class="tool-foot"><span>13 kỹ năng tích hợp</span><span>Tra cứu →</span></div>
+            <div class="tool-foot"><span>6 sơ đồ chi tiết</span><span>Xem →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="serial">
             <div>
-              <div class="tool-idx">06 · KÍCH HOẠT</div>
-              <h3>Đọc log &amp; lấy mã 6 số</h3>
-              <p>Đọc log trực tiếp trên cổng COM, tự động phát hiện mã kích hoạt 6 số XiaoZhi.me và kiểm tra driver cổng COM.</p>
+              <div class="tool-idx">04 · KÍCH HOẠT</div>
+              <h3>Mã 6 số &amp; Driver COM</h3>
+              <p>Đọc log trực tiếp, tự bắt mã kích hoạt XiaoZhi.me và kiểm tra COM.</p>
             </div>
-            <div class="tool-foot"><span>Web Serial 115200</span><span>Đọc log →</span></div>
+            <div class="tool-foot"><span>Web Serial</span><span>Mở →</span></div>
           </button>
         </div>
-      </section>
 
-      <!-- FEATURED WIRING DIAGRAMS -->
-      <section class="sec">
-        <div class="sec-head">
+        <div class="home-support">
           <div>
-            <div class="sec-kicker">Sơ đồ nối dây</div>
-            <h2 class="sec-title">Đấu dây đúng ngay từ đầu</h2>
-            <p class="sec-sub">Vẽ đúng thứ tự chân vật lý từng mạch, phóng to rõ nét và tải bản in PDF A4.</p>
+            <strong style="font-size:14.5px;">Hỗ trợ kỹ thuật &amp; đặt in 3D vỏ Robot AI</strong>
+            <div style="font-size:13px;color:var(--muted);">Tư vấn đấu mạch, khắc phục lỗi sụt áp và nhận thiết kế theo yêu cầu — Yêu Kỹ Thuật.VN.</div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" data-go="sodo">Tất cả 6 sơ đồ →</button>
-        </div>
-
-        <div class="feat-grid">
-          <div class="feat-card" data-open-sodo="gc9a01_128">
-            <img src="./so-do-gc9a01-128.png" alt="Sơ đồ màn tròn GC9A01 1.28" />
-            <div class="feat-body">
-              <div>
-                <h3>Màn Tròn 1.28″ GC9A01 (Mặt Robot AI)</h3>
-                <p>ESP32-S3 N16R8 · 8 chân đáy riêng biệt · Nguồn Star Power</p>
-              </div>
-              <span style="font-size:13px;font-weight:700;">Xem →</span>
-            </div>
-          </div>
-
-          <div class="feat-card" data-open-sodo="robot_2servo">
-            <img src="./so-do-robot-2servo.png" alt="Sơ đồ Robot 2 Servo" />
-            <div class="feat-body">
-              <div>
-                <h3>Robot 2 Servo (Quay đầu + Gật đầu)</h3>
-                <p>PAN GPIO 1 · TILT GPIO 2 · Nguồn 5V riêng + tụ 1000µF</p>
-              </div>
-              <span style="font-size:13px;font-weight:700;">Xem →</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- COMMUNITY -->
-      <section class="sec">
-        <div class="sec-head">
-          <div>
-            <div class="sec-kicker">Cộng đồng</div>
-            <h2 class="sec-title">Hỏi là có người hỗ trợ</h2>
-          </div>
-        </div>
-
-        <div class="comm-grid">
-          <div class="comm-card">
-            <div>
-              <h3>Zalo hỗ trợ trực tiếp</h3>
-              <p>Tư vấn đấu mạch, khắc phục lỗi sụt áp, đặt thiết kế &amp; in 3D vỏ Robot AI theo yêu cầu.</p>
-            </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn btn-primary btn-sm" href="https://zalo.me/0364935628" target="_blank" rel="noopener">Nhắn Zalo 0364 935 628</a>
-          </div>
-          <div class="comm-card">
-            <div>
-              <h3>Server Nhạc Cloud 24/7</h3>
-              <p>Tìm nhạc YouTube, SoundCloud, Đài VOV và phát Ogg Opus mượt không cần mở máy tính.</p>
-            </div>
-            <a class="btn btn-outline btn-sm" href="https://luli-music.onrender.com" target="_blank" rel="noopener">Kiểm tra server nhạc</a>
-          </div>
-          <div class="comm-card">
-            <div>
-              <h3>Mã nguồn mở GitHub</h3>
-              <p>Kho web flasher, sơ đồ linh kiện và firmware công khai miễn phí của Yêu Kỹ Thuật.VN.</p>
-            </div>
-            <a class="btn btn-outline btn-sm" href="https://github.com/letruongbk30-coder/luli-music" target="_blank" rel="noopener">Mở kho GitHub</a>
+            <button type="button" class="btn btn-outline btn-sm" data-go="mcp">Lệnh giọng nói MCP</button>
           </div>
         </div>
       </section>
@@ -1306,7 +1251,6 @@
           <p class="sec-sub">Mỗi bộ gồm <strong>21 biểu cảm GIF động (chớp mắt, liếc mắt, tim đập) + màu giao diện</strong>, giữ nguyên WakeNet9 (<code>Hi Telly</code> / <code>Hi Lily</code>) và font tiếng Việt. Nạp ~12 giây, <strong>không mất firmware, không mất Wi-Fi</strong>.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn btn-primary btn-sm" data-go="creator">+ Tự tạo Theme bằng ảnh của bạn</button>
           <div style="width:210px;">
             <esp-web-install-button manifest="./manifest-theme-default.json">
               <button slot="activate" class="btn btn-outline btn-sm">Khôi phục Theme mặc định</button>
@@ -1345,7 +1289,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-dragon-vn.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1366,7 +1309,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-fox-neon.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1387,7 +1329,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-cat-galaxy.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1408,7 +1349,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-walle-classic.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1429,7 +1369,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-ice-crystal.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1450,7 +1389,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-art-mochi-boba.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1472,7 +1410,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-mochi-co-vn.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1493,7 +1430,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-char-meo-may.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1514,7 +1450,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-char-sam-set.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1535,7 +1470,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-char-mu-rom.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1556,7 +1490,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-char-ninja.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1577,7 +1510,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-char-nguoi-nhen.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1599,7 +1531,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-co-do-sao-vang.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1620,7 +1551,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-non-la.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1641,7 +1571,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-hoa-sen.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1662,7 +1591,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-trong-dong.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1683,7 +1611,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-tet-viet.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1704,7 +1631,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-vn-chu-bo-doi.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1726,7 +1652,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-sakura-kawaii.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1747,7 +1672,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-emerald-pixel.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1768,7 +1692,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-crimson-core.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1789,7 +1712,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-cyber-neon.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1810,7 +1732,6 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-neko-gold.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
 
@@ -1831,109 +1752,8 @@
               <button slot="activate" class="btn btn-cyan">Nạp theme</button>
               <span slot="unsupported">Chrome / Edge</span>
             </esp-web-install-button>
-            <a class="btn-dl" href="./theme-bmo-mint.bin" download title="Tải file .bin">⬇</a>
           </div>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 2C: TỰ TẠO THEME & GỬI DUYỆT ==================== -->
-  <section id="view-creator" class="view">
-    <div class="container">
-      <div class="sec-head">
-        <div>
-          <div class="sec-kicker">Trình Tạo Theme Cá Nhân · Nạp Trực Tiếp Qua USB</div>
-          <h2 class="sec-title">Bỏ ảnh của bạn vào → Nạp thẳng cho màn hình Robot</h2>
-          <p class="sec-sub">Tải ảnh <strong>PNG / JPG / GIF động</strong> của riêng bạn. Trình duyệt tự đóng gói chuẩn phân vùng <code>0x800000</code> (giữ nguyên Firmware, Wi-Fi, WakeNet9 &amp; font tiếng Việt) để <strong>nạp ngay cho máy của bạn</strong>. Để đăng lên Kho Theme công khai cần <strong>chủ web Yêu Kỹ Thuật.VN xác nhận</strong>.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="studio-grid" style="grid-template-columns:310px 1fr;align-items:start;">
-          <div>
-            <div class="t-device-box" style="padding:14px;background:#0b1120;border-radius:20px;">
-              <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:11px;font-family:monospace;padding:0 6px 8px;">
-                <span>10:24</span><span>Wi-Fi ▃▅▇</span>
-              </div>
-              <canvas id="creatorCanvas" width="240" height="240" style="width:100%;height:auto;border-radius:14px;background:#05070c;display:block;border:2px solid #334155;"></canvas>
-              <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:8px;">Xem trước màn hình ESP32-S3 (160×160)</div>
-            </div>
-            <div id="creatorStatus" class="com-box" style="margin-top:12px;">
-              Bước 1: Chọn ít nhất 1 ảnh (PNG, JPG hoặc GIF động) ở bên phải để bắt đầu.
-            </div>
-          </div>
-
-          <div>
-            <div class="ctrl-block">
-              <label>1. Chọn ảnh chính (PNG / JPG / GIF động — dùng cho màn hình robot)</label>
-              <input id="crMainFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="input" style="width:100%;padding:10px;" />
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Mẹo: Nếu chọn file <strong>.gif động</strong>, hệ thống giữ nguyên chuyển động gốc để chạy động trên màn ESP32-S3.</div>
-            </div>
-
-            <details class="acc" style="margin-bottom:14px;">
-              <summary>Tùy chọn nâng cao: Chọn ảnh riêng cho từng biểu cảm (Vui, Yêu, Ngầu, Buồn, Ngủ)</summary>
-              <div class="acc-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-                <div><label style="font-size:12px;font-weight:700;">Vui vẻ (happy)</label><input data-expr="happy" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
-                <div><label style="font-size:12px;font-weight:700;">Yêu thích (loving)</label><input data-expr="loving" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
-                <div><label style="font-size:12px;font-weight:700;">Ngầu (cool)</label><input data-expr="cool" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
-                <div><label style="font-size:12px;font-weight:700;">Buồn (sad)</label><input data-expr="sad" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
-                <div><label style="font-size:12px;font-weight:700;">Ngủ gật (sleepy)</label><input data-expr="sleepy" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
-              </div>
-            </details>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-              <div>
-                <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">2. Tên Theme của bạn</label>
-                <input id="crName" class="input" style="width:100%;min-width:0;" type="text" placeholder="vd: Mèo Của Minh" value="Theme Tự Tạo" maxlength="36" />
-              </div>
-              <div>
-                <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Tên tác giả (hiển thị khi được duyệt)</label>
-                <input id="crAuthor" class="input" style="width:100%;min-width:0;" type="text" placeholder="vd: Nguyễn Văn A" maxlength="32" />
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
-              <div>
-                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu nền màn</label>
-                <input id="crBg" type="color" value="#05070c" style="width:100%;height:36px;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;" />
-              </div>
-              <div>
-                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu chữ</label>
-                <input id="crFg" type="color" value="#f8fafc" style="width:100%;height:36px;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;" />
-              </div>
-              <div>
-                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kiểu khung ảnh</label>
-                <select id="crFit" class="input" style="width:100%;min-width:0;padding:7px 8px;">
-                  <option value="cover">Lấp đầy khung (Cover)</option>
-                  <option value="contain">Giữ nguyên ảnh (Contain)</option>
-                </select>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
-              <button type="button" id="btnBuildCustom" class="btn btn-primary">1. Đóng gói Theme (.bin)</button>
-              <div id="crFlashWrap" style="display:none;min-width:220px;">
-                <esp-web-install-button id="crInstallBtn">
-                  <button slot="activate" class="btn btn-cyan">2. Nạp ngay vào ESP32-S3</button>
-                  <span slot="unsupported">Mở bằng Chrome / Edge</span>
-                </esp-web-install-button>
-              </div>
-              <a id="crDownloadBtn" class="btn btn-outline" style="display:none;" download="theme-tu-tao.bin">⬇ Tải file .bin</a>
-            </div>
-
-            <div style="padding:14px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border-strong);">
-              <div style="font-size:13.5px;font-weight:700;margin-bottom:4px;">Muốn chia sẻ Theme của bạn lên Kho Theme Yêu Kỹ Thuật.VN?</div>
-              <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-                Theme tự tạo sẽ <strong>chỉ nạp riêng cho máy của bạn</strong>. Để xuất hiện công khai trên trang web, hãy gửi file về để <strong>chủ web Yêu Kỹ Thuật.VN kiểm tra &amp; xác nhận</strong> trước khi đăng:
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="btnSubmitGithub" class="btn btn-outline btn-sm" disabled>Gửi duyệt qua GitHub (chờ chủ web duyệt)</button>
-                <button type="button" id="btnSubmitZalo" class="btn btn-outline btn-sm" disabled>Gửi duyệt qua Zalo chủ web (0364 935 628)</button>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -2210,7 +2030,6 @@ Nhiệm vụ chính của bạn:
         <button type="button" data-go="home">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
         <button type="button" data-go="theme">Theme</button>
-        <button type="button" data-go="creator">Tự tạo Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -2284,622 +2103,6 @@ Nhiệm vụ chính của bạn:
     </form>
   </div>
 
-  <script>
-    // ================= THEME =================
-    const btnLight = document.getElementById('btnLight');
-    const btnDark = document.getElementById('btnDark');
-    function setTheme(dark) {
-      document.body.classList.toggle('dark', dark);
-      btnLight.classList.toggle('active', !dark);
-      btnDark.classList.toggle('active', dark);
-      try { localStorage.setItem('ykt_theme', dark ? 'dark' : 'light'); } catch {}
-    }
-    btnLight.addEventListener('click', () => setTheme(false));
-    btnDark.addEventListener('click', () => setTheme(true));
-    try { if (localStorage.getItem('ykt_theme') === 'dark') setTheme(true); } catch {}
-
-    // ================= MULTI-PAGE SPA NAVIGATION =================
-    const VIEWS = ['home', 'firmware', 'theme', 'creator', 'sodo', 'studio', 'mcp', 'serial', 'driver'];
-    function goView(name, pushHash = true) {
-      if (!VIEWS.includes(name)) name = 'home';
-      VIEWS.forEach(v => {
-        document.getElementById('view-' + v).classList.toggle('active', v === name);
-      });
-      document.querySelectorAll('.nav button').forEach(b => {
-        b.classList.toggle('active', b.dataset.go === name);
-      });
-      if (pushHash) history.replaceState(null, '', '#' + name);
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    document.querySelectorAll('[data-go]').forEach(el => {
-      el.addEventListener('click', e => {
-        e.preventDefault();
-        goView(el.dataset.go);
-      });
-    });
-    const initHash = location.hash.replace('#', '');
-    if (VIEWS.includes(initHash)) goView(initHash, false);
-
-    // ================= TERMINAL SIMULATION =================
-    const termLines = [
-      { t: '$ ykt-flash --chip esp32-s3 --port COM17', c: '#38bdf8' },
-      { t: 'Kết nối ESP32-S3 N16R8 (16MB / 8MB PSRAM) ... OK', c: '#a1a1aa' },
-      { t: 'Ghi bootloader + partition-table ............ 100%', c: '#d4d4d8' },
-      { t: 'Ghi firmware Yêu Kỹ Thuật.VN (2.7 MB) ....... 100%', c: '#4ade80' },
-      { t: 'WakeNet9 (“Hi Telly” / “Hi Lily”) ........... OK', c: '#fde047' },
-      { t: 'Cloud Music 24/7 + Đài VOV .................. 200 OK', c: '#38bdf8' },
-      { t: '✓ Xong! Gọi “Hi Telly” hoặc “Hi Lily” để bắt đầu.', c: '#4ade80' }
-    ];
-    const termBody = document.getElementById('termBody');
-    let termTimer = null;
-    function playTerm() {
-      if (termTimer) clearInterval(termTimer);
-      termBody.innerHTML = '';
-      let i = 0;
-      termTimer = setInterval(() => {
-        if (i >= termLines.length) { clearInterval(termTimer); return; }
-        const d = document.createElement('div');
-        d.style.color = termLines[i].c;
-        d.textContent = termLines[i].t;
-        termBody.appendChild(d);
-        i++;
-      }, 380);
-    }
-    document.getElementById('replayTerm').addEventListener('click', playTerm);
-    playTerm();
-
-    // ================= DIAGRAMS & LIGHTBOX =================
-    const DIAGRAMS = {
-      st7789_28: { title: 'Màn 2.4″/2.8″ ST7789 (240×320)', img: './so-do-st7789-240x320.png', pdf: './so-do-tft-st7789-240x320.pdf', sum: '<strong>ST7789 2.4″/2.8″ (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>MOSI→47</code> · <code>SCK→21</code> · <code>LED→42</code>' },
-      st7789_154: { title: 'Màn Vuông 1.54″ ST7789 (GMT154)', img: './so-do-st7789-154.png', pdf: './so-do-tft-st7789-154.pdf', sum: '<strong>ST7789 1.54″ (8 chân đáy):</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41*</code> (7 chân bỏ) · <code>BLK→42</code>' },
-      gc9a01_128: { title: 'Màn Tròn 1.28″ GC9A01 (Mặt Robot)', img: './so-do-gc9a01-128.png', pdf: './so-do-tft-gc9a01-tron-128.pdf', sum: '<strong>GC9A01 Tròn 1.28″ (8 chân đáy):</strong> <code>GND</code> · <code>VCC→3V3</code> · <code>SCL→21</code> · <code>SDA→47</code> · <code>RES→45</code> · <code>DC→40</code> · <code>CS→41</code> · <code>BLK→42</code>' },
-      ili9341_28: { title: 'Màn 2.4″/2.8″ ILI9341 (240×320)', img: './so-do-ili9341-240x320.png', pdf: './so-do-tft-ili9341-240x320.pdf', sum: '<strong>ILI9341 2.4″/2.8″ (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code>' },
-      st7796_35: { title: 'Màn Lớn 3.5″ ST7796 (320×480)', img: './so-do-st7796-35.png', pdf: './so-do-tft-st7796-35.pdf', sum: '<strong>ST7796 3.5″ HD (14 chân ngang):</strong> <code>VCC→3V3</code> · <code>GND</code> · <code>CS→41</code> · <code>RST→45</code> · <code>DC→40</code> · <code>SDI→47</code> · <code>SCK→21</code> · <code>LED→42</code>' },
-      robot_2servo: { title: 'Robot 2 Servo (Quay đầu + Gật đầu)', img: './so-do-robot-2servo.png', pdf: './so-do-robot-2servo.pdf', sum: '<strong>Robot 2 Servo:</strong> <code>PAN→GPIO 1</code> · <code>TILT→GPIO 2</code> · dây đỏ <code>5V riêng + tụ 1000µF</code> · dây nâu <code>GND chung</code>' }
-    };
-    let curDiag = 'st7789_28';
-    const mainDiagImg = document.getElementById('mainDiagImg');
-    const mainDiagSummary = document.getElementById('mainDiagSummary');
-    const mainDiagPdf = document.getElementById('mainDiagPdf');
-    function selectDiag(key) {
-      const d = DIAGRAMS[key]; if (!d) return;
-      curDiag = key; mainDiagImg.src = d.img; mainDiagSummary.innerHTML = d.sum; mainDiagPdf.href = d.pdf;
-      document.querySelectorAll('#diagTabs .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
-    }
-    selectDiag('st7789_28');
-    document.querySelectorAll('#diagTabs .pill-btn').forEach(b => b.addEventListener('click', () => selectDiag(b.dataset.key)));
-    document.querySelectorAll('[data-open-sodo]').forEach(el => el.addEventListener('click', () => {
-      selectDiag(el.dataset.openSodo); goView('sodo');
-    }));
-
-    const lightbox = document.getElementById('lightbox');
-    function openLb(key) {
-      const d = DIAGRAMS[key]; if (!d) return;
-      document.getElementById('lbTitle').textContent = d.title;
-      document.getElementById('lbImg').src = d.img;
-      document.getElementById('lbPdf').href = d.pdf;
-      document.getElementById('lbPdf').style.display = 'inline-flex';
-      lightbox.classList.add('open');
-    }
-    document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
-    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
-    document.getElementById('btnZoomMain').addEventListener('click', () => openLb(curDiag));
-    mainDiagImg.addEventListener('click', () => openLb(curDiag));
-
-    const policyModal = document.getElementById('policyModal');
-    document.getElementById('openPolicy').addEventListener('click', () => policyModal.classList.add('open'));
-    document.getElementById('policyClose').addEventListener('click', () => policyModal.classList.remove('open'));
-    policyModal.addEventListener('click', e => { if (e.target === policyModal) policyModal.classList.remove('open'); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { lightbox.classList.remove('open'); policyModal.classList.remove('open'); } });
-
-    // ================= FIRMWARE FILTER & CARD SLIDES =================
-    let fwCat = 'all';
-    const fwSearch = document.getElementById('fwSearch');
-    function filterFw() {
-      const q = fwSearch.value.trim().toLowerCase();
-      document.querySelectorAll('.fw-card').forEach(c => {
-        const ok = (fwCat === 'all' || c.dataset.cat === fwCat) && (!q || (c.dataset.s + ' ' + c.textContent).toLowerCase().includes(q));
-        c.classList.toggle('hidden', !ok);
-      });
-    }
-    document.querySelectorAll('#fwFilters .pill-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#fwFilters .pill-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); fwCat = b.dataset.f; filterFw();
-    }));
-    fwSearch.addEventListener('input', filterFw);
-
-    // Theme category filter (Tất cả / Việt Nam / Công nghệ & Cute)
-    document.querySelectorAll('#themeFilters .pill-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#themeFilters .pill-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      const tf = b.dataset.tf;
-      document.querySelectorAll('.theme-card').forEach(c => {
-        const cats = (c.dataset.tcat || '').split(' ');
-        c.classList.toggle('hidden', tf !== 'all' && !cats.includes(tf));
-      });
-    }));
-
-    // Theme 3D device card 1/2 <-> 2/2 expression switcher + lightbox zoom
-    document.querySelectorAll('.t-device-box').forEach(box => {
-      const img = box.querySelector('img');
-      const badge = box.querySelector('.t-slide-badge');
-      const flip = e => {
-        e.stopPropagation();
-        const nxt = box.dataset.s === '0' ? '1' : '0';
-        box.dataset.s = nxt;
-        img.src = nxt === '1' ? box.dataset.p2 : box.dataset.p1;
-        badge.textContent = nxt === '1' ? '2/2' : '1/2';
-      };
-      box.querySelector('.t-prev').addEventListener('click', flip);
-      box.querySelector('.t-next').addEventListener('click', flip);
-      img.addEventListener('click', () => {
-        document.getElementById('lbTitle').textContent = 'Theme: ' + box.dataset.name;
-        document.getElementById('lbImg').src = img.src;
-        document.getElementById('lbPdf').style.display = 'none';
-        lightbox.classList.add('open');
-      });
-    });
-
-    document.querySelectorAll('.preview-frame').forEach(f => {
-      const img = f.querySelector('.preview-slide');
-      const btn = f.querySelector('.f-toggle');
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const next = f.dataset.slide === '0' ? '1' : '0';
-        f.dataset.slide = next;
-        img.src = next === '1' ? f.dataset.diag : f.dataset.card;
-        img.classList.toggle('diag', next === '1');
-        btn.textContent = next === '1' ? '2/2 · Ảnh mạch' : '1/2 · Sơ đồ';
-      });
-      img.addEventListener('click', () => openLb(f.closest('.fw-card').dataset.key));
-    });
-    document.querySelectorAll('.btn-zoom').forEach(b => b.addEventListener('click', () => openLb(b.dataset.key)));
-
-    // ================= STUDIO =================
-    const canvas = document.getElementById('robotCanvas');
-    const ctx = canvas.getContext('2d');
-    const ledRing = document.getElementById('ledRing');
-    const rgbHue = document.getElementById('rgbHue');
-    const rgbHex = document.getElementById('rgbHex');
-    const stCaption = document.getElementById('stCaption');
-    const studioInfo = document.getElementById('studioInfo');
-    let stShape = 'round', stMood = 'happy', stPhase = 0;
-    for (let i = 0; i < 8; i++) { const d = document.createElement('div'); d.className = 'led-dot'; ledRing.appendChild(d); }
-    function hslHex(h, s, l) {
-      s /= 100; l /= 100;
-      const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
-      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-      const hx = x => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
-      return '#' + hx(f(0)) + hx(f(8)) + hx(f(4));
-    }
-    function syncStudio() {
-      const hex = hslHex(Number(rgbHue.value), 92, 58);
-      rgbHex.textContent = hex;
-      canvas.style.borderRadius = stShape === 'round' ? '50%' : '14px';
-      canvas.style.boxShadow = `0 0 28px ${hex}55`;
-      if (stShape === 'vertical') { canvas.width = 200; canvas.height = 266; } else { canvas.width = 230; canvas.height = 230; }
-      studioInfo.textContent = (stShape === 'round' ? 'Tròn 1.28″' : stShape === 'square' ? 'Vuông 1.54″' : 'Dọc 2.8″') + ' · ' + hex;
-      document.querySelectorAll('.led-dot').forEach((d, i) => {
-        const c = hslHex((Number(rgbHue.value) + i * 16) % 360, 95, 58);
-        d.style.background = c; d.style.boxShadow = `0 0 10px ${c}`;
-      });
-    }
-    function drawStudio() {
-      stPhase += 0.065;
-      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
-      const col = hslHex(Number(rgbHue.value), 92, 58);
-      ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = col; ctx.lineWidth = 3.5;
-      if (stShape === 'round') { ctx.beginPath(); ctx.arc(cx, cy, w / 2 - 4, 0, Math.PI * 2); ctx.stroke(); }
-      else { ctx.strokeRect(4, 4, w - 8, h - 8); }
-      const blink = Math.sin(stPhase * 0.45) > 0.96 ? 0.14 : 1;
-      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = 'round';
-      if (stMood === 'clock') {
-        const now = new Date();
-        ctx.font = '800 44px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(now.toTimeString().slice(0, 5), cx, cy + 8);
-        ctx.font = '600 12px Inter, sans-serif'; ctx.fillStyle = '#a1a1aa';
-        ctx.fillText(now.toLocaleDateString('vi-VN'), cx, cy + 32);
-      } else if (stMood === 'music') {
-        ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(cx - 34, cy - 30, 16, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx + 34, cy - 30, 16, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-        for (let i = 0; i < 8; i++) {
-          const bh = 16 + Math.abs(Math.sin(stPhase * 1.5 + i * 0.7)) * 42;
-          ctx.fillStyle = hslHex((Number(rgbHue.value) + i * 26) % 360, 92, 58);
-          ctx.fillRect(cx - 56 + i * 15, cy + 50 - bh, 9, bh);
-        }
-      } else if (stMood === 'love') {
-        ctx.font = '800 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fb7185';
-        ctx.fillText('♥', cx - 34, cy + 2); ctx.fillText('♥', cx + 34, cy + 2);
-      } else if (stMood === 'sleep') {
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(cx - 52, cy - 6); ctx.lineTo(cx - 18, cy - 6); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx + 18, cy - 6); ctx.lineTo(cx + 52, cy - 6); ctx.stroke();
-        ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Zzz', cx + 44, cy - 30);
-      } else {
-        const eh = 46 * blink;
-        ctx.beginPath(); ctx.roundRect(cx - 52, cy - 14 - eh / 2, 34, eh, 14); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(cx + 18, cy - 14 - eh / 2, 34, eh, 14); ctx.fill();
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4.5;
-        ctx.beginPath(); ctx.arc(cx, cy + 20, 14, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
-      }
-      ctx.fillStyle = '#e4e4e7'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(stCaption.value || 'Yêu Kỹ Thuật.VN', cx, h - 20);
-      requestAnimationFrame(drawStudio);
-    }
-    document.querySelectorAll('#stShape .pill-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#stShape .pill-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); stShape = b.dataset.val; syncStudio();
-    }));
-    document.querySelectorAll('#stMood .pill-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#stMood .pill-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); stMood = b.dataset.val;
-    }));
-    rgbHue.addEventListener('input', syncStudio);
-    document.getElementById('btnRandColor').addEventListener('click', () => { rgbHue.value = Math.floor(Math.random() * 360); syncStudio(); });
-    document.getElementById('btnSavePng').addEventListener('click', () => {
-      const a = document.createElement('a'); a.download = `mat-robot-${stShape}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-    });
-    syncStudio(); requestAnimationFrame(drawStudio);
-
-    // ================= MCP FILTER & COPY =================
-    let mcpCat = 'all';
-    const mcpSearch = document.getElementById('mcpSearch');
-    function filterMcp() {
-      const q = mcpSearch.value.trim().toLowerCase();
-      document.querySelectorAll('.mcp-card').forEach(c => {
-        const ok = (mcpCat === 'all' || c.dataset.mc === mcpCat) && (!q || (c.dataset.ms + ' ' + c.textContent).toLowerCase().includes(q));
-        c.classList.toggle('hidden', !ok);
-      });
-    }
-    document.querySelectorAll('#mcpFilters .pill-btn').forEach(b => b.addEventListener('click', () => {
-      document.querySelectorAll('#mcpFilters .pill-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active'); mcpCat = b.dataset.mc; filterMcp();
-    }));
-    mcpSearch.addEventListener('input', filterMcp);
-    document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(document.getElementById('promptText').value);
-      const b = document.getElementById('btnCopyPrompt'); b.textContent = 'Đã copy!';
-      setTimeout(() => b.textContent = 'Copy Prompt', 1600);
-    });
-
-    // ================= DRIVER COM CHECK =================
-    const VENDORS = { 0x1A86: 'WCH CH340 / CH343', 0x10C4: 'Silicon Labs CP2102', 0x303A: 'Espressif ESP32-S3 USB', 0x0403: 'FTDI USB-UART' };
-    document.getElementById('btnTestCom').addEventListener('click', async () => {
-      const box = document.getElementById('comResult');
-      if (!('serial' in navigator)) { box.className = 'com-box'; box.textContent = 'Hãy mở bằng Chrome hoặc Edge trên máy tính.'; return; }
-      try {
-        const p = await navigator.serial.requestPort();
-        const info = p.getInfo();
-        const chip = VENDORS[info.usbVendorId] || 'Thiết bị USB-Serial';
-        box.className = 'com-box ok';
-        box.textContent = `Đã nhận cổng: ${chip} — Sẵn sàng nạp firmware!`;
-      } catch {
-        box.className = 'com-box';
-        box.textContent = 'Chưa chọn được cổng. Kiểm tra lại cáp dữ liệu 4 lõi và cài Driver ở Bước 3.';
-      }
-    });
-    document.querySelectorAll('.os-tab').forEach(t => t.addEventListener('click', () => {
-      document.querySelectorAll('.os-tab').forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      document.getElementById('osWin').style.display = t.dataset.os === 'win' ? 'flex' : 'none';
-      document.getElementById('osMac').style.display = t.dataset.os === 'mac' ? 'block' : 'none';
-    }));
-
-    // ================= WEB SERIAL MONITOR =================
-    let port = null, reader = null, keepReading = false, recent = '';
-    const logBox = document.getElementById('logBox');
-    const btnMonitor = document.getElementById('btnMonitor');
-    const btnReset = document.getElementById('btnReset');
-    const btnStop = document.getElementById('btnStopMonitor');
-    const codeBanner = document.getElementById('codeBanner');
-    const codeDigits = document.getElementById('codeDigits');
-    function appendLog(t) {
-      logBox.textContent += t;
-      if (logBox.textContent.length > 35000) logBox.textContent = logBox.textContent.slice(-25000);
-      logBox.scrollTop = logBox.scrollHeight;
-      recent = (recent + t).slice(-600);
-      const m = recent.match(/(?:xiaozhi\.me|kich hoat|activation)[^\d]{0,40}(\d{6})\b/i) || recent.match(/\r?\n(\d{6})\r?\n/);
-      if (m) { codeDigits.textContent = m[1]; codeBanner.classList.add('show'); }
-    }
-    async function resetEsp() {
-      if (!port) return;
-      try { await port.setSignals({ dataTerminalReady: false, requestToSend: true }); await new Promise(r => setTimeout(r, 150)); await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch {}
-    }
-    async function stopMon() {
-      keepReading = false;
-      try { if (reader) await reader.cancel(); } catch {}
-      try { if (port) await port.close(); } catch {}
-      reader = null; port = null;
-      btnMonitor.disabled = false; btnReset.disabled = true; btnStop.disabled = true;
-    }
-    btnMonitor.addEventListener('click', async () => {
-      if (!('serial' in navigator)) { alert('Mở bằng Google Chrome hoặc Microsoft Edge trên máy tính.'); return; }
-      try {
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 115200 });
-        btnMonitor.disabled = true; btnReset.disabled = false; btnStop.disabled = false;
-        logBox.textContent = '=== Đã kết nối COM (115200 baud) ===\n'; recent = ''; codeBanner.classList.remove('show'); keepReading = true;
-        await resetEsp();
-        const dec = new TextDecoderStream(); const doneP = port.readable.pipeTo(dec.writable); reader = dec.readable.getReader();
-        while (keepReading) { const { value, done } = await reader.read(); if (done) break; if (value) appendLog(value); }
-        await doneP.catch(() => {});
-      } catch (err) { appendLog('\n[Lỗi] ' + err.message + '\n'); await stopMon(); }
-    });
-    btnReset.addEventListener('click', resetEsp);
-    btnStop.addEventListener('click', stopMon);
-    document.getElementById('btnCopyLog').addEventListener('click', () => navigator.clipboard.writeText(logBox.textContent));
-    document.getElementById('btnClearLog').addEventListener('click', () => { logBox.textContent = ''; recent = ''; codeBanner.classList.remove('show'); });
-    document.getElementById('btnCopyCode').addEventListener('click', () => navigator.clipboard.writeText(codeDigits.textContent.trim()));
-
-    // ================= AI ASSISTANT =================
-    const aiDrawer = document.getElementById('aiDrawer');
-    const aiMsgs = document.getElementById('aiMsgs');
-    const aiInput = document.getElementById('aiInput');
-    document.getElementById('aiFab').addEventListener('click', () => aiDrawer.classList.toggle('open'));
-    document.getElementById('heroAskBtn').addEventListener('click', () => aiDrawer.classList.add('open'));
-    document.getElementById('aiClose').addEventListener('click', () => aiDrawer.classList.remove('open'));
-    function replyAi(q) {
-      const s = q.toLowerCase();
-      if (s.includes('com') || s.includes('driver')) return 'Cắm cáp dữ liệu 4 lõi vào cổng <b>COM/UART</b>, mở mục <b>Driver COM</b> bấm kiểm tra cổng. Nếu chưa hiện, cài driver CH343/CH340 rồi cắm lại.';
-      if (s.includes('sụt') || s.includes('loa') || s.includes('rè')) return 'Cấp <b>5V dây to riêng</b> cho MAX98357A + tụ <b>1000µF/16V</b> sát chân và bỏ trống <b>GAIN</b>. Nhánh ESP32 đi qua Diode <b>1N5819</b> + tụ 1000µF.';
-      if (s.includes('servo')) return 'Đấu dây cam <b>PAN → GPIO 1</b>, <b>TILT → GPIO 2</b>. Dây đỏ <b>5V riêng + tụ 1000µF</b>, dây nâu nối <b>GND chung</b>.';
-      if (s.includes('mã') || s.includes('6')) return 'Vào mục <b>Mã 6 số</b> trên Chrome/Edge → bấm Kết nối COM. Hệ thống tự reset và bắt mã 6 số để dán vào <b>xiaozhi.me</b>.';
-      if (s.includes('nạp') || s.includes('firmware')) return 'Vào mục <b>Firmware</b> → chọn đúng loại màn hình → bấm <b>Nạp</b> trên Chrome/Edge → chọn cổng COM và chờ 100%.';
-      return 'Bạn có thể mở các tab <b>Firmware</b>, <b>Sơ đồ</b>, <b>Driver COM</b> ở thanh trên hoặc nhắn Zalo <b>0364 935 628</b> để được hỗ trợ trực tiếp.';
-    }
-    function sendAi(txt) {
-      if (!txt.trim()) return;
-      const u = document.createElement('div'); u.className = 'ai-msg user'; u.textContent = txt; aiMsgs.appendChild(u);
-      setTimeout(() => {
-        const b = document.createElement('div'); b.className = 'ai-msg bot'; b.innerHTML = replyAi(txt); aiMsgs.appendChild(b);
-        aiMsgs.scrollTop = aiMsgs.scrollHeight;
-      }, 180);
-      aiMsgs.scrollTop = aiMsgs.scrollHeight;
-    }
-    document.querySelectorAll('#aiChips button').forEach(b => b.addEventListener('click', () => sendAi(b.dataset.q)));
-    document.getElementById('aiForm').addEventListener('submit', e => { e.preventDefault(); sendAi(aiInput.value); aiInput.value = ''; });
-
-    // ================= CLIENT-SIDE CUSTOM THEME CREATOR (PACK & FLASH 0x800000) =================
-    const CR_EMOJIS = ['angry','confident','confused','cool','crying','delicious','embarrassed','funny','happy','kissy','laughing','loving','neutral','relaxed','sad','shocked','silly','sleepy','surprised','thinking','winking'];
-    const crCanvas = document.getElementById('creatorCanvas');
-    const crCtx = crCanvas.getContext('2d');
-    const crMainFile = document.getElementById('crMainFile');
-    const crBg = document.getElementById('crBg');
-    const crFg = document.getElementById('crFg');
-    const crFit = document.getElementById('crFit');
-    const crStatus = document.getElementById('creatorStatus');
-    const crFlashWrap = document.getElementById('crFlashWrap');
-    const crInstallBtn = document.getElementById('crInstallBtn');
-    const crDownloadBtn = document.getElementById('crDownloadBtn');
-    const btnSubmitGithub = document.getElementById('btnSubmitGithub');
-    const btnSubmitZalo = document.getElementById('btnSubmitZalo');
-
-    let crBaseCache = null;
-    let crMainImgObj = null;
-    let crMainRawFile = null;
-    const crExtraFiles = {};
-    let crLastBinUrl = null, crLastManifestUrl = null, crLastSlug = 'theme-tu-tao';
-
-    function drawCreatorPreview() {
-      crCtx.fillStyle = crBg.value || '#05070c';
-      crCtx.fillRect(0, 0, 240, 240);
-      if (!crMainImgObj) {
-        crCtx.fillStyle = '#94a3b8';
-        crCtx.font = '600 13px Inter, sans-serif';
-        crCtx.textAlign = 'center';
-        crCtx.fillText('Chưa chọn ảnh', 120, 118);
-        crCtx.font = '500 11px Inter, sans-serif';
-        crCtx.fillText('Chọn PNG / JPG / GIF bên phải', 120, 138);
-        return;
-      }
-      const iw = crMainImgObj.naturalWidth || crMainImgObj.width;
-      const ih = crMainImgObj.naturalHeight || crMainImgObj.height;
-      const scale = crFit.value === 'cover' ? Math.max(240 / iw, 240 / ih) : Math.min(240 / iw, 240 / ih);
-      const dw = iw * scale, dh = ih * scale;
-      crCtx.drawImage(crMainImgObj, (240 - dw) / 2, (240 - dh) / 2, dw, dh);
-    }
-    drawCreatorPreview();
-
-    crMainFile.addEventListener('change', () => {
-      const f = crMainFile.files[0];
-      if (!f) return;
-      crMainRawFile = f;
-      const img = new Image();
-      img.onload = () => {
-        crMainImgObj = img;
-        drawCreatorPreview();
-        crStatus.className = 'com-box ok';
-        crStatus.textContent = `Đã tải ảnh "${f.name}" (${Math.round(f.size/1024)} KB). Bấm "1. Đóng gói Theme (.bin)" để tạo bản nạp USB!`;
-      };
-      img.src = URL.createObjectURL(f);
-    });
-    crBg.addEventListener('input', drawCreatorPreview);
-    crFit.addEventListener('change', drawCreatorPreview);
-    document.querySelectorAll('.cr-extra').forEach(inp => {
-      inp.addEventListener('change', () => { if (inp.files[0]) crExtraFiles[inp.dataset.expr] = inp.files[0]; });
-    });
-
-    async function loadBaseAssets() {
-      if (crBaseCache) return crBaseCache;
-      const res = await fetch('./generated_assets.bin');
-      if (!res.ok) throw new Error('Không tải được generated_assets.bin gốc');
-      const buf = new Uint8Array(await res.arrayBuffer());
-      const dv = new DataView(buf.buffer);
-      const n = dv.getUint32(0, true);
-      const dataStart = 12 + n * 44;
-      const dec = new TextDecoder();
-      let fontBytes = null, srBytes = null, baseIndex = null;
-      for (let i = 0; i < n; i++) {
-        const base = 12 + i * 44;
-        let end = base; while (end < base + 32 && buf[end] !== 0) end++;
-        const name = dec.decode(buf.subarray(base, end));
-        const sz = dv.getUint32(base + 32, true);
-        const foff = dv.getUint32(base + 36, true);
-        const slice = buf.slice(dataStart + foff + 2, dataStart + foff + 2 + sz);
-        if (name === 'font_noto_sans_common_16_4.bin') fontBytes = slice;
-        else if (name === 'srmodels.bin') srBytes = slice;
-        else if (name === 'index.json') baseIndex = JSON.parse(dec.decode(slice));
-      }
-      if (!fontBytes || !srBytes || !baseIndex) throw new Error('Cấu trúc assets gốc không hợp lệ');
-      crBaseCache = { fontBytes, srBytes, baseIndex };
-      return crBaseCache;
-    }
-
-    async function fileToAssetBytes(file) {
-      if (file.type === 'image/gif' && file.size <= 450000) {
-        return { ext: 'gif', bytes: new Uint8Array(await file.arrayBuffer()) };
-      }
-      const img = await new Promise((resolve, reject) => {
-        const im = new Image();
-        im.onload = () => resolve(im);
-        im.onerror = reject;
-        im.src = URL.createObjectURL(file);
-      });
-      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
-      const g = c.getContext('2d');
-      g.fillStyle = crBg.value || '#05070c';
-      g.fillRect(0, 0, 160, 160);
-      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-      const sc = crFit.value === 'cover' ? Math.max(160 / iw, 160 / ih) : Math.min(160 / iw, 160 / ih);
-      g.drawImage(img, (160 - iw * sc) / 2, (160 - ih * sc) / 2, iw * sc, ih * sc);
-      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-      return { ext: 'png', bytes: new Uint8Array(await blob.arrayBuffer()) };
-    }
-
-    function packMmapAssets(fileList) {
-      const enc = new TextEncoder();
-      const n = fileList.length;
-      const tableSize = n * 44;
-      let payloadSize = 0;
-      for (const f of fileList) payloadSize += 2 + f.bytes.length;
-      const total = 12 + tableSize + payloadSize;
-      const out = new Uint8Array(total);
-      const dv = new DataView(out.buffer);
-      let curOff = 0;
-      for (let i = 0; i < n; i++) {
-        const { name, bytes } = fileList[i];
-        const nb = enc.encode(name).subarray(0, 31);
-        out.set(nb, 12 + i * 44);
-        dv.setUint32(12 + i * 44 + 32, bytes.length, true);
-        dv.setUint32(12 + i * 44 + 36, curOff, true);
-        out[12 + tableSize + curOff] = 0x5A;
-        out[12 + tableSize + curOff + 1] = 0x5A;
-        out.set(bytes, 12 + tableSize + curOff + 2);
-        curOff += 2 + bytes.length;
-      }
-      let cs = 0;
-      for (let i = 12; i < total; i++) cs = (cs + out[i]) & 0xFFFF;
-      dv.setUint32(0, n, true);
-      dv.setUint32(4, cs, true);
-      dv.setUint32(8, total - 12, true);
-      return out;
-    }
-
-    document.getElementById('btnBuildCustom').addEventListener('click', async () => {
-      if (!crMainRawFile) {
-        crStatus.className = 'com-box';
-        crStatus.textContent = 'Vui lòng chọn ít nhất 1 ảnh chính ở Bước 1 trước.';
-        return;
-      }
-      try {
-        crStatus.className = 'com-box';
-        crStatus.textContent = 'Đang tải lõi WakeNet9 + Font tiếng Việt và đóng gói Theme của bạn...';
-        const { fontBytes, srBytes, baseIndex } = await loadBaseAssets();
-        const mainAsset = await fileToAssetBytes(crMainRawFile);
-        const mainFileName = 'custom_main.' + mainAsset.ext;
-        const extraAssets = [];
-        const emojiList = [];
-        for (const expr of CR_EMOJIS) {
-          if (crExtraFiles[expr]) {
-            const ea = await fileToAssetBytes(crExtraFiles[expr]);
-            const fname = expr + '.' + ea.ext;
-            extraAssets.push({ name: fname, bytes: ea.bytes });
-            emojiList.push({ name: expr, file: fname });
-          } else {
-            emojiList.push({ name: expr, file: mainFileName });
-          }
-        }
-        const idx = Object.assign({}, baseIndex, {
-          emoji_collection: emojiList,
-          skin: {
-            light: { background_color: crBg.value, text_color: crFg.value },
-            dark: { background_color: crBg.value, text_color: crFg.value }
-          }
-        });
-        const idxBytes = new TextEncoder().encode(JSON.stringify(idx, null, 2));
-        const binBytes = packMmapAssets([
-          { name: 'font_noto_sans_common_16_4.bin', bytes: fontBytes },
-          { name: 'srmodels.bin', bytes: srBytes },
-          { name: 'index.json', bytes: idxBytes },
-          { name: mainFileName, bytes: mainAsset.bytes },
-          ...extraAssets
-        ]);
-
-        if (crLastBinUrl) URL.revokeObjectURL(crLastBinUrl);
-        if (crLastManifestUrl) URL.revokeObjectURL(crLastManifestUrl);
-        const safeName = (document.getElementById('crName').value.trim() || 'theme-tu-tao').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'theme-tu-tao';
-        crLastSlug = 'theme-' + safeName;
-
-        crLastBinUrl = URL.createObjectURL(new Blob([binBytes], { type: 'application/octet-stream' }));
-        const manifestObj = {
-          name: 'Yêu Kỹ Thuật.VN — ' + (document.getElementById('crName').value.trim() || 'Theme Tự Tạo'),
-          version: 'custom-1.0',
-          new_install_prompt_erase: false,
-          builds: [{ chipFamily: 'ESP32-S3', parts: [{ path: crLastBinUrl, offset: 8388608 }] }]
-        };
-        crLastManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
-
-        crInstallBtn.manifest = crLastManifestUrl;
-        crFlashWrap.style.display = 'block';
-        crDownloadBtn.href = crLastBinUrl;
-        crDownloadBtn.download = crLastSlug + '.bin';
-        crDownloadBtn.style.display = 'inline-flex';
-        btnSubmitGithub.disabled = false;
-        btnSubmitZalo.disabled = false;
-
-        crStatus.className = 'com-box ok';
-        crStatus.textContent = `Đóng gói xong "${crLastSlug}.bin" (${(binBytes.length/1024).toFixed(0)} KB). Bấm "2. Nạp ngay vào ESP32-S3" để nạp thẳng cho máy của bạn!`;
-      } catch (err) {
-        crStatus.className = 'com-box';
-        crStatus.textContent = 'Lỗi đóng gói: ' + err.message;
-      }
-    });
-
-    function downloadCreatorBundle() {
-      if (crDownloadBtn.href) crDownloadBtn.click();
-      const a = document.createElement('a');
-      a.download = crLastSlug + '-preview.png';
-      a.href = crCanvas.toDataURL('image/png');
-      a.click();
-    }
-
-    btnSubmitGithub.addEventListener('click', () => {
-      downloadCreatorBundle();
-      const tName = document.getElementById('crName').value.trim() || 'Theme Tự Tạo';
-      const author = document.getElementById('crAuthor').value.trim() || 'Thành viên Yêu Kỹ Thuật.VN';
-      const title = encodeURIComponent(`[Đề xuất Theme] ${tName} — ${author}`);
-      const body = encodeURIComponent(
-        `### Đề xuất đưa Theme lên Kho Theme Yêu Kỹ Thuật.VN\n` +
-        `- **Tên Theme:** ${tName}\n` +
-        `- **Tác giả:** ${author}\n` +
-        `- **Màu nền / chữ:** \`${crBg.value}\` / \`${crFg.value}\`\n` +
-        `- **Trạng thái:** Chờ chủ web Yêu Kỹ Thuật.VN duyệt\n\n` +
-        `> Hãy kéo thả 2 file vừa tự tải về máy (\`${crLastSlug}.bin\` và \`${crLastSlug}-preview.png\`) vào khung này rồi bấm **Submit new issue**!`
-      );
-      window.open(`https://github.com/letruongbk30-coder/luli-music/issues/new?title=${title}&body=${body}`, '_blank');
-    });
-
-    btnSubmitZalo.addEventListener('click', async () => {
-      downloadCreatorBundle();
-      const tName = document.getElementById('crName').value.trim() || 'Theme Tự Tạo';
-      const author = document.getElementById('crAuthor').value.trim() || 'Thành viên';
-      const msg = `Chào Yêu Kỹ Thuật.VN, mình muốn gửi duyệt Theme "${tName}" (tác giả: ${author}) lên Kho Theme web. Mình gửi kèm file ${crLastSlug}.bin và ảnh preview nhé!`;
-      try { await navigator.clipboard.writeText(msg); } catch {}
-      alert('Đã tải file .bin + ảnh preview về máy và copy sẵn nội dung gửi duyệt! Hãy gửi kèm 2 file qua Zalo 0364 935 628 để chủ web duyệt nhé.');
-      window.open('https://zalo.me/0364935628', '_blank');
-    });
-  </script>
+  <script>(function(){try{var b=atob('ICAgIC8vID09PT09PT09PT09PT09PT09IFRIRU1FID09PT09PT09PT09PT09PT09CiAgICBjb25zdCBidG5MaWdodCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidG5MaWdodCcpOwogICAgY29uc3QgYnRuRGFyayA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidG5EYXJrJyk7CiAgICBmdW5jdGlvbiBzZXRUaGVtZShkYXJrKSB7CiAgICAgIGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LnRvZ2dsZSgnZGFyaycsIGRhcmspOwogICAgICBidG5MaWdodC5jbGFzc0xpc3QudG9nZ2xlKCdhY3RpdmUnLCAhZGFyayk7CiAgICAgIGJ0bkRhcmsuY2xhc3NMaXN0LnRvZ2dsZSgnYWN0aXZlJywgZGFyayk7CiAgICAgIHRyeSB7IGxvY2FsU3RvcmFnZS5zZXRJdGVtKCd5a3RfdGhlbWUnLCBkYXJrID8gJ2RhcmsnIDogJ2xpZ2h0Jyk7IH0gY2F0Y2gge30KICAgIH0KICAgIGJ0bkxpZ2h0LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gc2V0VGhlbWUoZmFsc2UpKTsKICAgIGJ0bkRhcmsuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBzZXRUaGVtZSh0cnVlKSk7CiAgICB0cnkgeyBpZiAobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ3lrdF90aGVtZScpID09PSAnZGFyaycpIHNldFRoZW1lKHRydWUpOyB9IGNhdGNoIHt9CgogICAgLy8gPT09PT09PT09PT09PT09PT0gTVVMVEktUEFHRSBTUEEgTkFWSUdBVElPTiA9PT09PT09PT09PT09PT09PQogICAgY29uc3QgVklFV1MgPSBbJ2hvbWUnLCAnZmlybXdhcmUnLCAndGhlbWUnLCAnc29kbycsICdzdHVkaW8nLCAnbWNwJywgJ3NlcmlhbCcsICdkcml2ZXInXTsKICAgIGZ1bmN0aW9uIGdvVmlldyhuYW1lLCBwdXNoSGFzaCA9IHRydWUpIHsKICAgICAgaWYgKCFWSUVXUy5pbmNsdWRlcyhuYW1lKSkgbmFtZSA9ICdob21lJzsKICAgICAgVklFV1MuZm9yRWFjaCh2ID0+IHsKICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndmlldy0nICsgdikuY2xhc3NMaXN0LnRvZ2dsZSgnYWN0aXZlJywgdiA9PT0gbmFtZSk7CiAgICAgIH0pOwogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcubmF2IGJ1dHRvbicpLmZvckVhY2goYiA9PiB7CiAgICAgICAgYi5jbGFzc0xpc3QudG9nZ2xlKCdhY3RpdmUnLCBiLmRhdGFzZXQuZ28gPT09IG5hbWUpOwogICAgICB9KTsKICAgICAgaWYgKHB1c2hIYXNoKSBoaXN0b3J5LnJlcGxhY2VTdGF0ZShudWxsLCAnJywgJyMnICsgbmFtZSk7CiAgICAgIHdpbmRvdy5zY3JvbGxUbyh7IHRvcDogMCwgYmVoYXZpb3I6ICdpbnN0YW50JyB9KTsKICAgIH0KICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLWdvXScpLmZvckVhY2goZWwgPT4gewogICAgICBlbC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGUgPT4gewogICAgICAgIGUucHJldmVudERlZmF1bHQoKTsKICAgICAgICBnb1ZpZXcoZWwuZGF0YXNldC5nbyk7CiAgICAgIH0pOwogICAgfSk7CiAgICBjb25zdCBpbml0SGFzaCA9IGxvY2F0aW9uLmhhc2gucmVwbGFjZSgnIycsICcnKTsKICAgIGlmIChWSUVXUy5pbmNsdWRlcyhpbml0SGFzaCkpIGdvVmlldyhpbml0SGFzaCwgZmFsc2UpOwoKICAgIC8vID09PT09PT09PT09PT09PT09IFRFUk1JTkFMIFNJTVVMQVRJT04gPT09PT09PT09PT09PT09PT0KICAgIGNvbnN0IHRlcm1MaW5lcyA9IFsKICAgICAgeyB0OiAnJCB5a3QtZmxhc2ggLS1jaGlwIGVzcDMyLXMzIC0tcG9ydCBDT00xNycsIGM6ICcjMzhiZGY4JyB9LAogICAgICB7IHQ6ICdL4bq/dCBu4buRaSBFU1AzMi1TMyBOMTZSOCAoMTZNQiAvIDhNQiBQU1JBTSkgLi4uIE9LJywgYzogJyNhMWExYWEnIH0sCiAgICAgIHsgdDogJ0doaSBib290bG9hZGVyICsgcGFydGl0aW9uLXRhYmxlIC4uLi4uLi4uLi4uLiAxMDAlJywgYzogJyNkNGQ0ZDgnIH0sCiAgICAgIHsgdDogJ0doaSBmaXJtd2FyZSBZw6p1IEvhu7kgVGh14bqtdC5WTiAoMi43IE1CKSAuLi4uLi4uIDEwMCUnLCBjOiAnIzRhZGU4MCcgfSwKICAgICAgeyB0OiAnV2FrZU5ldDkgKOKAnEhpIFRlbGx54oCdIC8g4oCcSGkgTGlseeKAnSkgLi4uLi4uLi4uLi4gT0snLCBjOiAnI2ZkZTA0NycgfSwKICAgICAgeyB0OiAnQ2xvdWQgTXVzaWMgMjQvNyArIMSQw6BpIFZPViAuLi4uLi4uLi4uLi4uLi4uLi4gMjAwIE9LJywgYzogJyMzOGJkZjgnIH0sCiAgICAgIHsgdDogJ+KckyBYb25nISBH4buNaSDigJxIaSBUZWxseeKAnSBob+G6t2Mg4oCcSGkgTGlseeKAnSDEkeG7gyBi4bqvdCDEkeG6p3UuJywgYzogJyM0YWRlODAnIH0KICAgIF07CiAgICBjb25zdCB0ZXJtQm9keSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0ZXJtQm9keScpOwogICAgbGV0IHRlcm1UaW1lciA9IG51bGw7CiAgICBmdW5jdGlvbiBwbGF5VGVybSgpIHsKICAgICAgaWYgKHRlcm1UaW1lcikgY2xlYXJJbnRlcnZhbCh0ZXJtVGltZXIpOwogICAgICB0ZXJtQm9keS5pbm5lckhUTUwgPSAnJzsKICAgICAgbGV0IGkgPSAwOwogICAgICB0ZXJtVGltZXIgPSBzZXRJbnRlcnZhbCgoKSA9PiB7CiAgICAgICAgaWYgKGkgPj0gdGVybUxpbmVzLmxlbmd0aCkgeyBjbGVhckludGVydmFsKHRlcm1UaW1lcik7IHJldHVybjsgfQogICAgICAgIGNvbnN0IGQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsKICAgICAgICBkLnN0eWxlLmNvbG9yID0gdGVybUxpbmVzW2ldLmM7CiAgICAgICAgZC50ZXh0Q29udGVudCA9IHRlcm1MaW5lc1tpXS50OwogICAgICAgIHRlcm1Cb2R5LmFwcGVuZENoaWxkKGQpOwogICAgICAgIGkrKzsKICAgICAgfSwgMzgwKTsKICAgIH0KICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZXBsYXlUZXJtJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBwbGF5VGVybSk7CiAgICBwbGF5VGVybSgpOwoKICAgIC8vID09PT09PT09PT09PT09PT09IERJQUdSQU1TICYgTElHSFRCT1ggPT09PT09PT09PT09PT09PT0KICAgIGNvbnN0IERJQUdSQU1TID0gewogICAgICBzdDc3ODlfMjg6IHsgdGl0bGU6ICdNw6BuIDIuNOKAsy8yLjjigLMgU1Q3Nzg5ICgyNDDDlzMyMCknLCBpbWc6ICcuL3NvLWRvLXN0Nzc4OS0yNDB4MzIwLnBuZycsIHBkZjogJy4vc28tZG8tdGZ0LXN0Nzc4OS0yNDB4MzIwLnBkZicsIHN1bTogJzxzdHJvbmc+U1Q3Nzg5IDIuNOKAsy8yLjjigLMgKDE0IGNow6JuIG5nYW5nKTo8L3N0cm9uZz4gPGNvZGU+VkND4oaSM1YzPC9jb2RlPiDCtyA8Y29kZT5HTkQ8L2NvZGU+IMK3IDxjb2RlPkNT4oaSNDE8L2NvZGU+IMK3IDxjb2RlPlJTVOKGkjQ1PC9jb2RlPiDCtyA8Y29kZT5EQ+KGkjQwPC9jb2RlPiDCtyA8Y29kZT5NT1NJ4oaSNDc8L2NvZGU+IMK3IDxjb2RlPlNDS+KGkjIxPC9jb2RlPiDCtyA8Y29kZT5MRUTihpI0MjwvY29kZT4nIH0sCiAgICAgIHN0Nzc4OV8xNTQ6IHsgdGl0bGU6ICdNw6BuIFZ1w7RuZyAxLjU04oCzIFNUNzc4OSAoR01UMTU0KScsIGltZzogJy4vc28tZG8tc3Q3Nzg5LTE1NC5wbmcnLCBwZGY6ICcuL3NvLWRvLXRmdC1zdDc3ODktMTU0LnBkZicsIHN1bTogJzxzdHJvbmc+U1Q3Nzg5IDEuNTTigLMgKDggY2jDom4gxJHDoXkpOjwvc3Ryb25nPiA8Y29kZT5HTkQ8L2NvZGU+IMK3IDxjb2RlPlZDQ+KGkjNWMzwvY29kZT4gwrcgPGNvZGU+U0NM4oaSMjE8L2NvZGU+IMK3IDxjb2RlPlNEQeKGkjQ3PC9jb2RlPiDCtyA8Y29kZT5SRVPihpI0NTwvY29kZT4gwrcgPGNvZGU+REPihpI0MDwvY29kZT4gwrcgPGNvZGU+Q1PihpI0MSo8L2NvZGU+ICg3IGNow6JuIGLhu48pIMK3IDxjb2RlPkJMS+KGkjQyPC9jb2RlPicgfSwKICAgICAgZ2M5YTAxXzEyODogeyB0aXRsZTogJ03DoG4gVHLDsm4gMS4yOOKAsyBHQzlBMDEgKE3hurd0IFJvYm90KScsIGltZzogJy4vc28tZG8tZ2M5YTAxLTEyOC5wbmcnLCBwZGY6ICcuL3NvLWRvLXRmdC1nYzlhMDEtdHJvbi0xMjgucGRmJywgc3VtOiAnPHN0cm9uZz5HQzlBMDEgVHLDsm4gMS4yOOKAsyAoOCBjaMOibiDEkcOheSk6PC9zdHJvbmc+IDxjb2RlPkdORDwvY29kZT4gwrcgPGNvZGU+VkND4oaSM1YzPC9jb2RlPiDCtyA8Y29kZT5TQ0zihpIyMTwvY29kZT4gwrcgPGNvZGU+U0RB4oaSNDc8L2NvZGU+IMK3IDxjb2RlPlJFU+KGkjQ1PC9jb2RlPiDCtyA8Y29kZT5EQ+KGkjQwPC9jb2RlPiDCtyA8Y29kZT5DU+KGkjQxPC9jb2RlPiDCtyA8Y29kZT5CTEvihpI0MjwvY29kZT4nIH0sCiAgICAgIGlsaTkzNDFfMjg6IHsgdGl0bGU6ICdNw6BuIDIuNOKAsy8yLjjigLMgSUxJOTM0MSAoMjQww5czMjApJywgaW1nOiAnLi9zby1kby1pbGk5MzQxLTI0MHgzMjAucG5nJywgcGRmOiAnLi9zby1kby10ZnQtaWxpOTM0MS0yNDB4MzIwLnBkZicsIHN1bTogJzxzdHJvbmc+SUxJOTM0MSAyLjTigLMvMi444oCzICgxNCBjaMOibiBuZ2FuZyk6PC9zdHJvbmc+IDxjb2RlPlZDQ+KGkjNWMzwvY29kZT4gwrcgPGNvZGU+R05EPC9jb2RlPiDCtyA8Y29kZT5DU+KGkjQxPC9jb2RlPiDCtyA8Y29kZT5SU1TihpI0NTwvY29kZT4gwrcgPGNvZGU+REPihpI0MDwvY29kZT4gwrcgPGNvZGU+U0RJ4oaSNDc8L2NvZGU+IMK3IDxjb2RlPlNDS+KGkjIxPC9jb2RlPiDCtyA8Y29kZT5MRUTihpI0MjwvY29kZT4nIH0sCiAgICAgIHN0Nzc5Nl8zNTogeyB0aXRsZTogJ03DoG4gTOG7m24gMy414oCzIFNUNzc5NiAoMzIww5c0ODApJywgaW1nOiAnLi9zby1kby1zdDc3OTYtMzUucG5nJywgcGRmOiAnLi9zby1kby10ZnQtc3Q3Nzk2LTM1LnBkZicsIHN1bTogJzxzdHJvbmc+U1Q3Nzk2IDMuNeKAsyBIRCAoMTQgY2jDom4gbmdhbmcpOjwvc3Ryb25nPiA8Y29kZT5WQ0PihpIzVjM8L2NvZGU+IMK3IDxjb2RlPkdORDwvY29kZT4gwrcgPGNvZGU+Q1PihpI0MTwvY29kZT4gwrcgPGNvZGU+UlNU4oaSNDU8L2NvZGU+IMK3IDxjb2RlPkRD4oaSNDA8L2NvZGU+IMK3IDxjb2RlPlNESeKGkjQ3PC9jb2RlPiDCtyA8Y29kZT5TQ0vihpIyMTwvY29kZT4gwrcgPGNvZGU+TEVE4oaSNDI8L2NvZGU+JyB9LAogICAgICByb2JvdF8yc2Vydm86IHsgdGl0bGU6ICdSb2JvdCAyIFNlcnZvIChRdWF5IMSR4bqndSArIEfhuq10IMSR4bqndSknLCBpbWc6ICcuL3NvLWRvLXJvYm90LTJzZXJ2by5wbmcnLCBwZGY6ICcuL3NvLWRvLXJvYm90LTJzZXJ2by5wZGYnLCBzdW06ICc8c3Ryb25nPlJvYm90IDIgU2Vydm86PC9zdHJvbmc+IDxjb2RlPlBBTuKGkkdQSU8gMTwvY29kZT4gwrcgPGNvZGU+VElMVOKGkkdQSU8gMjwvY29kZT4gwrcgZMOieSDEkeG7jyA8Y29kZT41ViByacOqbmcgKyB04bulIDEwMDDCtUY8L2NvZGU+IMK3IGTDonkgbsOidSA8Y29kZT5HTkQgY2h1bmc8L2NvZGU+JyB9CiAgICB9OwogICAgbGV0IGN1ckRpYWcgPSAnc3Q3Nzg5XzI4JzsKICAgIGNvbnN0IG1haW5EaWFnSW1nID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ21haW5EaWFnSW1nJyk7CiAgICBjb25zdCBtYWluRGlhZ1N1bW1hcnkgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbWFpbkRpYWdTdW1tYXJ5Jyk7CiAgICBjb25zdCBtYWluRGlhZ1BkZiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdtYWluRGlhZ1BkZicpOwogICAgZnVuY3Rpb24gc2VsZWN0RGlhZyhrZXkpIHsKICAgICAgY29uc3QgZCA9IERJQUdSQU1TW2tleV07IGlmICghZCkgcmV0dXJuOwogICAgICBjdXJEaWFnID0ga2V5OyBtYWluRGlhZ0ltZy5zcmMgPSBkLmltZzsgbWFpbkRpYWdTdW1tYXJ5LmlubmVySFRNTCA9IGQuc3VtOyBtYWluRGlhZ1BkZi5ocmVmID0gZC5wZGY7CiAgICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJyNkaWFnVGFicyAucGlsbC1idG4nKS5mb3JFYWNoKGIgPT4gYi5jbGFzc0xpc3QudG9nZ2xlKCdhY3RpdmUnLCBiLmRhdGFzZXQua2V5ID09PSBrZXkpKTsKICAgIH0KICAgIHNlbGVjdERpYWcoJ3N0Nzc4OV8yOCcpOwogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2RpYWdUYWJzIC5waWxsLWJ0bicpLmZvckVhY2goYiA9PiBiLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gc2VsZWN0RGlhZyhiLmRhdGFzZXQua2V5KSkpOwogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtb3Blbi1zb2RvXScpLmZvckVhY2goZWwgPT4gZWwuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiB7CiAgICAgIHNlbGVjdERpYWcoZWwuZGF0YXNldC5vcGVuU29kbyk7IGdvVmlldygnc29kbycpOwogICAgfSkpOwoKICAgIGNvbnN0IGxpZ2h0Ym94ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xpZ2h0Ym94Jyk7CiAgICBmdW5jdGlvbiBvcGVuTGIoa2V5KSB7CiAgICAgIGNvbnN0IGQgPSBESUFHUkFNU1trZXldOyBpZiAoIWQpIHJldHVybjsKICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xiVGl0bGUnKS50ZXh0Q29udGVudCA9IGQudGl0bGU7CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYkltZycpLnNyYyA9IGQuaW1nOwogICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbGJQZGYnKS5ocmVmID0gZC5wZGY7CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYlBkZicpLnN0eWxlLmRpc3BsYXkgPSAnaW5saW5lLWZsZXgnOwogICAgICBsaWdodGJveC5jbGFzc0xpc3QuYWRkKCdvcGVuJyk7CiAgICB9CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbGJDbG9zZScpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gbGlnaHRib3guY2xhc3NMaXN0LnJlbW92ZSgnb3BlbicpKTsKICAgIGxpZ2h0Ym94LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZSA9PiB7IGlmIChlLnRhcmdldCA9PT0gbGlnaHRib3gpIGxpZ2h0Ym94LmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKTsgfSk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnRuWm9vbU1haW4nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IG9wZW5MYihjdXJEaWFnKSk7CiAgICBtYWluRGlhZ0ltZy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IG9wZW5MYihjdXJEaWFnKSk7CgogICAgY29uc3QgcG9saWN5TW9kYWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncG9saWN5TW9kYWwnKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdvcGVuUG9saWN5JykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBwb2xpY3lNb2RhbC5jbGFzc0xpc3QuYWRkKCdvcGVuJykpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3BvbGljeUNsb3NlJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBwb2xpY3lNb2RhbC5jbGFzc0xpc3QucmVtb3ZlKCdvcGVuJykpOwogICAgcG9saWN5TW9kYWwuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBlID0+IHsgaWYgKGUudGFyZ2V0ID09PSBwb2xpY3lNb2RhbCkgcG9saWN5TW9kYWwuY2xhc3NMaXN0LnJlbW92ZSgnb3BlbicpOyB9KTsKICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2tleWRvd24nLCBlID0+IHsgaWYgKGUua2V5ID09PSAnRXNjYXBlJykgeyBsaWdodGJveC5jbGFzc0xpc3QucmVtb3ZlKCdvcGVuJyk7IHBvbGljeU1vZGFsLmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKTsgfSB9KTsKCiAgICAvLyA9PT09PT09PT09PT09PT09PSBGSVJNV0FSRSBGSUxURVIgJiBDQVJEIFNMSURFUyA9PT09PT09PT09PT09PT09PQogICAgbGV0IGZ3Q2F0ID0gJ2FsbCc7CiAgICBjb25zdCBmd1NlYXJjaCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmd1NlYXJjaCcpOwogICAgZnVuY3Rpb24gZmlsdGVyRncoKSB7CiAgICAgIGNvbnN0IHEgPSBmd1NlYXJjaC52YWx1ZS50cmltKCkudG9Mb3dlckNhc2UoKTsKICAgICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmZ3LWNhcmQnKS5mb3JFYWNoKGMgPT4gewogICAgICAgIGNvbnN0IG9rID0gKGZ3Q2F0ID09PSAnYWxsJyB8fCBjLmRhdGFzZXQuY2F0ID09PSBmd0NhdCkgJiYgKCFxIHx8IChjLmRhdGFzZXQucyArICcgJyArIGMudGV4dENvbnRlbnQpLnRvTG93ZXJDYXNlKCkuaW5jbHVkZXMocSkpOwogICAgICAgIGMuY2xhc3NMaXN0LnRvZ2dsZSgnaGlkZGVuJywgIW9rKTsKICAgICAgfSk7CiAgICB9CiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjZndGaWx0ZXJzIC5waWxsLWJ0bicpLmZvckVhY2goYiA9PiBiLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjZndGaWx0ZXJzIC5waWxsLWJ0bicpLmZvckVhY2goeCA9PiB4LmNsYXNzTGlzdC5yZW1vdmUoJ2FjdGl2ZScpKTsKICAgICAgYi5jbGFzc0xpc3QuYWRkKCdhY3RpdmUnKTsgZndDYXQgPSBiLmRhdGFzZXQuZjsgZmlsdGVyRncoKTsKICAgIH0pKTsKICAgIGZ3U2VhcmNoLmFkZEV2ZW50TGlzdGVuZXIoJ2lucHV0JywgZmlsdGVyRncpOwoKICAgIC8vIFRoZW1lIGNhdGVnb3J5IGZpbHRlciAoVOG6pXQgY+G6oyAvIFZp4buHdCBOYW0gLyBDw7RuZyBuZ2jhu4cgJiBDdXRlKQogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI3RoZW1lRmlsdGVycyAucGlsbC1idG4nKS5mb3JFYWNoKGIgPT4gYi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI3RoZW1lRmlsdGVycyAucGlsbC1idG4nKS5mb3JFYWNoKHggPT4geC5jbGFzc0xpc3QucmVtb3ZlKCdhY3RpdmUnKSk7CiAgICAgIGIuY2xhc3NMaXN0LmFkZCgnYWN0aXZlJyk7CiAgICAgIGNvbnN0IHRmID0gYi5kYXRhc2V0LnRmOwogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcudGhlbWUtY2FyZCcpLmZvckVhY2goYyA9PiB7CiAgICAgICAgY29uc3QgY2F0cyA9IChjLmRhdGFzZXQudGNhdCB8fCAnJykuc3BsaXQoJyAnKTsKICAgICAgICBjLmNsYXNzTGlzdC50b2dnbGUoJ2hpZGRlbicsIHRmICE9PSAnYWxsJyAmJiAhY2F0cy5pbmNsdWRlcyh0ZikpOwogICAgICB9KTsKICAgIH0pKTsKCiAgICAvLyBUaGVtZSAzRCBkZXZpY2UgY2FyZCAxLzIgPC0+IDIvMiBleHByZXNzaW9uIHN3aXRjaGVyICsgbGlnaHRib3ggem9vbQogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnQtZGV2aWNlLWJveCcpLmZvckVhY2goYm94ID0+IHsKICAgICAgY29uc3QgaW1nID0gYm94LnF1ZXJ5U2VsZWN0b3IoJ2ltZycpOwogICAgICBjb25zdCBiYWRnZSA9IGJveC5xdWVyeVNlbGVjdG9yKCcudC1zbGlkZS1iYWRnZScpOwogICAgICBjb25zdCBmbGlwID0gZSA9PiB7CiAgICAgICAgZS5zdG9wUHJvcGFnYXRpb24oKTsKICAgICAgICBjb25zdCBueHQgPSBib3guZGF0YXNldC5zID09PSAnMCcgPyAnMScgOiAnMCc7CiAgICAgICAgYm94LmRhdGFzZXQucyA9IG54dDsKICAgICAgICBpbWcuc3JjID0gbnh0ID09PSAnMScgPyBib3guZGF0YXNldC5wMiA6IGJveC5kYXRhc2V0LnAxOwogICAgICAgIGJhZGdlLnRleHRDb250ZW50ID0gbnh0ID09PSAnMScgPyAnMi8yJyA6ICcxLzInOwogICAgICB9OwogICAgICBib3gucXVlcnlTZWxlY3RvcignLnQtcHJldicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZmxpcCk7CiAgICAgIGJveC5xdWVyeVNlbGVjdG9yKCcudC1uZXh0JykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmbGlwKTsKICAgICAgaW1nLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYlRpdGxlJykudGV4dENvbnRlbnQgPSAnVGhlbWU6ICcgKyBib3guZGF0YXNldC5uYW1lOwogICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYkltZycpLnNyYyA9IGltZy5zcmM7CiAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xiUGRmJykuc3R5bGUuZGlzcGxheSA9ICdub25lJzsKICAgICAgICBsaWdodGJveC5jbGFzc0xpc3QuYWRkKCdvcGVuJyk7CiAgICAgIH0pOwogICAgfSk7CgogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnByZXZpZXctZnJhbWUnKS5mb3JFYWNoKGYgPT4gewogICAgICBjb25zdCBpbWcgPSBmLnF1ZXJ5U2VsZWN0b3IoJy5wcmV2aWV3LXNsaWRlJyk7CiAgICAgIGNvbnN0IGJ0biA9IGYucXVlcnlTZWxlY3RvcignLmYtdG9nZ2xlJyk7CiAgICAgIGJ0bi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGUgPT4gewogICAgICAgIGUuc3RvcFByb3BhZ2F0aW9uKCk7CiAgICAgICAgY29uc3QgbmV4dCA9IGYuZGF0YXNldC5zbGlkZSA9PT0gJzAnID8gJzEnIDogJzAnOwogICAgICAgIGYuZGF0YXNldC5zbGlkZSA9IG5leHQ7CiAgICAgICAgaW1nLnNyYyA9IG5leHQgPT09ICcxJyA/IGYuZGF0YXNldC5kaWFnIDogZi5kYXRhc2V0LmNhcmQ7CiAgICAgICAgaW1nLmNsYXNzTGlzdC50b2dnbGUoJ2RpYWcnLCBuZXh0ID09PSAnMScpOwogICAgICAgIGJ0bi50ZXh0Q29udGVudCA9IG5leHQgPT09ICcxJyA/ICcyLzIgwrcg4bqibmggbeG6oWNoJyA6ICcxLzIgwrcgU8ahIMSR4buTJzsKICAgICAgfSk7CiAgICAgIGltZy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IG9wZW5MYihmLmNsb3Nlc3QoJy5mdy1jYXJkJykuZGF0YXNldC5rZXkpKTsKICAgIH0pOwogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmJ0bi16b29tJykuZm9yRWFjaChiID0+IGIuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBvcGVuTGIoYi5kYXRhc2V0LmtleSkpKTsKCiAgICAvLyA9PT09PT09PT09PT09PT09PSBTVFVESU8gPT09PT09PT09PT09PT09PT0KICAgIGNvbnN0IGNhbnZhcyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyb2JvdENhbnZhcycpOwogICAgY29uc3QgY3R4ID0gY2FudmFzLmdldENvbnRleHQoJzJkJyk7CiAgICBjb25zdCBsZWRSaW5nID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xlZFJpbmcnKTsKICAgIGNvbnN0IHJnYkh1ZSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZ2JIdWUnKTsKICAgIGNvbnN0IHJnYkhleCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZ2JIZXgnKTsKICAgIGNvbnN0IHN0Q2FwdGlvbiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzdENhcHRpb24nKTsKICAgIGNvbnN0IHN0dWRpb0luZm8gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3R1ZGlvSW5mbycpOwogICAgbGV0IHN0U2hhcGUgPSAncm91bmQnLCBzdE1vb2QgPSAnaGFwcHknLCBzdFBoYXNlID0gMDsKICAgIGZvciAobGV0IGkgPSAwOyBpIDwgODsgaSsrKSB7IGNvbnN0IGQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsgZC5jbGFzc05hbWUgPSAnbGVkLWRvdCc7IGxlZFJpbmcuYXBwZW5kQ2hpbGQoZCk7IH0KICAgIGZ1bmN0aW9uIGhzbEhleChoLCBzLCBsKSB7CiAgICAgIHMgLz0gMTAwOyBsIC89IDEwMDsKICAgICAgY29uc3QgayA9IG4gPT4gKG4gKyBoIC8gMzApICUgMTIsIGEgPSBzICogTWF0aC5taW4obCwgMSAtIGwpOwogICAgICBjb25zdCBmID0gbiA9PiBsIC0gYSAqIE1hdGgubWF4KC0xLCBNYXRoLm1pbihrKG4pIC0gMywgTWF0aC5taW4oOSAtIGsobiksIDEpKSk7CiAgICAgIGNvbnN0IGh4ID0geCA9PiBNYXRoLnJvdW5kKHggKiAyNTUpLnRvU3RyaW5nKDE2KS5wYWRTdGFydCgyLCAnMCcpLnRvVXBwZXJDYXNlKCk7CiAgICAgIHJldHVybiAnIycgKyBoeChmKDApKSArIGh4KGYoOCkpICsgaHgoZig0KSk7CiAgICB9CiAgICBmdW5jdGlvbiBzeW5jU3R1ZGlvKCkgewogICAgICBjb25zdCBoZXggPSBoc2xIZXgoTnVtYmVyKHJnYkh1ZS52YWx1ZSksIDkyLCA1OCk7CiAgICAgIHJnYkhleC50ZXh0Q29udGVudCA9IGhleDsKICAgICAgY2FudmFzLnN0eWxlLmJvcmRlclJhZGl1cyA9IHN0U2hhcGUgPT09ICdyb3VuZCcgPyAnNTAlJyA6ICcxNHB4JzsKICAgICAgY2FudmFzLnN0eWxlLmJveFNoYWRvdyA9IGAwIDAgMjhweCAke2hleH01NWA7CiAgICAgIGlmIChzdFNoYXBlID09PSAndmVydGljYWwnKSB7IGNhbnZhcy53aWR0aCA9IDIwMDsgY2FudmFzLmhlaWdodCA9IDI2NjsgfSBlbHNlIHsgY2FudmFzLndpZHRoID0gMjMwOyBjYW52YXMuaGVpZ2h0ID0gMjMwOyB9CiAgICAgIHN0dWRpb0luZm8udGV4dENvbnRlbnQgPSAoc3RTaGFwZSA9PT0gJ3JvdW5kJyA/ICdUcsOybiAxLjI44oCzJyA6IHN0U2hhcGUgPT09ICdzcXVhcmUnID8gJ1Z1w7RuZyAxLjU04oCzJyA6ICdE4buNYyAyLjjigLMnKSArICcgwrcgJyArIGhleDsKICAgICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmxlZC1kb3QnKS5mb3JFYWNoKChkLCBpKSA9PiB7CiAgICAgICAgY29uc3QgYyA9IGhzbEhleCgoTnVtYmVyKHJnYkh1ZS52YWx1ZSkgKyBpICogMTYpICUgMzYwLCA5NSwgNTgpOwogICAgICAgIGQuc3R5bGUuYmFja2dyb3VuZCA9IGM7IGQuc3R5bGUuYm94U2hhZG93ID0gYDAgMCAxMHB4ICR7Y31gOwogICAgICB9KTsKICAgIH0KICAgIGZ1bmN0aW9uIGRyYXdTdHVkaW8oKSB7CiAgICAgIHN0UGhhc2UgKz0gMC4wNjU7CiAgICAgIGNvbnN0IHcgPSBjYW52YXMud2lkdGgsIGggPSBjYW52YXMuaGVpZ2h0LCBjeCA9IHcgLyAyLCBjeSA9IGggLyAyOwogICAgICBjb25zdCBjb2wgPSBoc2xIZXgoTnVtYmVyKHJnYkh1ZS52YWx1ZSksIDkyLCA1OCk7CiAgICAgIGN0eC5maWxsU3R5bGUgPSAnIzA1MDUwNyc7IGN0eC5maWxsUmVjdCgwLCAwLCB3LCBoKTsKICAgICAgY3R4LnN0cm9rZVN0eWxlID0gY29sOyBjdHgubGluZVdpZHRoID0gMy41OwogICAgICBpZiAoc3RTaGFwZSA9PT0gJ3JvdW5kJykgeyBjdHguYmVnaW5QYXRoKCk7IGN0eC5hcmMoY3gsIGN5LCB3IC8gMiAtIDQsIDAsIE1hdGguUEkgKiAyKTsgY3R4LnN0cm9rZSgpOyB9CiAgICAgIGVsc2UgeyBjdHguc3Ryb2tlUmVjdCg0LCA0LCB3IC0gOCwgaCAtIDgpOyB9CiAgICAgIGNvbnN0IGJsaW5rID0gTWF0aC5zaW4oc3RQaGFzZSAqIDAuNDUpID4gMC45NiA/IDAuMTQgOiAxOwogICAgICBjdHguZmlsbFN0eWxlID0gY29sOyBjdHguc3Ryb2tlU3R5bGUgPSBjb2w7IGN0eC5saW5lQ2FwID0gJ3JvdW5kJzsKICAgICAgaWYgKHN0TW9vZCA9PT0gJ2Nsb2NrJykgewogICAgICAgIGNvbnN0IG5vdyA9IG5ldyBEYXRlKCk7CiAgICAgICAgY3R4LmZvbnQgPSAnODAwIDQ0cHggSW50ZXIsIHNhbnMtc2VyaWYnOyBjdHgudGV4dEFsaWduID0gJ2NlbnRlcic7CiAgICAgICAgY3R4LmZpbGxUZXh0KG5vdy50b1RpbWVTdHJpbmcoKS5zbGljZSgwLCA1KSwgY3gsIGN5ICsgOCk7CiAgICAgICAgY3R4LmZvbnQgPSAnNjAwIDEycHggSW50ZXIsIHNhbnMtc2VyaWYnOyBjdHguZmlsbFN0eWxlID0gJyNhMWExYWEnOwogICAgICAgIGN0eC5maWxsVGV4dChub3cudG9Mb2NhbGVEYXRlU3RyaW5nKCd2aS1WTicpLCBjeCwgY3kgKyAzMik7CiAgICAgIH0gZWxzZSBpZiAoc3RNb29kID09PSAnbXVzaWMnKSB7CiAgICAgICAgY3R4LmxpbmVXaWR0aCA9IDY7CiAgICAgICAgY3R4LmJlZ2luUGF0aCgpOyBjdHguYXJjKGN4IC0gMzQsIGN5IC0gMzAsIDE2LCBNYXRoLlBJICogMS4xNSwgTWF0aC5QSSAqIDEuODUpOyBjdHguc3Ryb2tlKCk7CiAgICAgICAgY3R4LmJlZ2luUGF0aCgpOyBjdHguYXJjKGN4ICsgMzQsIGN5IC0gMzAsIDE2LCBNYXRoLlBJICogMS4xNSwgTWF0aC5QSSAqIDEuODUpOyBjdHguc3Ryb2tlKCk7CiAgICAgICAgZm9yIChsZXQgaSA9IDA7IGkgPCA4OyBpKyspIHsKICAgICAgICAgIGNvbnN0IGJoID0gMTYgKyBNYXRoLmFicyhNYXRoLnNpbihzdFBoYXNlICogMS41ICsgaSAqIDAuNykpICogNDI7CiAgICAgICAgICBjdHguZmlsbFN0eWxlID0gaHNsSGV4KChOdW1iZXIocmdiSHVlLnZhbHVlKSArIGkgKiAyNikgJSAzNjAsIDkyLCA1OCk7CiAgICAgICAgICBjdHguZmlsbFJlY3QoY3ggLSA1NiArIGkgKiAxNSwgY3kgKyA1MCAtIGJoLCA5LCBiaCk7CiAgICAgICAgfQogICAgICB9IGVsc2UgaWYgKHN0TW9vZCA9PT0gJ2xvdmUnKSB7CiAgICAgICAgY3R4LmZvbnQgPSAnODAwIDQycHggc2Fucy1zZXJpZic7IGN0eC50ZXh0QWxpZ24gPSAnY2VudGVyJzsgY3R4LmZpbGxTdHlsZSA9ICcjZmI3MTg1JzsKICAgICAgICBjdHguZmlsbFRleHQoJ+KZpScsIGN4IC0gMzQsIGN5ICsgMik7IGN0eC5maWxsVGV4dCgn4pmlJywgY3ggKyAzNCwgY3kgKyAyKTsKICAgICAgfSBlbHNlIGlmIChzdE1vb2QgPT09ICdzbGVlcCcpIHsKICAgICAgICBjdHgubGluZVdpZHRoID0gNTsKICAgICAgICBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oY3ggLSA1MiwgY3kgLSA2KTsgY3R4LmxpbmVUbyhjeCAtIDE4LCBjeSAtIDYpOyBjdHguc3Ryb2tlKCk7CiAgICAgICAgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGN4ICsgMTgsIGN5IC0gNik7IGN0eC5saW5lVG8oY3ggKyA1MiwgY3kgLSA2KTsgY3R4LnN0cm9rZSgpOwogICAgICAgIGN0eC5mb250ID0gJzcwMCAxNnB4IHNhbnMtc2VyaWYnOyBjdHgudGV4dEFsaWduID0gJ2NlbnRlcic7IGN0eC5maWxsVGV4dCgnWnp6JywgY3ggKyA0NCwgY3kgLSAzMCk7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgY29uc3QgZWggPSA0NiAqIGJsaW5rOwogICAgICAgIGN0eC5iZWdpblBhdGgoKTsgY3R4LnJvdW5kUmVjdChjeCAtIDUyLCBjeSAtIDE0IC0gZWggLyAyLCAzNCwgZWgsIDE0KTsgY3R4LmZpbGwoKTsKICAgICAgICBjdHguYmVnaW5QYXRoKCk7IGN0eC5yb3VuZFJlY3QoY3ggKyAxOCwgY3kgLSAxNCAtIGVoIC8gMiwgMzQsIGVoLCAxNCk7IGN0eC5maWxsKCk7CiAgICAgICAgY3R4LnN0cm9rZVN0eWxlID0gJyM0YWRlODAnOyBjdHgubGluZVdpZHRoID0gNC41OwogICAgICAgIGN0eC5iZWdpblBhdGgoKTsgY3R4LmFyYyhjeCwgY3kgKyAyMCwgMTQsIDAuMiAqIE1hdGguUEksIDAuOCAqIE1hdGguUEkpOyBjdHguc3Ryb2tlKCk7CiAgICAgIH0KICAgICAgY3R4LmZpbGxTdHlsZSA9ICcjZTRlNGU3JzsgY3R4LmZvbnQgPSAnNjAwIDExcHggSW50ZXIsIHNhbnMtc2VyaWYnOyBjdHgudGV4dEFsaWduID0gJ2NlbnRlcic7CiAgICAgIGN0eC5maWxsVGV4dChzdENhcHRpb24udmFsdWUgfHwgJ1nDqnUgS+G7uSBUaHXhuq10LlZOJywgY3gsIGggLSAyMCk7CiAgICAgIHJlcXVlc3RBbmltYXRpb25GcmFtZShkcmF3U3R1ZGlvKTsKICAgIH0KICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJyNzdFNoYXBlIC5waWxsLWJ0bicpLmZvckVhY2goYiA9PiBiLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjc3RTaGFwZSAucGlsbC1idG4nKS5mb3JFYWNoKHggPT4geC5jbGFzc0xpc3QucmVtb3ZlKCdhY3RpdmUnKSk7CiAgICAgIGIuY2xhc3NMaXN0LmFkZCgnYWN0aXZlJyk7IHN0U2hhcGUgPSBiLmRhdGFzZXQudmFsOyBzeW5jU3R1ZGlvKCk7CiAgICB9KSk7CiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjc3RNb29kIC5waWxsLWJ0bicpLmZvckVhY2goYiA9PiBiLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjc3RNb29kIC5waWxsLWJ0bicpLmZvckVhY2goeCA9PiB4LmNsYXNzTGlzdC5yZW1vdmUoJ2FjdGl2ZScpKTsKICAgICAgYi5jbGFzc0xpc3QuYWRkKCdhY3RpdmUnKTsgc3RNb29kID0gYi5kYXRhc2V0LnZhbDsKICAgIH0pKTsKICAgIHJnYkh1ZS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIHN5bmNTdHVkaW8pOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J0blJhbmRDb2xvcicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4geyByZ2JIdWUudmFsdWUgPSBNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiAzNjApOyBzeW5jU3R1ZGlvKCk7IH0pOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J0blNhdmVQbmcnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgICAgY29uc3QgYSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2EnKTsgYS5kb3dubG9hZCA9IGBtYXQtcm9ib3QtJHtzdFNoYXBlfS5wbmdgOyBhLmhyZWYgPSBjYW52YXMudG9EYXRhVVJMKCdpbWFnZS9wbmcnKTsgYS5jbGljaygpOwogICAgfSk7CiAgICBzeW5jU3R1ZGlvKCk7IHJlcXVlc3RBbmltYXRpb25GcmFtZShkcmF3U3R1ZGlvKTsKCiAgICAvLyA9PT09PT09PT09PT09PT09PSBNQ1AgRklMVEVSICYgQ09QWSA9PT09PT09PT09PT09PT09PQogICAgbGV0IG1jcENhdCA9ICdhbGwnOwogICAgY29uc3QgbWNwU2VhcmNoID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ21jcFNlYXJjaCcpOwogICAgZnVuY3Rpb24gZmlsdGVyTWNwKCkgewogICAgICBjb25zdCBxID0gbWNwU2VhcmNoLnZhbHVlLnRyaW0oKS50b0xvd2VyQ2FzZSgpOwogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcubWNwLWNhcmQnKS5mb3JFYWNoKGMgPT4gewogICAgICAgIGNvbnN0IG9rID0gKG1jcENhdCA9PT0gJ2FsbCcgfHwgYy5kYXRhc2V0Lm1jID09PSBtY3BDYXQpICYmICghcSB8fCAoYy5kYXRhc2V0Lm1zICsgJyAnICsgYy50ZXh0Q29udGVudCkudG9Mb3dlckNhc2UoKS5pbmNsdWRlcyhxKSk7CiAgICAgICAgYy5jbGFzc0xpc3QudG9nZ2xlKCdoaWRkZW4nLCAhb2spOwogICAgICB9KTsKICAgIH0KICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJyNtY3BGaWx0ZXJzIC5waWxsLWJ0bicpLmZvckVhY2goYiA9PiBiLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjbWNwRmlsdGVycyAucGlsbC1idG4nKS5mb3JFYWNoKHggPT4geC5jbGFzc0xpc3QucmVtb3ZlKCdhY3RpdmUnKSk7CiAgICAgIGIuY2xhc3NMaXN0LmFkZCgnYWN0aXZlJyk7IG1jcENhdCA9IGIuZGF0YXNldC5tYzsgZmlsdGVyTWNwKCk7CiAgICB9KSk7CiAgICBtY3BTZWFyY2guYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCBmaWx0ZXJNY3ApOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J0bkNvcHlQcm9tcHQnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGFzeW5jICgpID0+IHsKICAgICAgYXdhaXQgbmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3Byb21wdFRleHQnKS52YWx1ZSk7CiAgICAgIGNvbnN0IGIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnRuQ29weVByb21wdCcpOyBiLnRleHRDb250ZW50ID0gJ8SQw6MgY29weSEnOwogICAgICBzZXRUaW1lb3V0KCgpID0+IGIudGV4dENvbnRlbnQgPSAnQ29weSBQcm9tcHQnLCAxNjAwKTsKICAgIH0pOwoKICAgIC8vID09PT09PT09PT09PT09PT09IERSSVZFUiBDT00gQ0hFQ0sgPT09PT09PT09PT09PT09PT0KICAgIGNvbnN0IFZFTkRPUlMgPSB7IDB4MUE4NjogJ1dDSCBDSDM0MCAvIENIMzQzJywgMHgxMEM0OiAnU2lsaWNvbiBMYWJzIENQMjEwMicsIDB4MzAzQTogJ0VzcHJlc3NpZiBFU1AzMi1TMyBVU0InLCAweDA0MDM6ICdGVERJIFVTQi1VQVJUJyB9OwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J0blRlc3RDb20nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGFzeW5jICgpID0+IHsKICAgICAgY29uc3QgYm94ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NvbVJlc3VsdCcpOwogICAgICBpZiAoISgnc2VyaWFsJyBpbiBuYXZpZ2F0b3IpKSB7IGJveC5jbGFzc05hbWUgPSAnY29tLWJveCc7IGJveC50ZXh0Q29udGVudCA9ICdIw6N5IG3hu58gYuG6sW5nIENocm9tZSBob+G6t2MgRWRnZSB0csOqbiBtw6F5IHTDrW5oLic7IHJldHVybjsgfQogICAgICB0cnkgewogICAgICAgIGNvbnN0IHAgPSBhd2FpdCBuYXZpZ2F0b3Iuc2VyaWFsLnJlcXVlc3RQb3J0KCk7CiAgICAgICAgY29uc3QgaW5mbyA9IHAuZ2V0SW5mbygpOwogICAgICAgIGNvbnN0IGNoaXAgPSBWRU5ET1JTW2luZm8udXNiVmVuZG9ySWRdIHx8ICdUaGnhur90IGLhu4sgVVNCLVNlcmlhbCc7CiAgICAgICAgYm94LmNsYXNzTmFtZSA9ICdjb20tYm94IG9rJzsKICAgICAgICBib3gudGV4dENvbnRlbnQgPSBgxJDDoyBuaOG6rW4gY+G7lW5nOiAke2NoaXB9IOKAlCBT4bq1biBzw6BuZyBu4bqhcCBmaXJtd2FyZSFgOwogICAgICB9IGNhdGNoIHsKICAgICAgICBib3guY2xhc3NOYW1lID0gJ2NvbS1ib3gnOwogICAgICAgIGJveC50ZXh0Q29udGVudCA9ICdDaMawYSBjaOG7jW4gxJHGsOG7o2MgY+G7lW5nLiBLaeG7g20gdHJhIGzhuqFpIGPDoXAgZOG7ryBsaeG7h3UgNCBsw7VpIHbDoCBjw6BpIERyaXZlciDhu58gQsaw4bubYyAzLic7CiAgICAgIH0KICAgIH0pOwogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLm9zLXRhYicpLmZvckVhY2godCA9PiB0LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcub3MtdGFiJykuZm9yRWFjaCh4ID0+IHguY2xhc3NMaXN0LnJlbW92ZSgnYWN0aXZlJykpOwogICAgICB0LmNsYXNzTGlzdC5hZGQoJ2FjdGl2ZScpOwogICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnb3NXaW4nKS5zdHlsZS5kaXNwbGF5ID0gdC5kYXRhc2V0Lm9zID09PSAnd2luJyA/ICdmbGV4JyA6ICdub25lJzsKICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ29zTWFjJykuc3R5bGUuZGlzcGxheSA9IHQuZGF0YXNldC5vcyA9PT0gJ21hYycgPyAnYmxvY2snIDogJ25vbmUnOwogICAgfSkpOwoKICAgIC8vID09PT09PT09PT09PT09PT09IFdFQiBTRVJJQUwgTU9OSVRPUiA9PT09PT09PT09PT09PT09PQogICAgbGV0IHBvcnQgPSBudWxsLCByZWFkZXIgPSBudWxsLCBrZWVwUmVhZGluZyA9IGZhbHNlLCByZWNlbnQgPSAnJzsKICAgIGNvbnN0IGxvZ0JveCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dCb3gnKTsKICAgIGNvbnN0IGJ0bk1vbml0b3IgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnRuTW9uaXRvcicpOwogICAgY29uc3QgYnRuUmVzZXQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnRuUmVzZXQnKTsKICAgIGNvbnN0IGJ0blN0b3AgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnRuU3RvcE1vbml0b3InKTsKICAgIGNvbnN0IGNvZGVCYW5uZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY29kZUJhbm5lcicpOwogICAgY29uc3QgY29kZURpZ2l0cyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjb2RlRGlnaXRzJyk7CiAgICBmdW5jdGlvbiBhcHBlbmRMb2codCkgewogICAgICBsb2dCb3gudGV4dENvbnRlbnQgKz0gdDsKICAgICAgaWYgKGxvZ0JveC50ZXh0Q29udGVudC5sZW5ndGggPiAzNTAwMCkgbG9nQm94LnRleHRDb250ZW50ID0gbG9nQm94LnRleHRDb250ZW50LnNsaWNlKC0yNTAwMCk7CiAgICAgIGxvZ0JveC5zY3JvbGxUb3AgPSBsb2dCb3guc2Nyb2xsSGVpZ2h0OwogICAgICByZWNlbnQgPSAocmVjZW50ICsgdCkuc2xpY2UoLTYwMCk7CiAgICAgIGNvbnN0IG0gPSByZWNlbnQubWF0Y2goLyg/OnhpYW96aGlcLm1lfGtpY2ggaG9hdHxhY3RpdmF0aW9uKVteXGRdezAsNDB9KFxkezZ9KVxiL2kpIHx8IHJlY2VudC5tYXRjaCgvXHI/XG4oXGR7Nn0pXHI/XG4vKTsKICAgICAgaWYgKG0pIHsgY29kZURpZ2l0cy50ZXh0Q29udGVudCA9IG1bMV07IGNvZGVCYW5uZXIuY2xhc3NMaXN0LmFkZCgnc2hvdycpOyB9CiAgICB9CiAgICBhc3luYyBmdW5jdGlvbiByZXNldEVzcCgpIHsKICAgICAgaWYgKCFwb3J0KSByZXR1cm47CiAgICAgIHRyeSB7IGF3YWl0IHBvcnQuc2V0U2lnbmFscyh7IGRhdGFUZXJtaW5hbFJlYWR5OiBmYWxzZSwgcmVxdWVzdFRvU2VuZDogdHJ1ZSB9KTsgYXdhaXQgbmV3IFByb21pc2UociA9PiBzZXRUaW1lb3V0KHIsIDE1MCkpOyBhd2FpdCBwb3J0LnNldFNpZ25hbHMoeyBkYXRhVGVybWluYWxSZWFkeTogZmFsc2UsIHJlcXVlc3RUb1NlbmQ6IGZhbHNlIH0pOyB9IGNhdGNoIHt9CiAgICB9CiAgICBhc3luYyBmdW5jdGlvbiBzdG9wTW9uKCkgewogICAgICBrZWVwUmVhZGluZyA9IGZhbHNlOwogICAgICB0cnkgeyBpZiAocmVhZGVyKSBhd2FpdCByZWFkZXIuY2FuY2VsKCk7IH0gY2F0Y2gge30KICAgICAgdHJ5IHsgaWYgKHBvcnQpIGF3YWl0IHBvcnQuY2xvc2UoKTsgfSBjYXRjaCB7fQogICAgICByZWFkZXIgPSBudWxsOyBwb3J0ID0gbnVsbDsKICAgICAgYnRuTW9uaXRvci5kaXNhYmxlZCA9IGZhbHNlOyBidG5SZXNldC5kaXNhYmxlZCA9IHRydWU7IGJ0blN0b3AuZGlzYWJsZWQgPSB0cnVlOwogICAgfQogICAgYnRuTW9uaXRvci5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGFzeW5jICgpID0+IHsKICAgICAgaWYgKCEoJ3NlcmlhbCcgaW4gbmF2aWdhdG9yKSkgeyBhbGVydCgnTeG7nyBi4bqxbmcgR29vZ2xlIENocm9tZSBob+G6t2MgTWljcm9zb2Z0IEVkZ2UgdHLDqm4gbcOheSB0w61uaC4nKTsgcmV0dXJuOyB9CiAgICAgIHRyeSB7CiAgICAgICAgcG9ydCA9IGF3YWl0IG5hdmlnYXRvci5zZXJpYWwucmVxdWVzdFBvcnQoKTsKICAgICAgICBhd2FpdCBwb3J0Lm9wZW4oeyBiYXVkUmF0ZTogMTE1MjAwIH0pOwogICAgICAgIGJ0bk1vbml0b3IuZGlzYWJsZWQgPSB0cnVlOyBidG5SZXNldC5kaXNhYmxlZCA9IGZhbHNlOyBidG5TdG9wLmRpc2FibGVkID0gZmFsc2U7CiAgICAgICAgbG9nQm94LnRleHRDb250ZW50ID0gJz09PSDEkMOjIGvhur90IG7hu5FpIENPTSAoMTE1MjAwIGJhdWQpID09PVxuJzsgcmVjZW50ID0gJyc7IGNvZGVCYW5uZXIuY2xhc3NMaXN0LnJlbW92ZSgnc2hvdycpOyBrZWVwUmVhZGluZyA9IHRydWU7CiAgICAgICAgYXdhaXQgcmVzZXRFc3AoKTsKICAgICAgICBjb25zdCBkZWMgPSBuZXcgVGV4dERlY29kZXJTdHJlYW0oKTsgY29uc3QgZG9uZVAgPSBwb3J0LnJlYWRhYmxlLnBpcGVUbyhkZWMud3JpdGFibGUpOyByZWFkZXIgPSBkZWMucmVhZGFibGUuZ2V0UmVhZGVyKCk7CiAgICAgICAgd2hpbGUgKGtlZXBSZWFkaW5nKSB7IGNvbnN0IHsgdmFsdWUsIGRvbmUgfSA9IGF3YWl0IHJlYWRlci5yZWFkKCk7IGlmIChkb25lKSBicmVhazsgaWYgKHZhbHVlKSBhcHBlbmRMb2codmFsdWUpOyB9CiAgICAgICAgYXdhaXQgZG9uZVAuY2F0Y2goKCkgPT4ge30pOwogICAgICB9IGNhdGNoIChlcnIpIHsgYXBwZW5kTG9nKCdcbltM4buXaV0gJyArIGVyci5tZXNzYWdlICsgJ1xuJyk7IGF3YWl0IHN0b3BNb24oKTsgfQogICAgfSk7CiAgICBidG5SZXNldC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIHJlc2V0RXNwKTsKICAgIGJ0blN0b3AuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBzdG9wTW9uKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidG5Db3B5TG9nJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBuYXZpZ2F0b3IuY2xpcGJvYXJkLndyaXRlVGV4dChsb2dCb3gudGV4dENvbnRlbnQpKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidG5DbGVhckxvZycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4geyBsb2dCb3gudGV4dENvbnRlbnQgPSAnJzsgcmVjZW50ID0gJyc7IGNvZGVCYW5uZXIuY2xhc3NMaXN0LnJlbW92ZSgnc2hvdycpOyB9KTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidG5Db3B5Q29kZScpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gbmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQoY29kZURpZ2l0cy50ZXh0Q29udGVudC50cmltKCkpKTsKCiAgICAvLyA9PT09PT09PT09PT09PT09PSBBSSBBU1NJU1RBTlQgPT09PT09PT09PT09PT09PT0KICAgIGNvbnN0IGFpRHJhd2VyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2FpRHJhd2VyJyk7CiAgICBjb25zdCBhaU1zZ3MgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYWlNc2dzJyk7CiAgICBjb25zdCBhaUlucHV0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2FpSW5wdXQnKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdhaUZhYicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gYWlEcmF3ZXIuY2xhc3NMaXN0LnRvZ2dsZSgnb3BlbicpKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdoZXJvQXNrQnRuJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiBhaURyYXdlci5jbGFzc0xpc3QuYWRkKCdvcGVuJykpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2FpQ2xvc2UnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IGFpRHJhd2VyLmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKSk7CiAgICBmdW5jdGlvbiByZXBseUFpKHEpIHsKICAgICAgY29uc3QgcyA9IHEudG9Mb3dlckNhc2UoKTsKICAgICAgaWYgKHMuaW5jbHVkZXMoJ2NvbScpIHx8IHMuaW5jbHVkZXMoJ2RyaXZlcicpKSByZXR1cm4gJ0Phuq9tIGPDoXAgZOG7ryBsaeG7h3UgNCBsw7VpIHbDoG8gY+G7lW5nIDxiPkNPTS9VQVJUPC9iPiwgbeG7nyBt4bulYyA8Yj5Ecml2ZXIgQ09NPC9iPiBi4bqlbSBraeG7g20gdHJhIGPhu5VuZy4gTuG6v3UgY2jGsGEgaGnhu4duLCBjw6BpIGRyaXZlciBDSDM0My9DSDM0MCBy4buTaSBj4bqvbSBs4bqhaS4nOwogICAgICBpZiAocy5pbmNsdWRlcygnc+G7pXQnKSB8fCBzLmluY2x1ZGVzKCdsb2EnKSB8fCBzLmluY2x1ZGVzKCdyw6gnKSkgcmV0dXJuICdD4bqlcCA8Yj41ViBkw6J5IHRvIHJpw6puZzwvYj4gY2hvIE1BWDk4MzU3QSArIHThu6UgPGI+MTAwMMK1Ri8xNlY8L2I+IHPDoXQgY2jDom4gdsOgIGLhu48gdHLhu5FuZyA8Yj5HQUlOPC9iPi4gTmjDoW5oIEVTUDMyIMSRaSBxdWEgRGlvZGUgPGI+MU41ODE5PC9iPiArIHThu6UgMTAwMMK1Ri4nOwogICAgICBpZiAocy5pbmNsdWRlcygnc2Vydm8nKSkgcmV0dXJuICfEkOG6pXUgZMOieSBjYW0gPGI+UEFOIOKGkiBHUElPIDE8L2I+LCA8Yj5USUxUIOKGkiBHUElPIDI8L2I+LiBEw6J5IMSR4buPIDxiPjVWIHJpw6puZyArIHThu6UgMTAwMMK1RjwvYj4sIGTDonkgbsOidSBu4buRaSA8Yj5HTkQgY2h1bmc8L2I+Lic7CiAgICAgIGlmIChzLmluY2x1ZGVzKCdtw6MnKSB8fCBzLmluY2x1ZGVzKCc2JykpIHJldHVybiAnVsOgbyBt4bulYyA8Yj5Nw6MgNiBz4buRPC9iPiB0csOqbiBDaHJvbWUvRWRnZSDihpIgYuG6pW0gS+G6v3QgbuG7kWkgQ09NLiBI4buHIHRo4buRbmcgdOG7sSByZXNldCB2w6AgYuG6r3QgbcOjIDYgc+G7kSDEkeG7gyBkw6FuIHbDoG8gPGI+eGlhb3poaS5tZTwvYj4uJzsKICAgICAgaWYgKHMuaW5jbHVkZXMoJ27huqFwJykgfHwgcy5pbmNsdWRlcygnZmlybXdhcmUnKSkgcmV0dXJuICdWw6BvIG3hu6VjIDxiPkZpcm13YXJlPC9iPiDihpIgY2jhu41uIMSRw7puZyBsb+G6oWkgbcOgbiBow6xuaCDihpIgYuG6pW0gPGI+TuG6oXA8L2I+IHRyw6puIENocm9tZS9FZGdlIOKGkiBjaOG7jW4gY+G7lW5nIENPTSB2w6AgY2jhu50gMTAwJS4nOwogICAgICByZXR1cm4gJ0LhuqFuIGPDsyB0aOG7gyBt4bufIGPDoWMgdGFiIDxiPkZpcm13YXJlPC9iPiwgPGI+U8ahIMSR4buTPC9iPiwgPGI+RHJpdmVyIENPTTwvYj4g4bufIHRoYW5oIHRyw6puIGhv4bq3YyBuaOG6r24gWmFsbyA8Yj4wMzY0IDkzNSA2Mjg8L2I+IMSR4buDIMSRxrDhu6NjIGjhu5cgdHLhu6MgdHLhu7FjIHRp4bq/cC4nOwogICAgfQogICAgZnVuY3Rpb24gc2VuZEFpKHR4dCkgewogICAgICBpZiAoIXR4dC50cmltKCkpIHJldHVybjsKICAgICAgY29uc3QgdSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOyB1LmNsYXNzTmFtZSA9ICdhaS1tc2cgdXNlcic7IHUudGV4dENvbnRlbnQgPSB0eHQ7IGFpTXNncy5hcHBlbmRDaGlsZCh1KTsKICAgICAgc2V0VGltZW91dCgoKSA9PiB7CiAgICAgICAgY29uc3QgYiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOyBiLmNsYXNzTmFtZSA9ICdhaS1tc2cgYm90JzsgYi5pbm5lckhUTUwgPSByZXBseUFpKHR4dCk7IGFpTXNncy5hcHBlbmRDaGlsZChiKTsKICAgICAgICBhaU1zZ3Muc2Nyb2xsVG9wID0gYWlNc2dzLnNjcm9sbEhlaWdodDsKICAgICAgfSwgMTgwKTsKICAgICAgYWlNc2dzLnNjcm9sbFRvcCA9IGFpTXNncy5zY3JvbGxIZWlnaHQ7CiAgICB9CiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjYWlDaGlwcyBidXR0b24nKS5mb3JFYWNoKGIgPT4gYi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHNlbmRBaShiLmRhdGFzZXQucSkpKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdhaUZvcm0nKS5hZGRFdmVudExpc3RlbmVyKCdzdWJtaXQnLCBlID0+IHsgZS5wcmV2ZW50RGVmYXVsdCgpOyBzZW5kQWkoYWlJbnB1dC52YWx1ZSk7IGFpSW5wdXQudmFsdWUgPSAnJzsgfSk7CgogICAgLy8gPT09PT09PT09PT09PT09PT0gV0FWSU5HIFZJRVROQU1FU0UgRkxBRyBBTklNQVRJT04gPT09PT09PT09PT09PT09PT0KICAgIChmdW5jdGlvbiBpbml0Vm5GbGFnKCkgewogICAgICBjb25zdCBmYyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd2bkZsYWdDYW52YXMnKTsKICAgICAgaWYgKCFmYykgcmV0dXJuOwogICAgICBjb25zdCBmeCA9IGZjLmdldENvbnRleHQoJzJkJyk7CiAgICAgIGNvbnN0IFcgPSBmYy53aWR0aCwgSCA9IGZjLmhlaWdodDsKICAgICAgY29uc3QgcG9sZVggPSAxMiwgZmxhZ1ggPSAxNSwgZmxhZ1cgPSA5MiwgZmxhZ0ggPSA1OCwgYmFzZVkgPSA3OwoKICAgICAgLy8gT2Zmc2NyZWVuIGZsYXQgVmlldG5hbWVzZSBmbGFnIChyZWQgKyBjcmlzcCA1LXBvaW50IGdvbGRlbiBzdGFyKQogICAgICBjb25zdCBzcmMgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdjYW52YXMnKTsKICAgICAgc3JjLndpZHRoID0gZmxhZ1c7IHNyYy5oZWlnaHQgPSBmbGFnSDsKICAgICAgY29uc3Qgc3ggPSBzcmMuZ2V0Q29udGV4dCgnMmQnKTsKICAgICAgc3guZmlsbFN0eWxlID0gJyNkYTI1MWQnOwogICAgICBzeC5maWxsUmVjdCgwLCAwLCBmbGFnVywgZmxhZ0gpOwogICAgICBzeC5maWxsU3R5bGUgPSAnI2ZmZGUwMCc7CiAgICAgIGNvbnN0IGN4ID0gZmxhZ1cgLyAyLCBjeSA9IGZsYWdIIC8gMiwgck91dCA9IGZsYWdIICogMC4zMCwgckluID0gck91dCAqIDAuMzgyOwogICAgICBzeC5iZWdpblBhdGgoKTsKICAgICAgZm9yIChsZXQgaSA9IDA7IGkgPCAxMDsgaSsrKSB7CiAgICAgICAgY29uc3QgYW5nID0gLU1hdGguUEkgLyAyICsgKGkgKiBNYXRoLlBJKSAvIDU7CiAgICAgICAgY29uc3QgciA9IGkgJSAyID09PSAwID8gck91dCA6IHJJbjsKICAgICAgICBjb25zdCBweCA9IGN4ICsgTWF0aC5jb3MoYW5nKSAqIHI7CiAgICAgICAgY29uc3QgcHkgPSBjeSArIE1hdGguc2luKGFuZykgKiByOwogICAgICAgIGlmIChpID09PSAwKSBzeC5tb3ZlVG8ocHgsIHB5KTsgZWxzZSBzeC5saW5lVG8ocHgsIHB5KTsKICAgICAgfQogICAgICBzeC5jbG9zZVBhdGgoKTsKICAgICAgc3guZmlsbCgpOwoKICAgICAgbGV0IHQgPSAwOwogICAgICBmdW5jdGlvbiBkcmF3RmxhZygpIHsKICAgICAgICB0ICs9IDAuMDg1OwogICAgICAgIGZ4LmNsZWFyUmVjdCgwLCAwLCBXLCBIKTsKCiAgICAgICAgLy8gTWV0YWxsaWMgZmxhZ3BvbGUgKyBnb2xkZW4gZmluaWFsCiAgICAgICAgY29uc3QgcEdyYWQgPSBmeC5jcmVhdGVMaW5lYXJHcmFkaWVudChwb2xlWCAtIDIsIDAsIHBvbGVYICsgMywgMCk7CiAgICAgICAgcEdyYWQuYWRkQ29sb3JTdG9wKDAsICcjOTRhM2I4Jyk7CiAgICAgICAgcEdyYWQuYWRkQ29sb3JTdG9wKDAuNSwgJyNmOGZhZmMnKTsKICAgICAgICBwR3JhZC5hZGRDb2xvclN0b3AoMSwgJyM0NzU1NjknKTsKICAgICAgICBmeC5maWxsU3R5bGUgPSBwR3JhZDsKICAgICAgICBmeC5maWxsUmVjdChwb2xlWCAtIDEuNSwgNiwgMy41LCBIIC0gNik7CiAgICAgICAgZnguZmlsbFN0eWxlID0gJyNmYWNjMTUnOwogICAgICAgIGZ4LmJlZ2luUGF0aCgpOwogICAgICAgIGZ4LmFyYyhwb2xlWCArIDAuMiwgNSwgMy42LCAwLCBNYXRoLlBJICogMik7CiAgICAgICAgZnguZmlsbCgpOwoKICAgICAgICAvLyBEcmF3IHdhdmluZyBmbGFnIHN0cmlwLWJ5LXN0cmlwIHdpdGggcmVhbGlzdGljIGNsb3RoIHdhdmUgJiBmb2xkIHNoYWRpbmcKICAgICAgICBmb3IgKGxldCB4ID0gMDsgeCA8IGZsYWdXOyB4KyspIHsKICAgICAgICAgIGNvbnN0IHJhdGlvID0geCAvIGZsYWdXOwogICAgICAgICAgY29uc3QgYW1wID0gNC4yICogTWF0aC5wb3cocmF0aW8sIDAuODUpOwogICAgICAgICAgY29uc3Qgd2F2ZSA9IE1hdGguc2luKHJhdGlvICogNC42IC0gdCkgKiBhbXAgKyBNYXRoLnNpbihyYXRpbyAqIDkuMCAtIHQgKiAxLjQ1KSAqIChhbXAgKiAwLjIyKTsKICAgICAgICAgIGNvbnN0IHNsb3BlID0gTWF0aC5jb3MocmF0aW8gKiA0LjYgLSB0KTsKICAgICAgICAgIGNvbnN0IGR4ID0gZmxhZ1ggKyB4OwogICAgICAgICAgY29uc3QgZHkgPSBiYXNlWSArIHdhdmU7CgogICAgICAgICAgZnguZHJhd0ltYWdlKHNyYywgeCwgMCwgMSwgZmxhZ0gsIGR4LCBkeSwgMS4zLCBmbGFnSCk7CgogICAgICAgICAgLy8gSGlnaGxpZ2h0IC8gc2hhZG93IGZvbGRzIGZvciAzRCBmbHV0dGVyaW5nIHNpbGsgZmVlbAogICAgICAgICAgY29uc3Qgc2hhZGUgPSBzbG9wZSAqIHJhdGlvICogMC4yMjsKICAgICAgICAgIGlmIChzaGFkZSA+IDApIHsKICAgICAgICAgICAgZnguZmlsbFN0eWxlID0gJ3JnYmEoMjU1LDI1NSwyNTUsJyArIHNoYWRlLnRvRml4ZWQoMykgKyAnKSc7CiAgICAgICAgICAgIGZ4LmZpbGxSZWN0KGR4LCBkeSwgMS4zLCBmbGFnSCk7CiAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICBmeC5maWxsU3R5bGUgPSAncmdiYSgwLDAsMCwnICsgKC1zaGFkZSAqIDEuMTUpLnRvRml4ZWQoMykgKyAnKSc7CiAgICAgICAgICAgIGZ4LmZpbGxSZWN0KGR4LCBkeSwgMS4zLCBmbGFnSCk7CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICAgIHJlcXVlc3RBbmltYXRpb25GcmFtZShkcmF3RmxhZyk7CiAgICAgIH0KICAgICAgcmVxdWVzdEFuaW1hdGlvbkZyYW1lKGRyYXdGbGFnKTsKICAgIH0pKCk7CgogICAgLy8gPT09PT09PT09PT09PT09PT0gRlJPTlQtRU5EIFNPVVJDRSAmIERPV05MT0FEIFBST1RFQ1RJT04gPT09PT09PT09PT09PT09PT0KICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2NvbnRleHRtZW51JywgZSA9PiBlLnByZXZlbnREZWZhdWx0KCkpOwogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignZHJhZ3N0YXJ0JywgZSA9PiBlLnByZXZlbnREZWZhdWx0KCkpOwogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsIGUgPT4gewogICAgICBjb25zdCBrID0gKGUua2V5IHx8ICcnKS50b1VwcGVyQ2FzZSgpOwogICAgICBpZiAoCiAgICAgICAgayA9PT0gJ0YxMicgfHwKICAgICAgICAoZS5jdHJsS2V5ICYmIGUuc2hpZnRLZXkgJiYgKGsgPT09ICdJJyB8fCBrID09PSAnSicgfHwgayA9PT0gJ0MnKSkgfHwKICAgICAgICAoZS5jdHJsS2V5ICYmIChrID09PSAnVScgfHwgayA9PT0gJ1MnKSkKICAgICAgKSB7CiAgICAgICAgZS5wcmV2ZW50RGVmYXVsdCgpOwogICAgICAgIGUuc3RvcFByb3BhZ2F0aW9uKCk7CiAgICAgICAgcmV0dXJuIGZhbHNlOwogICAgICB9CiAgICB9LCB0cnVlKTs=');var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);(new Function(new TextDecoder().decode(u)))();}catch(e){}})();</script>
 </body>
 </html>
