@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Chú Bộ Đội · Sao Vàng",
+  "version": "2.6.0-theme-vn-chu-bo-doi",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-vn-chu-bo-doi.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

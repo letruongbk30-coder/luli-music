@@ -834,7 +834,7 @@
           </div>
           <div class="hero-stats">
             <span><strong>6 bản</strong> firmware miễn phí</span>
-            <span><strong>6 bộ theme</strong> nạp USB không mất Wi-Fi</span>
+            <span><strong>12 bộ theme</strong> (6 chủ đề Việt Nam)</span>
             <span><strong>6 sơ đồ</strong> linh kiện thực tế &amp; PDF A4</span>
           </div>
         </div>
@@ -899,7 +899,7 @@
               <h3>Kho Theme khuôn mặt Robot</h3>
               <p>Đổi 21 biểu cảm &amp; màu giao diện trực tiếp qua USB (phân vùng assets) mà không mất firmware, không mất Wi-Fi.</p>
             </div>
-            <div class="tool-foot"><span>6 bộ theme miễn phí</span><span>Đổi theme →</span></div>
+            <div class="tool-foot"><span>12 bộ theme (6 Việt Nam)</span><span>Đổi theme →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="sodo">
@@ -1195,8 +1195,96 @@
         </div>
       </div>
 
-      <div class="fw-grid">
-        <article class="fw-card">
+      <div class="toolbar-bar">
+        <div class="pills" id="themeFilters">
+          <button type="button" class="pill-btn active" data-tf="all">Tất cả (12)</button>
+          <button type="button" class="pill-btn" data-tf="vn">Việt Nam (6)</button>
+          <button type="button" class="pill-btn" data-tf="tech">Công nghệ &amp; Cute (6)</button>
+        </div>
+      </div>
+
+      <div class="fw-grid" id="themeGrid">
+        <!-- 6 VIETNAMESE THEMES -->
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-co-do-sao-vang.png" alt="Theme Cờ Đỏ Sao Vàng" /></div>
+            <h3>Cờ Đỏ Sao Vàng</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Tổ quốc</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Nền đỏ cờ tổ quốc, viền vàng kim và ngôi sao vàng 5 cánh rực rỡ trên trán robot.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-co-do-sao-vang.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Cờ Đỏ Sao Vàng</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-non-la.png" alt="Theme Nón Lá Quê Hương" /></div>
+            <h3>Nón Lá Quê Hương</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Dễ thương</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Mặt robot đội chiếc nón lá chóp vàng rơm kèm quai đỏ duyên dáng, đậm chất quê hương.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-non-la.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Nón Lá</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-hoa-sen.png" alt="Theme Hoa Sen Việt" /></div>
+            <h3>Hoa Sen Việt</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Quốc hoa</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Vương miện cánh sen hồng thanh khiết kết hợp lá xanh ngọc dịu mắt.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-hoa-sen.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Hoa Sen</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-trong-dong.png" alt="Theme Trống Đồng Đông Sơn" /></div>
+            <h3>Trống Đồng Đông Sơn</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Di sản</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">16 tia nắng Mặt Trời Đông Sơn tông vàng đồng cổ uy nghi, đậm bản sắc Việt.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-trong-dong.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Trống Đồng</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-tet-viet.png" alt="Theme Tết Việt Hoa Mai" /></div>
+            <h3>Tết Việt · Hoa Mai Vàng</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Ngày Tết</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Nền đỏ thắm ngày Tết điểm hoa mai vàng 5 cánh may mắn, rực rỡ đón xuân.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-tet-viet.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Tết Việt</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card theme-card" data-tcat="vn">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-chu-bo-doi.png" alt="Theme Chú Bộ Đội Sao Vàng" /></div>
+            <h3>Chú Bộ Đội · Sao Vàng</h3>
+            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Tự hào</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Tông xanh áo lính thân thương với chiếc mũ cối gắn ngôi sao vàng 5 cánh.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-vn-chu-bo-doi.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Chú Bộ Đội</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <!-- 6 TECH & CUTE THEMES -->
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-cyber-neon.png" alt="Theme Cyber Neon" /></div>
             <h3>Cyber Neon</h3>
@@ -1209,7 +1297,7 @@
           </esp-web-install-button>
         </article>
 
-        <article class="fw-card">
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-sakura-kawaii.png" alt="Theme Sakura Kawaii" /></div>
             <h3>Sakura Kawaii</h3>
@@ -1222,7 +1310,7 @@
           </esp-web-install-button>
         </article>
 
-        <article class="fw-card">
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-neko-gold.png" alt="Theme Neko Gold" /></div>
             <h3>Neko Gold (Mèo Máy)</h3>
@@ -1235,7 +1323,7 @@
           </esp-web-install-button>
         </article>
 
-        <article class="fw-card">
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-emerald-pixel.png" alt="Theme Emerald Matrix" /></div>
             <h3>Emerald Matrix</h3>
@@ -1248,7 +1336,7 @@
           </esp-web-install-button>
         </article>
 
-        <article class="fw-card">
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-crimson-core.png" alt="Theme Crimson Core" /></div>
             <h3>Crimson Core</h3>
@@ -1261,7 +1349,7 @@
           </esp-web-install-button>
         </article>
 
-        <article class="fw-card">
+        <article class="fw-card theme-card" data-tcat="tech">
           <div>
             <div class="preview-frame"><img class="preview-slide" src="./preview-theme-bmo-mint.png" alt="Theme BMO Mint" /></div>
             <h3>BMO Mint</h3>
@@ -1744,6 +1832,16 @@ Nhiệm vụ chính của bạn:
       b.classList.add('active'); fwCat = b.dataset.f; filterFw();
     }));
     fwSearch.addEventListener('input', filterFw);
+
+    // Theme category filter (Tất cả / Việt Nam / Công nghệ & Cute)
+    document.querySelectorAll('#themeFilters .pill-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#themeFilters .pill-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const tf = b.dataset.tf;
+      document.querySelectorAll('.theme-card').forEach(c => {
+        c.classList.toggle('hidden', tf !== 'all' && c.dataset.tcat !== tf);
+      });
+    }));
 
     document.querySelectorAll('.preview-frame').forEach(f => {
       const img = f.querySelector('.preview-slide');

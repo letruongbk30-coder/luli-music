@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Cờ Đỏ Sao Vàng",
+  "version": "2.6.0-theme-vn-co-do-sao-vang",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-vn-co-do-sao-vang.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

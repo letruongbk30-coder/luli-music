@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Nón Lá Quê Hương",
+  "version": "2.6.0-theme-vn-non-la",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-vn-non-la.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Hoa Sen Việt",
+  "version": "2.6.0-theme-vn-hoa-sen",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-vn-hoa-sen.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}
