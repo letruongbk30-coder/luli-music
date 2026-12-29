@@ -585,6 +585,123 @@
     .fw-btns { display: flex; flex-direction: column; gap: 7px; }
     .fw-btns-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
+    /* Portrait 3D Device Theme Gallery (like robot5320-theme.netlify.app) */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 1080px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 760px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .theme-grid { grid-template-columns: 1fr; } }
+    .t-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .t-card:hover { border-color: #06b6d4; box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .t-card.hidden { display: none; }
+    .t-device-box {
+      position: relative;
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 6px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .t-device-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+    .t-slide-badge {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(9, 9, 11, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .t-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(9, 9, 11, 0.65);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .t-device-box:hover .t-nav { opacity: 1; }
+    .t-prev { left: 10px; }
+    .t-next { right: 10px; }
+    .t-title { margin: 2px 0 4px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .t-badge-cyan {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #06b6d4;
+      color: #ffffff;
+    }
+    .t-badge-vn {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fef08a;
+    }
+    .t-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .t-act-row {
+      display: grid;
+      grid-template-columns: 1fr 40px;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-cyan {
+      background: #06b6d4 !important;
+      color: #ffffff !important;
+      border-radius: 10px !important;
+      font-weight: 700 !important;
+    }
+    .btn-dl {
+      height: 39px;
+      width: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-dl:hover { background: var(--surface-2); border-color: #06b6d4; }
+
     /* Panel Card (reusable clean white box) */
     .panel {
       background: var(--surface);
@@ -1203,163 +1320,259 @@
         </div>
       </div>
 
-      <div class="fw-grid" id="themeGrid">
+      <div class="theme-grid" id="themeGrid">
         <!-- 6 VIETNAMESE THEMES -->
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-co-do-sao-vang.png" alt="Theme Cờ Đỏ Sao Vàng" /></div>
-            <h3>Cờ Đỏ Sao Vàng</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Tổ quốc</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Nền đỏ cờ tổ quốc, viền vàng kim và ngôi sao vàng 5 cánh rực rỡ trên trán robot.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-co-do-sao-vang.png" data-p2="./preview-theme-vn-co-do-sao-vang-2.png" data-name="Cờ Đỏ Sao Vàng">
+              <img src="./preview-theme-vn-co-do-sao-vang.png" alt="Cờ Đỏ Sao Vàng" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Cờ Đỏ Sao Vàng</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-co-do-sao-vang.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Cờ Đỏ Sao Vàng</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-co-do-sao-vang.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-co-do-sao-vang.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-non-la.png" alt="Theme Nón Lá Quê Hương" /></div>
-            <h3>Nón Lá Quê Hương</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Dễ thương</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Mặt robot đội chiếc nón lá chóp vàng rơm kèm quai đỏ duyên dáng, đậm chất quê hương.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-non-la.png" data-p2="./preview-theme-vn-non-la-2.png" data-name="Nón Lá Quê Hương">
+              <img src="./preview-theme-vn-non-la.png" alt="Nón Lá Quê Hương" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Nón Lá Quê Hương</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-non-la.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Nón Lá</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-non-la.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-non-la.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-hoa-sen.png" alt="Theme Hoa Sen Việt" /></div>
-            <h3>Hoa Sen Việt</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Quốc hoa</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Vương miện cánh sen hồng thanh khiết kết hợp lá xanh ngọc dịu mắt.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-hoa-sen.png" data-p2="./preview-theme-vn-hoa-sen-2.png" data-name="Hoa Sen Việt">
+              <img src="./preview-theme-vn-hoa-sen.png" alt="Hoa Sen Việt" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Hoa Sen Việt</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-hoa-sen.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Hoa Sen</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-hoa-sen.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-hoa-sen.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-trong-dong.png" alt="Theme Trống Đồng Đông Sơn" /></div>
-            <h3>Trống Đồng Đông Sơn</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Di sản</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">16 tia nắng Mặt Trời Đông Sơn tông vàng đồng cổ uy nghi, đậm bản sắc Việt.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-trong-dong.png" data-p2="./preview-theme-vn-trong-dong-2.png" data-name="Trống Đồng Đông Sơn">
+              <img src="./preview-theme-vn-trong-dong.png" alt="Trống Đồng Đông Sơn" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Trống Đồng Đông Sơn</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-trong-dong.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Trống Đồng</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-trong-dong.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-trong-dong.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-tet-viet.png" alt="Theme Tết Việt Hoa Mai" /></div>
-            <h3>Tết Việt · Hoa Mai Vàng</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Ngày Tết</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Nền đỏ thắm ngày Tết điểm hoa mai vàng 5 cánh may mắn, rực rỡ đón xuân.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-tet-viet.png" data-p2="./preview-theme-vn-tet-viet-2.png" data-name="Tết Việt · Hoa Mai">
+              <img src="./preview-theme-vn-tet-viet.png" alt="Tết Việt Hoa Mai" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Tết Việt · Hoa Mai</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-tet-viet.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Tết Việt</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-tet-viet.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-tet-viet.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="vn">
+        <article class="t-card theme-card" data-tcat="vn">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-vn-chu-bo-doi.png" alt="Theme Chú Bộ Đội Sao Vàng" /></div>
-            <h3>Chú Bộ Đội · Sao Vàng</h3>
-            <div class="meta-tags"><span class="m-tag free">Việt Nam</span><span class="m-tag">Tự hào</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Tông xanh áo lính thân thương với chiếc mũ cối gắn ngôi sao vàng 5 cánh.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-vn-chu-bo-doi.png" data-p2="./preview-theme-vn-chu-bo-doi-2.png" data-name="Chú Bộ Đội · Sao Vàng">
+              <img src="./preview-theme-vn-chu-bo-doi.png" alt="Chú Bộ Đội Sao Vàng" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Chú Bộ Đội · Sao Vàng</h3>
+            <span class="t-badge-vn">Việt Nam</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-vn-chu-bo-doi.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Chú Bộ Đội</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-vn-chu-bo-doi.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-vn-chu-bo-doi.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <!-- 6 TECH & CUTE THEMES -->
-        <article class="fw-card theme-card" data-tcat="tech">
+        <!-- 6 SIGNATURE ROBOT EYE THEMES -->
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-cyber-neon.png" alt="Theme Cyber Neon" /></div>
-            <h3>Cyber Neon</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Công nghệ</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Mắt LED xanh lam phát sáng trên nền đen sâu, sắc nét trên mọi cỡ màn hình.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-sakura-kawaii.png" data-p2="./preview-theme-sakura-kawaii-2.png" data-name="Mochi Cute">
+              <img src="./preview-theme-sakura-kawaii.png" alt="Mochi Cute" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Mochi Cute</h3>
+            <span class="t-badge-cyan">Mới</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-cyber-neon.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Cyber Neon</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-sakura-kawaii.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-sakura-kawaii.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="tech">
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-sakura-kawaii.png" alt="Theme Sakura Kawaii" /></div>
-            <h3>Sakura Kawaii</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Dễ thương</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Tông hồng anh đào ngọt ngào, mắt to tròn má hồng lấp lánh cực cưng.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-emerald-pixel.png" data-p2="./preview-theme-emerald-pixel-2.png" data-name="Mắt Trắng LED">
+              <img src="./preview-theme-emerald-pixel.png" alt="Mắt Trắng LED" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Mắt Trắng LED</h3>
+            <span class="t-badge-cyan">Mới</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-sakura-kawaii.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Sakura Kawaii</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-emerald-pixel.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-emerald-pixel.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="tech">
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-neko-gold.png" alt="Theme Neko Gold" /></div>
-            <h3>Neko Gold (Mèo Máy)</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Mèo máy</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Phong cách mèo máy tai nhọn tông vàng hổ phách ấm áp, nổi bật trên màn tròn &amp; vuông.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-crimson-core.png" data-p2="./preview-theme-crimson-core-2.png" data-name="Cyber Đỏ Ngầu">
+              <img src="./preview-theme-crimson-core.png" alt="Cyber Đỏ Ngầu" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Cyber Đỏ Ngầu</h3>
+            <span class="t-badge-cyan">Đặc biệt</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-neko-gold.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Neko Gold</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-crimson-core.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-crimson-core.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="tech">
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-emerald-pixel.png" alt="Theme Emerald Matrix" /></div>
-            <h3>Emerald Matrix</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Retro</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Xanh lá huỳnh quang phong cách Matrix / máy game cổ điển đậm chất kỹ thuật.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-cyber-neon.png" data-p2="./preview-theme-cyber-neon-2.png" data-name="Mắt Xanh 3D Neon">
+              <img src="./preview-theme-cyber-neon.png" alt="Mắt Xanh 3D Neon" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Mắt Xanh 3D Neon</h3>
+            <span class="t-badge-cyan">Đặc biệt</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-emerald-pixel.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Emerald Matrix</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-cyber-neon.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-cyber-neon.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="tech">
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-crimson-core.png" alt="Theme Crimson Core" /></div>
-            <h3>Crimson Core</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Ngầu</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Đỏ cam năng lượng kiểu lõi lò phản ứng mạnh mẽ, cực hợp vỏ robot đen hoặc đỏ.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-neko-gold.png" data-p2="./preview-theme-neko-gold-2.png" data-name="Thiên Hà Tím Anime">
+              <img src="./preview-theme-neko-gold.png" alt="Thiên Hà Tím Anime" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Thiên Hà Tím Anime</h3>
+            <span class="t-badge-cyan">Đặc biệt</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-crimson-core.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme Crimson Core</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-neko-gold.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-neko-gold.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
 
-        <article class="fw-card theme-card" data-tcat="tech">
+        <article class="t-card theme-card" data-tcat="tech">
           <div>
-            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-bmo-mint.png" alt="Theme BMO Mint" /></div>
-            <h3>BMO Mint</h3>
-            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Tối giản</span><span class="m-tag">21 biểu cảm</span></div>
-            <div class="pin-note">Xanh ngọc dịu mắt phong cách BMO tối giản cực xinh, nhìn lâu không mỏi mắt.</div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-bmo-mint.png" data-p2="./preview-theme-bmo-mint-2.png" data-name="Pastel Hồng Chấm Bi">
+              <img src="./preview-theme-bmo-mint.png" alt="Pastel Hồng Chấm Bi" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Pastel Hồng Chấm Bi</h3>
+            <span class="t-badge-cyan">Đặc biệt</span>
+            <div class="t-sub">Gọi “Hi Telly” / “Hi Lily” · 21 biểu cảm</div>
           </div>
-          <esp-web-install-button manifest="./manifest-theme-bmo-mint.json">
-            <button slot="activate" class="btn btn-primary">Nạp Theme BMO Mint</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-bmo-mint.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-bmo-mint.bin" download title="Tải file .bin">⬇</a>
+          </div>
         </article>
       </div>
     </div>
@@ -1804,6 +2017,7 @@ Nhiệm vụ chính của bạn:
       document.getElementById('lbTitle').textContent = d.title;
       document.getElementById('lbImg').src = d.img;
       document.getElementById('lbPdf').href = d.pdf;
+      document.getElementById('lbPdf').style.display = 'inline-flex';
       lightbox.classList.add('open');
     }
     document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
@@ -1842,6 +2056,27 @@ Nhiệm vụ chính của bạn:
         c.classList.toggle('hidden', tf !== 'all' && c.dataset.tcat !== tf);
       });
     }));
+
+    // Theme 3D device card 1/2 <-> 2/2 expression switcher + lightbox zoom
+    document.querySelectorAll('.t-device-box').forEach(box => {
+      const img = box.querySelector('img');
+      const badge = box.querySelector('.t-slide-badge');
+      const flip = e => {
+        e.stopPropagation();
+        const nxt = box.dataset.s === '0' ? '1' : '0';
+        box.dataset.s = nxt;
+        img.src = nxt === '1' ? box.dataset.p2 : box.dataset.p1;
+        badge.textContent = nxt === '1' ? '2/2' : '1/2';
+      };
+      box.querySelector('.t-prev').addEventListener('click', flip);
+      box.querySelector('.t-next').addEventListener('click', flip);
+      img.addEventListener('click', () => {
+        document.getElementById('lbTitle').textContent = 'Theme: ' + box.dataset.name;
+        document.getElementById('lbImg').src = img.src;
+        document.getElementById('lbPdf').style.display = 'none';
+        lightbox.classList.add('open');
+      });
+    });
 
     document.querySelectorAll('.preview-frame').forEach(f => {
       const img = f.querySelector('.preview-slide');
