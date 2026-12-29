@@ -906,6 +906,7 @@
         <button type="button" data-go="home" class="active">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
         <button type="button" data-go="theme">Theme</button>
+        <button type="button" data-go="creator">Tự tạo Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -951,7 +952,7 @@
           </div>
           <div class="hero-stats">
             <span><strong>6 bản</strong> firmware miễn phí</span>
-            <span><strong>18 bộ theme</strong> GIF động (Cờ VN &amp; Nhân vật)</span>
+            <span><strong>24 bộ theme</strong> GIF động + Tự tạo bằng ảnh</span>
             <span><strong>6 sơ đồ</strong> linh kiện thực tế &amp; PDF A4</span>
           </div>
         </div>
@@ -1016,25 +1017,25 @@
               <h3>Kho Theme khuôn mặt Robot</h3>
               <p>Đổi 21 biểu cảm &amp; màu giao diện trực tiếp qua USB (phân vùng assets) mà không mất firmware, không mất Wi-Fi.</p>
             </div>
-            <div class="tool-foot"><span>18 bộ theme GIF động</span><span>Đổi theme →</span></div>
+            <div class="tool-foot"><span>24 bộ theme GIF động</span><span>Đổi theme →</span></div>
+          </button>
+
+          <button type="button" class="tool-card" data-go="creator">
+            <div>
+              <div class="tool-idx">03 · MỚI · TỰ TẠO THEME</div>
+              <h3>Bỏ ảnh vào → Nạp Theme riêng</h3>
+              <p>Tải ảnh PNG/JPG/GIF của bạn lên, trình duyệt tự đóng gói .bin nạp thẳng vào ESP32-S3. Có gửi duyệt lên Kho Theme web.</p>
+            </div>
+            <div class="tool-foot"><span>Chủ web duyệt mới đăng</span><span>Tự tạo ngay →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="sodo">
             <div>
-              <div class="tool-idx">03 · SƠ ĐỒ MẠCH</div>
+              <div class="tool-idx">04 · SƠ ĐỒ MẠCH</div>
               <h3>Sơ đồ nối dây thực tế</h3>
               <p>Ảnh linh kiện đúng vị trí chân vật lý cho từng loại màn hình, kèm sơ đồ nguồn hình sao chống sụt áp &amp; file PDF A4.</p>
             </div>
             <div class="tool-foot"><span>6 sơ đồ &amp; PDF A4</span><span>Xem →</span></div>
-          </button>
-
-          <button type="button" class="tool-card" data-go="studio">
-            <div>
-              <div class="tool-idx">04 · STUDIO</div>
-              <h3>Xem trước mặt robot &amp; LED</h3>
-              <p>Thử biểu cảm mắt, sóng nhạc, đồng hồ chờ theo dáng màn hình và kéo thanh chọn màu LED RGB 16 triệu màu.</p>
-            </div>
-            <div class="tool-foot"><span>Tải ảnh PNG mẫu</span><span>Thử ngay →</span></div>
           </button>
 
           <button type="button" class="tool-card" data-go="mcp">
@@ -1304,24 +1305,155 @@
           <h2 class="sec-title">Đổi khuôn mặt Robot AI qua USB</h2>
           <p class="sec-sub">Mỗi bộ gồm <strong>21 biểu cảm GIF động (chớp mắt, liếc mắt, tim đập) + màu giao diện</strong>, giữ nguyên WakeNet9 (<code>Hi Telly</code> / <code>Hi Lily</code>) và font tiếng Việt. Nạp ~12 giây, <strong>không mất firmware, không mất Wi-Fi</strong>.</p>
         </div>
-        <div style="width:220px;">
-          <esp-web-install-button manifest="./manifest-theme-default.json">
-            <button slot="activate" class="btn btn-outline btn-sm">Khôi phục Theme mặc định</button>
-            <span slot="unsupported">Mở bằng Chrome / Edge</span>
-          </esp-web-install-button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" data-go="creator">+ Tự tạo Theme bằng ảnh của bạn</button>
+          <div style="width:210px;">
+            <esp-web-install-button manifest="./manifest-theme-default.json">
+              <button slot="activate" class="btn btn-outline btn-sm">Khôi phục Theme mặc định</button>
+              <span slot="unsupported">Mở bằng Chrome / Edge</span>
+            </esp-web-install-button>
+          </div>
         </div>
       </div>
 
       <div class="toolbar-bar">
         <div class="pills" id="themeFilters">
-          <button type="button" class="pill-btn active" data-tf="all">Tất cả (18)</button>
+          <button type="button" class="pill-btn active" data-tf="all">Tất cả (24)</button>
+          <button type="button" class="pill-btn" data-tf="art">Nghệ thuật VIP (6)</button>
           <button type="button" class="pill-btn" data-tf="char">Mochi &amp; Nhân vật (6)</button>
-          <button type="button" class="pill-btn" data-tf="vn">Việt Nam (7)</button>
+          <button type="button" class="pill-btn" data-tf="vn">Việt Nam (8)</button>
           <button type="button" class="pill-btn" data-tf="tech">Công nghệ &amp; Cute (6)</button>
         </div>
       </div>
 
       <div class="theme-grid" id="themeGrid">
+        <!-- 6 NEW ARTISTIC GLOW ANIMATED THEMES -->
+        <article class="t-card theme-card" data-tcat="art vn">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-dragon-vn.gif" data-p2="./preview-theme-art-dragon-vn-2.gif" data-name="Rồng Lửa Việt Nam">
+              <img src="./preview-theme-art-dragon-vn.gif" alt="Rồng Lửa Việt Nam" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Rồng Lửa Việt Nam</h3>
+            <span class="t-badge-vn">Việt Nam · VIP</span>
+            <div class="t-sub">Mắt rồng vàng rực &amp; vảy sơn mài · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-dragon-vn.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-dragon-vn.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
+        <article class="t-card theme-card" data-tcat="art">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-fox-neon.gif" data-p2="./preview-theme-art-fox-neon-2.gif" data-name="Cáo Cửu Vĩ Neon">
+              <img src="./preview-theme-art-fox-neon.gif" alt="Cáo Cửu Vĩ Neon" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Cáo Cửu Vĩ Neon</h3>
+            <span class="t-badge-cyan">Nghệ thuật</span>
+            <div class="t-sub">Mắt cáo cam-vàng phát sáng · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-fox-neon.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-fox-neon.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
+        <article class="t-card theme-card" data-tcat="art">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-cat-galaxy.gif" data-p2="./preview-theme-art-cat-galaxy-2.gif" data-name="Mèo Vũ Trụ Galaxy">
+              <img src="./preview-theme-art-cat-galaxy.gif" alt="Mèo Vũ Trụ Galaxy" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Mèo Vũ Trụ Galaxy</h3>
+            <span class="t-badge-cyan">Nghệ thuật</span>
+            <div class="t-sub">Mắt mèo tinh vân &amp; sao lấp lánh · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-cat-galaxy.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-cat-galaxy.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
+        <article class="t-card theme-card" data-tcat="art">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-walle-classic.gif" data-p2="./preview-theme-art-walle-classic-2.gif" data-name="Robot Ống Kính Cổ Điển">
+              <img src="./preview-theme-art-walle-classic.gif" alt="Robot Ống Kính Cổ Điển" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Robot Ống Kính Cổ Điển</h3>
+            <span class="t-badge-cyan">Nghệ thuật</span>
+            <div class="t-sub">Mắt ống kính cơ khí hai tầng · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-walle-classic.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-walle-classic.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
+        <article class="t-card theme-card" data-tcat="art">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-ice-crystal.gif" data-p2="./preview-theme-art-ice-crystal-2.gif" data-name="Pha Lê Băng Giá">
+              <img src="./preview-theme-art-ice-crystal.gif" alt="Pha Lê Băng Giá" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Pha Lê Băng Giá</h3>
+            <span class="t-badge-cyan">Nghệ thuật</span>
+            <div class="t-sub">Mắt kim cương băng &amp; tuyết rơi · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-ice-crystal.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-ice-crystal.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
+        <article class="t-card theme-card" data-tcat="art">
+          <div>
+            <div class="t-device-box" data-s="0" data-p1="./preview-theme-art-mochi-boba.gif" data-p2="./preview-theme-art-mochi-boba-2.gif" data-name="Mochi Trân Châu Hồng">
+              <img src="./preview-theme-art-mochi-boba.gif" alt="Mochi Trân Châu Hồng" />
+              <button type="button" class="t-nav t-prev" aria-label="Trước">‹</button>
+              <button type="button" class="t-nav t-next" aria-label="Sau">›</button>
+              <span class="t-slide-badge">1/2</span>
+            </div>
+            <h3 class="t-title">Mochi Trân Châu Hồng</h3>
+            <span class="t-badge-cyan">Dễ thương</span>
+            <div class="t-sub">Mắt tròn lấp lánh &amp; trân châu nhún · 21 GIF</div>
+          </div>
+          <div class="t-act-row">
+            <esp-web-install-button manifest="./manifest-theme-art-mochi-boba.json">
+              <button slot="activate" class="btn btn-cyan">Nạp theme</button>
+              <span slot="unsupported">Chrome / Edge</span>
+            </esp-web-install-button>
+            <a class="btn-dl" href="./theme-art-mochi-boba.bin" download title="Tải file .bin">⬇</a>
+          </div>
+        </article>
+
         <!-- 6 NEW MOCHI FLAG & COMIC CHARACTER ANIMATED THEMES -->
         <article class="t-card theme-card" data-tcat="char vn">
           <div>
@@ -1706,6 +1838,106 @@
     </div>
   </section>
 
+  <!-- ==================== VIEW 2C: TỰ TẠO THEME & GỬI DUYỆT ==================== -->
+  <section id="view-creator" class="view">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Trình Tạo Theme Cá Nhân · Nạp Trực Tiếp Qua USB</div>
+          <h2 class="sec-title">Bỏ ảnh của bạn vào → Nạp thẳng cho màn hình Robot</h2>
+          <p class="sec-sub">Tải ảnh <strong>PNG / JPG / GIF động</strong> của riêng bạn. Trình duyệt tự đóng gói chuẩn phân vùng <code>0x800000</code> (giữ nguyên Firmware, Wi-Fi, WakeNet9 &amp; font tiếng Việt) để <strong>nạp ngay cho máy của bạn</strong>. Để đăng lên Kho Theme công khai cần <strong>chủ web Yêu Kỹ Thuật.VN xác nhận</strong>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="studio-grid" style="grid-template-columns:310px 1fr;align-items:start;">
+          <div>
+            <div class="t-device-box" style="padding:14px;background:#0b1120;border-radius:20px;">
+              <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:11px;font-family:monospace;padding:0 6px 8px;">
+                <span>10:24</span><span>Wi-Fi ▃▅▇</span>
+              </div>
+              <canvas id="creatorCanvas" width="240" height="240" style="width:100%;height:auto;border-radius:14px;background:#05070c;display:block;border:2px solid #334155;"></canvas>
+              <div style="text-align:center;color:#94a3b8;font-size:11px;margin-top:8px;">Xem trước màn hình ESP32-S3 (160×160)</div>
+            </div>
+            <div id="creatorStatus" class="com-box" style="margin-top:12px;">
+              Bước 1: Chọn ít nhất 1 ảnh (PNG, JPG hoặc GIF động) ở bên phải để bắt đầu.
+            </div>
+          </div>
+
+          <div>
+            <div class="ctrl-block">
+              <label>1. Chọn ảnh chính (PNG / JPG / GIF động — dùng cho màn hình robot)</label>
+              <input id="crMainFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="input" style="width:100%;padding:10px;" />
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Mẹo: Nếu chọn file <strong>.gif động</strong>, hệ thống giữ nguyên chuyển động gốc để chạy động trên màn ESP32-S3.</div>
+            </div>
+
+            <details class="acc" style="margin-bottom:14px;">
+              <summary>Tùy chọn nâng cao: Chọn ảnh riêng cho từng biểu cảm (Vui, Yêu, Ngầu, Buồn, Ngủ)</summary>
+              <div class="acc-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                <div><label style="font-size:12px;font-weight:700;">Vui vẻ (happy)</label><input data-expr="happy" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
+                <div><label style="font-size:12px;font-weight:700;">Yêu thích (loving)</label><input data-expr="loving" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
+                <div><label style="font-size:12px;font-weight:700;">Ngầu (cool)</label><input data-expr="cool" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
+                <div><label style="font-size:12px;font-weight:700;">Buồn (sad)</label><input data-expr="sad" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
+                <div><label style="font-size:12px;font-weight:700;">Ngủ gật (sleepy)</label><input data-expr="sleepy" class="cr-extra input" type="file" accept="image/*" style="width:100%;min-width:0;padding:6px;font-size:12px;" /></div>
+              </div>
+            </details>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+              <div>
+                <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">2. Tên Theme của bạn</label>
+                <input id="crName" class="input" style="width:100%;min-width:0;" type="text" placeholder="vd: Mèo Của Minh" value="Theme Tự Tạo" maxlength="36" />
+              </div>
+              <div>
+                <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Tên tác giả (hiển thị khi được duyệt)</label>
+                <input id="crAuthor" class="input" style="width:100%;min-width:0;" type="text" placeholder="vd: Nguyễn Văn A" maxlength="32" />
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu nền màn</label>
+                <input id="crBg" type="color" value="#05070c" style="width:100%;height:36px;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Màu chữ</label>
+                <input id="crFg" type="color" value="#f8fafc" style="width:100%;height:36px;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kiểu khung ảnh</label>
+                <select id="crFit" class="input" style="width:100%;min-width:0;padding:7px 8px;">
+                  <option value="cover">Lấp đầy khung (Cover)</option>
+                  <option value="contain">Giữ nguyên ảnh (Contain)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+              <button type="button" id="btnBuildCustom" class="btn btn-primary">1. Đóng gói Theme (.bin)</button>
+              <div id="crFlashWrap" style="display:none;min-width:220px;">
+                <esp-web-install-button id="crInstallBtn">
+                  <button slot="activate" class="btn btn-cyan">2. Nạp ngay vào ESP32-S3</button>
+                  <span slot="unsupported">Mở bằng Chrome / Edge</span>
+                </esp-web-install-button>
+              </div>
+              <a id="crDownloadBtn" class="btn btn-outline" style="display:none;" download="theme-tu-tao.bin">⬇ Tải file .bin</a>
+            </div>
+
+            <div style="padding:14px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border-strong);">
+              <div style="font-size:13.5px;font-weight:700;margin-bottom:4px;">Muốn chia sẻ Theme của bạn lên Kho Theme Yêu Kỹ Thuật.VN?</div>
+              <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+                Theme tự tạo sẽ <strong>chỉ nạp riêng cho máy của bạn</strong>. Để xuất hiện công khai trên trang web, hãy gửi file về để <strong>chủ web Yêu Kỹ Thuật.VN kiểm tra &amp; xác nhận</strong> trước khi đăng:
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnSubmitGithub" class="btn btn-outline btn-sm" disabled>Gửi duyệt qua GitHub (chờ chủ web duyệt)</button>
+                <button type="button" id="btnSubmitZalo" class="btn btn-outline btn-sm" disabled>Gửi duyệt qua Zalo chủ web (0364 935 628)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== VIEW 3: SƠ ĐỒ ==================== -->
   <section id="view-sodo" class="view">
     <div class="container">
@@ -1978,6 +2210,7 @@ Nhiệm vụ chính của bạn:
         <button type="button" data-go="home">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
         <button type="button" data-go="theme">Theme</button>
+        <button type="button" data-go="creator">Tự tạo Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -2066,7 +2299,7 @@ Nhiệm vụ chính của bạn:
     try { if (localStorage.getItem('ykt_theme') === 'dark') setTheme(true); } catch {}
 
     // ================= MULTI-PAGE SPA NAVIGATION =================
-    const VIEWS = ['home', 'firmware', 'theme', 'sodo', 'studio', 'mcp', 'serial', 'driver'];
+    const VIEWS = ['home', 'firmware', 'theme', 'creator', 'sodo', 'studio', 'mcp', 'serial', 'driver'];
     function goView(name, pushHash = true) {
       if (!VIEWS.includes(name)) name = 'home';
       VIEWS.forEach(v => {
@@ -2427,6 +2660,246 @@ Nhiệm vụ chính của bạn:
     }
     document.querySelectorAll('#aiChips button').forEach(b => b.addEventListener('click', () => sendAi(b.dataset.q)));
     document.getElementById('aiForm').addEventListener('submit', e => { e.preventDefault(); sendAi(aiInput.value); aiInput.value = ''; });
+
+    // ================= CLIENT-SIDE CUSTOM THEME CREATOR (PACK & FLASH 0x800000) =================
+    const CR_EMOJIS = ['angry','confident','confused','cool','crying','delicious','embarrassed','funny','happy','kissy','laughing','loving','neutral','relaxed','sad','shocked','silly','sleepy','surprised','thinking','winking'];
+    const crCanvas = document.getElementById('creatorCanvas');
+    const crCtx = crCanvas.getContext('2d');
+    const crMainFile = document.getElementById('crMainFile');
+    const crBg = document.getElementById('crBg');
+    const crFg = document.getElementById('crFg');
+    const crFit = document.getElementById('crFit');
+    const crStatus = document.getElementById('creatorStatus');
+    const crFlashWrap = document.getElementById('crFlashWrap');
+    const crInstallBtn = document.getElementById('crInstallBtn');
+    const crDownloadBtn = document.getElementById('crDownloadBtn');
+    const btnSubmitGithub = document.getElementById('btnSubmitGithub');
+    const btnSubmitZalo = document.getElementById('btnSubmitZalo');
+
+    let crBaseCache = null;
+    let crMainImgObj = null;
+    let crMainRawFile = null;
+    const crExtraFiles = {};
+    let crLastBinUrl = null, crLastManifestUrl = null, crLastSlug = 'theme-tu-tao';
+
+    function drawCreatorPreview() {
+      crCtx.fillStyle = crBg.value || '#05070c';
+      crCtx.fillRect(0, 0, 240, 240);
+      if (!crMainImgObj) {
+        crCtx.fillStyle = '#94a3b8';
+        crCtx.font = '600 13px Inter, sans-serif';
+        crCtx.textAlign = 'center';
+        crCtx.fillText('Chưa chọn ảnh', 120, 118);
+        crCtx.font = '500 11px Inter, sans-serif';
+        crCtx.fillText('Chọn PNG / JPG / GIF bên phải', 120, 138);
+        return;
+      }
+      const iw = crMainImgObj.naturalWidth || crMainImgObj.width;
+      const ih = crMainImgObj.naturalHeight || crMainImgObj.height;
+      const scale = crFit.value === 'cover' ? Math.max(240 / iw, 240 / ih) : Math.min(240 / iw, 240 / ih);
+      const dw = iw * scale, dh = ih * scale;
+      crCtx.drawImage(crMainImgObj, (240 - dw) / 2, (240 - dh) / 2, dw, dh);
+    }
+    drawCreatorPreview();
+
+    crMainFile.addEventListener('change', () => {
+      const f = crMainFile.files[0];
+      if (!f) return;
+      crMainRawFile = f;
+      const img = new Image();
+      img.onload = () => {
+        crMainImgObj = img;
+        drawCreatorPreview();
+        crStatus.className = 'com-box ok';
+        crStatus.textContent = `Đã tải ảnh "${f.name}" (${Math.round(f.size/1024)} KB). Bấm "1. Đóng gói Theme (.bin)" để tạo bản nạp USB!`;
+      };
+      img.src = URL.createObjectURL(f);
+    });
+    crBg.addEventListener('input', drawCreatorPreview);
+    crFit.addEventListener('change', drawCreatorPreview);
+    document.querySelectorAll('.cr-extra').forEach(inp => {
+      inp.addEventListener('change', () => { if (inp.files[0]) crExtraFiles[inp.dataset.expr] = inp.files[0]; });
+    });
+
+    async function loadBaseAssets() {
+      if (crBaseCache) return crBaseCache;
+      const res = await fetch('./generated_assets.bin');
+      if (!res.ok) throw new Error('Không tải được generated_assets.bin gốc');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const dv = new DataView(buf.buffer);
+      const n = dv.getUint32(0, true);
+      const dataStart = 12 + n * 44;
+      const dec = new TextDecoder();
+      let fontBytes = null, srBytes = null, baseIndex = null;
+      for (let i = 0; i < n; i++) {
+        const base = 12 + i * 44;
+        let end = base; while (end < base + 32 && buf[end] !== 0) end++;
+        const name = dec.decode(buf.subarray(base, end));
+        const sz = dv.getUint32(base + 32, true);
+        const foff = dv.getUint32(base + 36, true);
+        const slice = buf.slice(dataStart + foff + 2, dataStart + foff + 2 + sz);
+        if (name === 'font_noto_sans_common_16_4.bin') fontBytes = slice;
+        else if (name === 'srmodels.bin') srBytes = slice;
+        else if (name === 'index.json') baseIndex = JSON.parse(dec.decode(slice));
+      }
+      if (!fontBytes || !srBytes || !baseIndex) throw new Error('Cấu trúc assets gốc không hợp lệ');
+      crBaseCache = { fontBytes, srBytes, baseIndex };
+      return crBaseCache;
+    }
+
+    async function fileToAssetBytes(file) {
+      if (file.type === 'image/gif' && file.size <= 450000) {
+        return { ext: 'gif', bytes: new Uint8Array(await file.arrayBuffer()) };
+      }
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = URL.createObjectURL(file);
+      });
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+      const g = c.getContext('2d');
+      g.fillStyle = crBg.value || '#05070c';
+      g.fillRect(0, 0, 160, 160);
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const sc = crFit.value === 'cover' ? Math.max(160 / iw, 160 / ih) : Math.min(160 / iw, 160 / ih);
+      g.drawImage(img, (160 - iw * sc) / 2, (160 - ih * sc) / 2, iw * sc, ih * sc);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      return { ext: 'png', bytes: new Uint8Array(await blob.arrayBuffer()) };
+    }
+
+    function packMmapAssets(fileList) {
+      const enc = new TextEncoder();
+      const n = fileList.length;
+      const tableSize = n * 44;
+      let payloadSize = 0;
+      for (const f of fileList) payloadSize += 2 + f.bytes.length;
+      const total = 12 + tableSize + payloadSize;
+      const out = new Uint8Array(total);
+      const dv = new DataView(out.buffer);
+      let curOff = 0;
+      for (let i = 0; i < n; i++) {
+        const { name, bytes } = fileList[i];
+        const nb = enc.encode(name).subarray(0, 31);
+        out.set(nb, 12 + i * 44);
+        dv.setUint32(12 + i * 44 + 32, bytes.length, true);
+        dv.setUint32(12 + i * 44 + 36, curOff, true);
+        out[12 + tableSize + curOff] = 0x5A;
+        out[12 + tableSize + curOff + 1] = 0x5A;
+        out.set(bytes, 12 + tableSize + curOff + 2);
+        curOff += 2 + bytes.length;
+      }
+      let cs = 0;
+      for (let i = 12; i < total; i++) cs = (cs + out[i]) & 0xFFFF;
+      dv.setUint32(0, n, true);
+      dv.setUint32(4, cs, true);
+      dv.setUint32(8, total - 12, true);
+      return out;
+    }
+
+    document.getElementById('btnBuildCustom').addEventListener('click', async () => {
+      if (!crMainRawFile) {
+        crStatus.className = 'com-box';
+        crStatus.textContent = 'Vui lòng chọn ít nhất 1 ảnh chính ở Bước 1 trước.';
+        return;
+      }
+      try {
+        crStatus.className = 'com-box';
+        crStatus.textContent = 'Đang tải lõi WakeNet9 + Font tiếng Việt và đóng gói Theme của bạn...';
+        const { fontBytes, srBytes, baseIndex } = await loadBaseAssets();
+        const mainAsset = await fileToAssetBytes(crMainRawFile);
+        const mainFileName = 'custom_main.' + mainAsset.ext;
+        const extraAssets = [];
+        const emojiList = [];
+        for (const expr of CR_EMOJIS) {
+          if (crExtraFiles[expr]) {
+            const ea = await fileToAssetBytes(crExtraFiles[expr]);
+            const fname = expr + '.' + ea.ext;
+            extraAssets.push({ name: fname, bytes: ea.bytes });
+            emojiList.push({ name: expr, file: fname });
+          } else {
+            emojiList.push({ name: expr, file: mainFileName });
+          }
+        }
+        const idx = Object.assign({}, baseIndex, {
+          emoji_collection: emojiList,
+          skin: {
+            light: { background_color: crBg.value, text_color: crFg.value },
+            dark: { background_color: crBg.value, text_color: crFg.value }
+          }
+        });
+        const idxBytes = new TextEncoder().encode(JSON.stringify(idx, null, 2));
+        const binBytes = packMmapAssets([
+          { name: 'font_noto_sans_common_16_4.bin', bytes: fontBytes },
+          { name: 'srmodels.bin', bytes: srBytes },
+          { name: 'index.json', bytes: idxBytes },
+          { name: mainFileName, bytes: mainAsset.bytes },
+          ...extraAssets
+        ]);
+
+        if (crLastBinUrl) URL.revokeObjectURL(crLastBinUrl);
+        if (crLastManifestUrl) URL.revokeObjectURL(crLastManifestUrl);
+        const safeName = (document.getElementById('crName').value.trim() || 'theme-tu-tao').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'theme-tu-tao';
+        crLastSlug = 'theme-' + safeName;
+
+        crLastBinUrl = URL.createObjectURL(new Blob([binBytes], { type: 'application/octet-stream' }));
+        const manifestObj = {
+          name: 'Yêu Kỹ Thuật.VN — ' + (document.getElementById('crName').value.trim() || 'Theme Tự Tạo'),
+          version: 'custom-1.0',
+          new_install_prompt_erase: false,
+          builds: [{ chipFamily: 'ESP32-S3', parts: [{ path: crLastBinUrl, offset: 8388608 }] }]
+        };
+        crLastManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
+
+        crInstallBtn.manifest = crLastManifestUrl;
+        crFlashWrap.style.display = 'block';
+        crDownloadBtn.href = crLastBinUrl;
+        crDownloadBtn.download = crLastSlug + '.bin';
+        crDownloadBtn.style.display = 'inline-flex';
+        btnSubmitGithub.disabled = false;
+        btnSubmitZalo.disabled = false;
+
+        crStatus.className = 'com-box ok';
+        crStatus.textContent = `Đóng gói xong "${crLastSlug}.bin" (${(binBytes.length/1024).toFixed(0)} KB). Bấm "2. Nạp ngay vào ESP32-S3" để nạp thẳng cho máy của bạn!`;
+      } catch (err) {
+        crStatus.className = 'com-box';
+        crStatus.textContent = 'Lỗi đóng gói: ' + err.message;
+      }
+    });
+
+    function downloadCreatorBundle() {
+      if (crDownloadBtn.href) crDownloadBtn.click();
+      const a = document.createElement('a');
+      a.download = crLastSlug + '-preview.png';
+      a.href = crCanvas.toDataURL('image/png');
+      a.click();
+    }
+
+    btnSubmitGithub.addEventListener('click', () => {
+      downloadCreatorBundle();
+      const tName = document.getElementById('crName').value.trim() || 'Theme Tự Tạo';
+      const author = document.getElementById('crAuthor').value.trim() || 'Thành viên Yêu Kỹ Thuật.VN';
+      const title = encodeURIComponent(`[Đề xuất Theme] ${tName} — ${author}`);
+      const body = encodeURIComponent(
+        `### Đề xuất đưa Theme lên Kho Theme Yêu Kỹ Thuật.VN\n` +
+        `- **Tên Theme:** ${tName}\n` +
+        `- **Tác giả:** ${author}\n` +
+        `- **Màu nền / chữ:** \`${crBg.value}\` / \`${crFg.value}\`\n` +
+        `- **Trạng thái:** Chờ chủ web Yêu Kỹ Thuật.VN duyệt\n\n` +
+        `> Hãy kéo thả 2 file vừa tự tải về máy (\`${crLastSlug}.bin\` và \`${crLastSlug}-preview.png\`) vào khung này rồi bấm **Submit new issue**!`
+      );
+      window.open(`https://github.com/letruongbk30-coder/luli-music/issues/new?title=${title}&body=${body}`, '_blank');
+    });
+
+    btnSubmitZalo.addEventListener('click', async () => {
+      downloadCreatorBundle();
+      const tName = document.getElementById('crName').value.trim() || 'Theme Tự Tạo';
+      const author = document.getElementById('crAuthor').value.trim() || 'Thành viên';
+      const msg = `Chào Yêu Kỹ Thuật.VN, mình muốn gửi duyệt Theme "${tName}" (tác giả: ${author}) lên Kho Theme web. Mình gửi kèm file ${crLastSlug}.bin và ảnh preview nhé!`;
+      try { await navigator.clipboard.writeText(msg); } catch {}
+      alert('Đã tải file .bin + ảnh preview về máy và copy sẵn nội dung gửi duyệt! Hãy gửi kèm 2 file qua Zalo 0364 935 628 để chủ web duyệt nhé.');
+      window.open('https://zalo.me/0364935628', '_blank');
+    });
   </script>
 </body>
 </html>

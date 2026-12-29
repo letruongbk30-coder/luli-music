@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Cáo Cửu Vĩ Neon",
+  "version": "2.9.0-theme-art-fox-neon",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-art-fox-neon.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

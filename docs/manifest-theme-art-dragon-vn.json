@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Rồng Lửa Việt Nam",
+  "version": "2.9.0-theme-art-dragon-vn",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-art-dragon-vn.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

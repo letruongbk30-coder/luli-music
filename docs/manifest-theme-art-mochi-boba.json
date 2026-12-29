@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Mochi Trân Châu Hồng",
+  "version": "2.9.0-theme-art-mochi-boba",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-art-mochi-boba.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

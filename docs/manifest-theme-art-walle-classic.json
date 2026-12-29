@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Robot Ống Kính Cổ Điển",
+  "version": "2.9.0-theme-art-walle-classic",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-art-walle-classic.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

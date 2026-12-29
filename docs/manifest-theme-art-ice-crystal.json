@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Pha Lê Băng Giá",
+  "version": "2.9.0-theme-art-ice-crystal",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-art-ice-crystal.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}
