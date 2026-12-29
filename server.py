@@ -613,11 +613,13 @@ def _run_yt_dlp_search(search_target: str, allow_live: bool,
         "no_warnings": True,
         "extract_flat": False,
         "cachedir": False,
+        "retries": 0,
+        "extractor_retries": 0,
         "source_address": "0.0.0.0",  # Force IPv4 on cloud hosts
-        "socket_timeout": 10,
+        "socket_timeout": 6,
         "extractor_args": {
             "youtube": {
-                "player_client": ["tv", "mweb", "web_embedded", "android_vr"],
+                "player_client": ["android_vr", "tv"],
             }
         },
     }
@@ -691,29 +693,85 @@ def extract_track(query: str, allow_live: bool = False,
 
     last_error: Optional[Exception] = None
 
-    # 1. Try YouTube via yt-dlp (IPv4 + tv/mweb/web_embedded/android_vr)
+    # Race YouTube (yt-dlp), YouTube mirrors (Invidious/Piped), and SoundCloud in parallel
+    # so datacenter YouTube blocks NEVER cause 45s timeouts!
+    def task_yt() -> Optional[dict[str, Any]]:
+        try:
+            return _run_yt_dlp_search(f"ytsearch1:{query}", allow_live=allow_live, source_name="youtube")
+        except Exception as exc:
+            print(f"[WARN] YouTube yt-dlp thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
+            return None
+
+    def task_mirrors() -> Optional[dict[str, Any]]:
+        if allow_live:
+            return None
+        return _search_youtube_mirrors_parallel(query)
+
+    def task_sc() -> Optional[dict[str, Any]]:
+        try:
+            return _run_yt_dlp_search(f"scsearch3:{query}", allow_live=allow_live, source_name="soundcloud")
+        except Exception as exc:
+            print(f"[WARN] SoundCloud thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
+            return None
+
+    pool = ThreadPoolExecutor(max_workers=3)
+    fut_yt = pool.submit(task_yt)
+    fut_mir = pool.submit(task_mirrors)
+    fut_sc = pool.submit(task_sc)
+
+    sc_result: Optional[dict[str, Any]] = None
+    deadline = time.time() + 14.0
     try:
-        res = _run_yt_dlp_search(f"ytsearch3:{query}", allow_live=allow_live, source_name="youtube")
-        if res is not None:
-            return res
+        # First wait up to 7s for YouTube (direct or mirror); return immediately if either succeeds
+        yt_wait = min(7.0, max(1.0, deadline - time.time()))
+        for fut in as_completed([fut_yt, fut_mir, fut_sc], timeout=yt_wait):
+            res = None
+            try:
+                res = fut.result()
+            except Exception as exc:
+                last_error = exc
+            if res is not None:
+                if fut in (fut_yt, fut_mir):
+                    return res
+                # Save SoundCloud result; give YouTube 1.5s more, then return SoundCloud immediately
+                sc_result = res
+                break
+
+        if sc_result is not None:
+            for fut in (fut_yt, fut_mir):
+                if fut.done():
+                    try:
+                        r = fut.result()
+                        if r is not None:
+                            return r
+                    except Exception:
+                        pass
+            return sc_result
+
+        # If nothing finished in first 7s, wait remaining time for any source
+        rem = max(1.0, deadline - time.time())
+        pending = [f for f in (fut_yt, fut_mir, fut_sc) if not f.done()]
+        for fut in as_completed(pending, timeout=rem):
+            try:
+                res = fut.result()
+                if res is not None:
+                    return res
+            except Exception as exc:
+                last_error = exc
     except Exception as exc:
         last_error = exc
-        print(f"[WARN] YouTube yt-dlp thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
-
-    # 2. Try YouTube via Invidious / Piped public mirrors in parallel (max 3.5s total)
-    if not allow_live:
-        res = _search_youtube_mirrors_parallel(query)
-        if res is not None:
-            return res
-
-    # 3. Rock-solid SoundCloud fallback (skips 30s previews automatically)
-    try:
-        res = _run_yt_dlp_search(f"scsearch5:{query}", allow_live=allow_live, source_name="soundcloud")
-        if res is not None:
-            return res
-    except Exception as exc:
-        last_error = exc
-        print(f"[WARN] SoundCloud thất bại cho '{query}': {exc}", file=sys.stderr, flush=True)
+        if sc_result is not None:
+            return sc_result
+        for fut in (fut_yt, fut_mir, fut_sc):
+            if fut.done():
+                try:
+                    r = fut.result()
+                    if r is not None:
+                        return r
+                except Exception:
+                    pass
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
     if last_error is not None:
         raise ValueError(f"Không tìm được bài hát '{query}': {last_error}") from last_error
