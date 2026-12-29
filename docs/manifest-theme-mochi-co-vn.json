@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Mochi Mắt Cờ Việt Nam",
+  "version": "2.8.0-theme-mochi-co-vn",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-mochi-co-vn.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

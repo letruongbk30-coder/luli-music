@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Siêu Anh Hùng Nhện",
+  "version": "2.8.0-theme-char-nguoi-nhen",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-char-nguoi-nhen.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

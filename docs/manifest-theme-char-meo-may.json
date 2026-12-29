@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Mèo Máy Tương Lai",
+  "version": "2.8.0-theme-char-meo-may",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-char-meo-may.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

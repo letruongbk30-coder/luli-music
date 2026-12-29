@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Chuột Sấm Sét",
+  "version": "2.8.0-theme-char-sam-set",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-char-sam-set.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

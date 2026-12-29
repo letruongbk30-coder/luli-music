@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Ninja Băng Trán",
+  "version": "2.8.0-theme-char-ninja",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-char-ninja.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}
