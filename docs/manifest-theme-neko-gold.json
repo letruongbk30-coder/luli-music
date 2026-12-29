@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Neko Gold",
+  "version": "2.6.0-theme-neko-gold",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-neko-gold.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Crimson Core",
+  "version": "2.6.0-theme-crimson-core",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-crimson-core.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

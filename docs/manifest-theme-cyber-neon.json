@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Cyber Neon",
+  "version": "2.6.0-theme-cyber-neon",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-cyber-neon.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

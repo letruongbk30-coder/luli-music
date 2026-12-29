@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Emerald Matrix",
+  "version": "2.6.0-theme-emerald-pixel",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-emerald-pixel.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}

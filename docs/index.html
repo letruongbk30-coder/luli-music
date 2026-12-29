@@ -788,6 +788,7 @@
       <nav class="nav" aria-label="Điều hướng">
         <button type="button" data-go="home" class="active">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
+        <button type="button" data-go="theme">Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -821,8 +822,8 @@
           </p>
           <div class="hero-cta">
             <button type="button" class="btn btn-primary" data-go="firmware">Nạp firmware</button>
-            <button type="button" class="btn btn-outline" data-go="sodo">Xem sơ đồ đấu dây</button>
-            <button type="button" class="btn btn-outline" data-go="studio">Mở Studio</button>
+            <button type="button" class="btn btn-outline" data-go="theme">Đổi theme</button>
+            <button type="button" class="btn btn-outline" data-go="sodo">Xem sơ đồ</button>
           </div>
           <div class="hero-note">
             Máy tính không nhận cổng COM? <button type="button" class="link-btn" data-go="driver">Kiểm tra và cài driver</button>
@@ -833,8 +834,8 @@
           </div>
           <div class="hero-stats">
             <span><strong>6 bản</strong> firmware miễn phí</span>
+            <span><strong>6 bộ theme</strong> nạp USB không mất Wi-Fi</span>
             <span><strong>6 sơ đồ</strong> linh kiện thực tế &amp; PDF A4</span>
-            <span><strong>24/7</strong> Cloud nhạc &amp; Đài VOV</span>
           </div>
         </div>
 
@@ -892,9 +893,18 @@
             <div class="tool-foot"><span>6 bản miễn phí</span><span>Mở →</span></div>
           </button>
 
+          <button type="button" class="tool-card" data-go="theme">
+            <div>
+              <div class="tool-idx">02 · THEME · MỚI</div>
+              <h3>Kho Theme khuôn mặt Robot</h3>
+              <p>Đổi 21 biểu cảm &amp; màu giao diện trực tiếp qua USB (phân vùng assets) mà không mất firmware, không mất Wi-Fi.</p>
+            </div>
+            <div class="tool-foot"><span>6 bộ theme miễn phí</span><span>Đổi theme →</span></div>
+          </button>
+
           <button type="button" class="tool-card" data-go="sodo">
             <div>
-              <div class="tool-idx">02 · SƠ ĐỒ MẠCH</div>
+              <div class="tool-idx">03 · SƠ ĐỒ MẠCH</div>
               <h3>Sơ đồ nối dây thực tế</h3>
               <p>Ảnh linh kiện đúng vị trí chân vật lý cho từng loại màn hình, kèm sơ đồ nguồn hình sao chống sụt áp &amp; file PDF A4.</p>
             </div>
@@ -903,7 +913,7 @@
 
           <button type="button" class="tool-card" data-go="studio">
             <div>
-              <div class="tool-idx">03 · STUDIO</div>
+              <div class="tool-idx">04 · STUDIO</div>
               <h3>Xem trước mặt robot &amp; LED</h3>
               <p>Thử biểu cảm mắt, sóng nhạc, đồng hồ chờ theo dáng màn hình và kéo thanh chọn màu LED RGB 16 triệu màu.</p>
             </div>
@@ -912,7 +922,7 @@
 
           <button type="button" class="tool-card" data-go="mcp">
             <div>
-              <div class="tool-idx">04 · KỸ NĂNG AI</div>
+              <div class="tool-idx">05 · KỸ NĂNG AI</div>
               <h3>Kho lệnh MCP &amp; Prompt</h3>
               <p>Danh sách lệnh giọng nói tiếng Việt điều khiển nhạc Cloud, YouTube, Đài VOV, Robot 2 Servo và Prompt mẫu XiaoZhi.me.</p>
             </div>
@@ -921,20 +931,11 @@
 
           <button type="button" class="tool-card" data-go="serial">
             <div>
-              <div class="tool-idx">05 · KÍCH HOẠT</div>
+              <div class="tool-idx">06 · KÍCH HOẠT</div>
               <h3>Đọc log &amp; lấy mã 6 số</h3>
-              <p>Đọc log trực tiếp trên cổng COM, tự động phát hiện mã kích hoạt 6 số XiaoZhi.me (rất tiện cho bản không màn hình).</p>
+              <p>Đọc log trực tiếp trên cổng COM, tự động phát hiện mã kích hoạt 6 số XiaoZhi.me và kiểm tra driver cổng COM.</p>
             </div>
             <div class="tool-foot"><span>Web Serial 115200</span><span>Đọc log →</span></div>
-          </button>
-
-          <button type="button" class="tool-card" data-go="driver">
-            <div>
-              <div class="tool-idx">06 · HỖ TRỢ USB</div>
-              <h3>Kiểm tra cổng COM &amp; Driver</h3>
-              <p>Nhận diện chip CH340, CH343, CP2102 ngay trên trình duyệt, kèm hướng dẫn cài driver Windows/macOS và FAQ.</p>
-            </div>
-            <div class="tool-foot"><span>Chẩn đoán 3 bước</span><span>Kiểm tra →</span></div>
           </button>
         </div>
       </section>
@@ -1172,6 +1173,105 @@
               <a class="btn btn-soft-red btn-sm" href="./so-do-robot-2servo.pdf" target="_blank" rel="noopener">Tải PDF</a>
             </div>
           </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2B: KHO THEME ==================== -->
+  <section id="view-theme" class="view">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Kho Theme · Phân vùng Assets 0x800000</div>
+          <h2 class="sec-title">Đổi khuôn mặt Robot AI qua USB</h2>
+          <p class="sec-sub">Mỗi bộ gồm <strong>21 biểu cảm khuôn mặt + màu giao diện</strong>, giữ nguyên WakeNet9 (<code>Hi Telly</code> / <code>Hi Lily</code>) và font tiếng Việt. Nạp ~10 giây, <strong>không mất firmware, không mất Wi-Fi</strong>.</p>
+        </div>
+        <div style="width:220px;">
+          <esp-web-install-button manifest="./manifest-theme-default.json">
+            <button slot="activate" class="btn btn-outline btn-sm">Khôi phục Theme mặc định</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </div>
+      </div>
+
+      <div class="fw-grid">
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-cyber-neon.png" alt="Theme Cyber Neon" /></div>
+            <h3>Cyber Neon</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Công nghệ</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Mắt LED xanh lam phát sáng trên nền đen sâu, sắc nét trên mọi cỡ màn hình.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-cyber-neon.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Cyber Neon</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-sakura-kawaii.png" alt="Theme Sakura Kawaii" /></div>
+            <h3>Sakura Kawaii</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Dễ thương</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Tông hồng anh đào ngọt ngào, mắt to tròn má hồng lấp lánh cực cưng.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-sakura-kawaii.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Sakura Kawaii</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-neko-gold.png" alt="Theme Neko Gold" /></div>
+            <h3>Neko Gold (Mèo Máy)</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Mèo máy</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Phong cách mèo máy tai nhọn tông vàng hổ phách ấm áp, nổi bật trên màn tròn &amp; vuông.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-neko-gold.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Neko Gold</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-emerald-pixel.png" alt="Theme Emerald Matrix" /></div>
+            <h3>Emerald Matrix</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Retro</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Xanh lá huỳnh quang phong cách Matrix / máy game cổ điển đậm chất kỹ thuật.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-emerald-pixel.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Emerald Matrix</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-crimson-core.png" alt="Theme Crimson Core" /></div>
+            <h3>Crimson Core</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Ngầu</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Đỏ cam năng lượng kiểu lõi lò phản ứng mạnh mẽ, cực hợp vỏ robot đen hoặc đỏ.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-crimson-core.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme Crimson Core</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
+        </article>
+
+        <article class="fw-card">
+          <div>
+            <div class="preview-frame"><img class="preview-slide" src="./preview-theme-bmo-mint.png" alt="Theme BMO Mint" /></div>
+            <h3>BMO Mint</h3>
+            <div class="meta-tags"><span class="m-tag free">Miễn phí</span><span class="m-tag">Tối giản</span><span class="m-tag">21 biểu cảm</span></div>
+            <div class="pin-note">Xanh ngọc dịu mắt phong cách BMO tối giản cực xinh, nhìn lâu không mỏi mắt.</div>
+          </div>
+          <esp-web-install-button manifest="./manifest-theme-bmo-mint.json">
+            <button slot="activate" class="btn btn-primary">Nạp Theme BMO Mint</button>
+            <span slot="unsupported">Mở bằng Chrome / Edge</span>
+          </esp-web-install-button>
         </article>
       </div>
     </div>
@@ -1448,6 +1548,7 @@ Nhiệm vụ chính của bạn:
       <div class="foot-links">
         <button type="button" data-go="home">Trang chủ</button>
         <button type="button" data-go="firmware">Firmware</button>
+        <button type="button" data-go="theme">Theme</button>
         <button type="button" data-go="sodo">Sơ đồ</button>
         <button type="button" data-go="studio">Studio</button>
         <button type="button" data-go="mcp">MCP</button>
@@ -1536,7 +1637,7 @@ Nhiệm vụ chính của bạn:
     try { if (localStorage.getItem('ykt_theme') === 'dark') setTheme(true); } catch {}
 
     // ================= MULTI-PAGE SPA NAVIGATION =================
-    const VIEWS = ['home', 'firmware', 'sodo', 'studio', 'mcp', 'serial', 'driver'];
+    const VIEWS = ['home', 'firmware', 'theme', 'sodo', 'studio', 'mcp', 'serial', 'driver'];
     function goView(name, pushHash = true) {
       if (!VIEWS.includes(name)) name = 'home';
       VIEWS.forEach(v => {

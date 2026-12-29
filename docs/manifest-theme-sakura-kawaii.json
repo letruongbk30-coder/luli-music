@@ -1,0 +1,16 @@
+{
+  "name": "Yêu Kỹ Thuật.VN — Theme Sakura Kawaii",
+  "version": "2.6.0-theme-sakura-kawaii",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "theme-sakura-kawaii.bin",
+          "offset": 8388608
+        }
+      ]
+    }
+  ]
+}
