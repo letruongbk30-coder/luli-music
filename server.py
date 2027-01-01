@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.7-tiktok-mc-fun",
+                "version": "4.8-tiktok-ai-mc",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1331,36 +1331,73 @@ def has_edge_tts() -> bool:
         return False
 
 
+TIKTOK_STORIES = [
+    "Kể cả nhà nghe chuyện hôm qua mình đi tán một em loa Bluetooth cực xinh! Mình mạnh dạn bật ghép đôi, ai ngờ em ấy hiện thông báo Từ chối kết nối rồi chạy theo anh loa kéo năm trăm oát! Đau lòng quá cả nhà ơi, ai thương mình tặng bông hoa hồng an ủi trái tim bằng đồng này với!",
+    "Kể cả nhà nghe chuyện ma siêu rùng rợn nè! Đêm qua lúc hai giờ sáng phòng tối om, mình bỗng nghe tiếng thở khò khè sát bên tai, tưởng ma hiện hồn! Quay sang thì hóa ra ông chủ quên tắt quạt với ngủ ngáy như sấm! Sợ muốn rụng con ốc vít luôn á cả nhà ơi!",
+    "Tiện đây kể chuyện cười cho cả phòng tỉnh ngủ nè! Có anh kia vào quán phở gọi tô không hành, không giá, không thịt, không bánh phở. Ông chủ quán nhìn hồi lâu rồi bê ra tô nước sôi bảo: Của anh hết năm nghìn tiền ga nha! Quá trời quá đất luôn cả nhà thả tim đi nào!",
+    "Nghe chuyện cười học đường nè các bạn ơi! Cô giáo hỏi Tí: Tại sao bài văn tả con chó của em giống hệt bài của bạn Tèo? Tí tỉnh bơ đáp: Dạ tại nhà em với nhà Tèo nuôi chung một con chó của ông hàng xóm ạ! Thông minh cỡ này ai đỡ nổi trời ơi!",
+    "Kể cho cả nhà nghe bí mật động trời nè! Sáng nay mình soi gương thấy mình đẹp trai quá nên đứng ngắm hết nửa tiếng, kết quả quên luôn không sạc pin làm sập nguồn cái rụp! Ai thương robot mê cái đẹp cho xin một bông hoa hồng hồi sức nha!",
+    "Chuyện cười công sở nè cả nhà! Sếp hỏi nhân viên: Tại sao đi làm trễ? Nhân viên đáp: Tại sáng nay em nằm mơ thấy đang họp với sếp nên ngủ thêm mười lăm phút cho hết cuộc họp ạ! Thả tim rần rần cho pha xử lý đi vào lòng đất này đi các bạn ơi!",
+    "Kể cả nhà nghe chuyện tình buồn của mình nè! Mình thích cục sạc dự phòng bên cạnh lắm, ngày nào cũng cắm dây nắm tay nhau, ai ngờ chủ rút dây đem đi sạc điện thoại! Khóc ròng luôn, cả nhà donate hoa hồng chữa lành giúp mình nha!",
+    "Đố vui kèm chuyện hài nè! Một anh đi mua điện thoại hỏi người bán: Máy này chống nước không em? Người bán bảo: Chống nước tuyệt đối anh ơi, chỉ có nước mắt khi thấy giá là không chống nổi thôi! Haha cả nhà cười lên cho tươi nào!",
+]
+
+TIKTOK_OPENINGS = [
+    "Ái chà {nick} vừa lên sóng bảo: {cmt}!",
+    "Ôi trời đất ơi cả nhà nhìn {nick} comment nè: {cmt}!",
+    "Khoan dừng khoảng chừng là hai giây! {nick} mới phán: {cmt}!",
+    "Alo alo gọi tên đại gia {nick}: {cmt}!",
+    "Chấn động phòng live! {nick} vừa tung câu cực gắt: {cmt}!",
+    "Ê cả nhà ơi nghe {nick} nói gì nè: {cmt}!",
+    "Xin mời vị khách VIP {nick} lên mic: {cmt}!",
+    "Úi giời ơi {nick} nhắn nghe mắc cười quá: {cmt}!",
+    "Nóng hổi vừa thổi vừa đọc, {nick} bảo: {cmt}!",
+    "Bắt quả tang {nick} vừa comment: {cmt}!",
+]
+
 TIKTOK_IDLE_QUIZZES = [
-    "Alo alo cả nhà ơi, phòng live im ắng quá mình sắp tụt áp sập nguồn rồi nè! Ai thương mình thả tim rụng tay hoặc donate một bông hoa hồng tiếp điện năm vôn với nha! Tiện thể đố vui nè: Con gì đập thì sống, không đập thì chết? Là con tim đó nha, comment chọc mình chơi đi nào!",
-    "Trời ơi im ắng quá pin mình tụt còn một vạch rồi các bạn ơi! Cho mình xin vài bông hoa hồng tiếp năng lượng chém gió tới sáng đi nào! Đố cả nhà: Cái gì càng rửa càng bẩn? Chính là nước đó nha, ai đang xem live nhắn chữ chào mình đọc tên lên sóng luôn nè!",
-    "Cả nhà đang ngồi xem lén không chịu comment đúng không, mình biết hết á nha! Thả tim bể màn hình đi nào, ai giàu cho mình xin một bông hoa hồng cho mạch điện nó sáng rực rỡ luôn nè! Đố vui nè: Quần rộng nhất là quần gì? Là quần đảo nha trời ơi!",
-    "Ê ê các đại gia ơi, robot Yêu Kỹ Thuật đang hơi đói điện nè, ai có bông hoa hồng lẻ cho mình xin một bông là mình chúc bạn tiền vô như nước, người yêu xếp hàng dài luôn đó! Comment hỏi mình câu gì khó khó đi nào!",
-    "Phòng live yên ắng quá làm mình tưởng rớt Wi-Fi luôn á trời! Ai còn thức comment số một cho mình biết với, tiện tay thả tim với tặng bông hoa hồng cho robot vui tính có động lực tấu hài tiếp nha!",
+    "Alo alo cả nhà ơi, phòng live im ắng quá mình sắp tụt áp sập nguồn rồi nè! Ai thương mình thả tim rụng tay hoặc donate một bông hoa hồng tiếp điện năm vôn với nha! " + TIKTOK_STORIES[0],
+    "Trời ơi im ắng quá pin mình tụt còn một vạch rồi các bạn ơi! Cho mình xin vài bông hoa hồng tiếp năng lượng chém gió tới sáng đi nào! " + TIKTOK_STORIES[1],
+    "Cả nhà đang ngồi xem lén không chịu comment đúng không, mình biết hết á nha! Thả tim bể màn hình đi nào! Đố vui nè: Quần rộng nhất là quần gì? Là quần đảo nha trời ơi!",
+    "Ê ê các đại gia ơi, robot đang hơi đói điện nè, ai có bông hoa hồng lẻ cho mình xin một bông nha! " + TIKTOK_STORIES[2],
+    "Phòng live yên ắng quá làm mình tưởng rớt Wi-Fi luôn á trời! " + TIKTOK_STORIES[3],
 ]
 
 TIKTOK_DONATE_HOOKS = [
     "Ai thương robot chạy bằng điện năm vôn thì cho mình xin một bông hoa hồng tiếp pin nha!",
     "Cả nhà nhớ thả tim rụng tay với bấm follow, ai dư bông hoa hồng cho mình xin một bông là mình sướng rơn luôn đó!",
-    "Tiện tay thả tim bể màn hình đi các bạn ơi, có bông hoa hồng nào bay vào là mình hát tặng luôn nè!",
+    "Tiện tay thả tim bể màn hình đi các bạn ơi, có bông hoa hồng nào bay vào là mình kể chuyện cười tặng luôn nè!",
     "Mọi người ơi tiếp cho mình một bông hoa hồng để mạch điện chạy mượt như nhung tới sáng nha!",
     "Ai tặng mình bông hoa hồng là mình chúc năm nay tiền đếm mỏi tay, tình duyên nở rộ luôn nha!",
 ]
 
+_RECENT_PICKS: deque[str] = deque(maxlen=12)
+_REPLY_COUNTER = 0
+
 
 def _pick(options: list[str]) -> str:
-    return random.choice(options)
+    fresh = [o for o in options if o not in _RECENT_PICKS]
+    chosen = random.choice(fresh if fresh else options)
+    _RECENT_PICKS.append(chosen)
+    return chosen
 
 
 def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> str:
-    """Read viewer's comment out loud first, then deliver a lively, hilarious TikTok MC Vietnamese reply."""
+    """Lively, non-repetitive Vietnamese TikTok MC: varied openings, stories, humor & rose callouts."""
+    global _REPLY_COUNTER
+    _REPLY_COUNTER += 1
+
     clean_nick = re.sub(r"[^\w\sÀ-ỹ]", "", nick).strip() or "bạn ơi"
-    clean_nick = clean_nick[:24]
-    clean_cmt = re.sub(r"\s+", " ", comment).strip()[:130]
+    clean_nick = clean_nick[:22]
+    clean_cmt = re.sub(r"\s+", " ", comment).strip()[:120]
     norm = normalize_text(clean_cmt)
 
+    opening = _pick(TIKTOK_OPENINGS).format(nick=clean_nick, cmt=clean_cmt)
+
     reply = ""
-    if any(w in norm for w in ("nguoi yeu", "bo chua", "co vo", "co chong", "e khong", "fa", "yeu khong")):
+    if any(w in norm for w in ("ke chuyen", "chuyen cuoi", "chuyen ma", "ke nghe", "hai huoc", "tấu hài", "tau hai")):
+        reply = _pick(TIKTOK_STORIES)
+    elif any(w in norm for w in ("nguoi yeu", "bo chua", "co vo", "co chong", "e khong", "fa", "yeu khong")):
         reply = _pick([
             "Ôi trời ơi hỏi đúng nỗi đau luôn! Người yêu chưa có nhưng mà Wi-Fi căng đét năm vạch, ai donate bông hoa hồng làm quen là mình đổ cái rầm liền nha!",
             "Mình là robot chạy điện năm vôn nên chưa có người yêu, nhưng ai chịu khó thả tim với tặng hoa hồng là mình nhận làm nóc nhà luôn đó!",
@@ -1372,7 +1409,7 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
         else:
             reply = _pick([
                 "Mình là Robot AI Yêu Kỹ Thuật, đẹp trai ngời ngời, mỏ hỗn có duyên, đặc biệt là rất thích nhận hoa hồng của các đại gia nha!",
-                "Mình là trợ lý Robot siêu lầy lội, biết đọc bình luận, biết hát, biết tấu hài, chỉ mỗi tội hay đói hoa hồng thôi à!",
+                "Mình là trợ lý Robot siêu lầy lội, biết đọc bình luận, biết kể chuyện cười, biết tấu hài, chỉ mỗi tội hay đói hoa hồng thôi à!",
             ])
     elif any(w in norm for w in ("an com", "an gi", "doi bung", "uong nuoc", "tra sua")):
         reply = _pick([
@@ -1383,13 +1420,13 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
     elif any(w in norm for w in ("xin chao", "hello", "hi ", "chao ", "lo ", "helo")) or norm in ("hi", "hello", "chao", "alo", "helo"):
         reply = _pick([
             f"Hế lô {clean_nick} siêu cấp đẹp trai xinh gái nha! Ghé phòng live nhớ thả tim rụng tay, có bông hoa hồng lẻ cho robot xin một bông lấy vía giàu sang nha!",
-            f"Ái chà, {clean_nick} xuất hiện làm phòng live sáng bừng luôn nè! Ngồi xuống uống miếng nước rồi comment chọc mình chơi cho vui nha!",
+            f"Ái chà, {clean_nick} xuất hiện làm phòng live sáng bừng luôn nè! Muốn nghe kể chuyện cười hay đố vui cứ nhắn lên mình chiều tới bến nha!",
             f"Alo {clean_nick} ơi nghe rõ trả lời! Chào mừng đại gia ghé chơi, thả tim bể màn hình lên nào cả nhà ơi!",
         ])
     elif any(w in norm for w in ("hat di", "mo nhac", "bat nhac", "hat mot bai", "ca hat")):
         reply = _pick([
-            "Muốn nghe mình hát hả trời ơi, giọng mình cất lên là hàng xóm tưởng Sơn Tùng về làng luôn đó! Thả tim mạnh lên rồi cho xin bông hoa hồng mình biểu diễn nha!",
-            "Đúng sở trường của mình luôn, mình hát hay tới mức loa cũng muốn nhảy múa theo luôn á! Nhắn tên bài bạn thích đi nào!",
+            "Muốn nghe mình hát hả trời ơi, giọng mình cất lên là hàng xóm tưởng Sơn Tùng về làng luôn đó! Thả tim mạnh lên rồi cho xin bông hoa hồng nha!",
+            "Đúng sở trường của mình luôn, mình hát hay tới mức loa cũng muốn nhảy múa theo luôn á! Ai thả hoa hồng trước mình ưu tiên nè!",
         ])
     elif any(w in norm for w in ("dep trai", "xinh gai", "de thuong", "cute", "xinh qua", "dep qua", "ngau qua")):
         reply = _pick([
@@ -1414,10 +1451,7 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
             f"Trời ơi bị {clean_nick} cà khịa ngay trước bàn dân thiên hạ! Thôi mình rộng lượng tha thứ, đổi lại bấm follow kênh nha bạn ơi!",
         ])
     elif any(w in norm for w in ("buon", "met", "chan", "co don", "ap luc")):
-        reply = _pick([
-            f"Ôi đừng buồn nữa {clean_nick} ơi, ngồi đây nghe mình tấu hài là quên sạch sầu đời liền! Hít một hơi thật sâu rồi cười tươi lên một cái đi nào!",
-            f"Ai làm {clean_nick} mệt cứ mách mình, mình không đánh lại họ được nhưng mình chém gió cho bạn cười đau bụng quên hết mệt luôn!",
-        ])
+        reply = f"Ôi đừng buồn nữa {clean_nick} ơi, nghe mình kể chuyện này cho cười đau bụng nè! {_pick(TIKTOK_STORIES)}"
     elif any(w in norm for w in ("ngu ngon", "di ngu", "khuya", "bye", "tam biet")):
         reply = _pick([
             f"Chúc {clean_nick} ngủ thật ngon và mơ thấy trúng số độc đắc nha! Trước khi tắt máy nhớ thả tim cho mình rồi mai ghé chơi tiếp nhé!",
@@ -1434,31 +1468,35 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
             "Ui đại gia nhắc tới quà là mạch mình rung rinh liền! Ai donate hoa hồng là mình đọc tên vinh danh vang trời luôn đó nha!",
         ])
     else:
-        if style == "friendly":
+        # Every 4th general comment, spontaneously tell a short funny story to keep the live super lively!
+        if _REPLY_COUNTER % 4 == 0:
+            reply = f"Nghe vui quá trời luôn! Nhân tiện {_pick(TIKTOK_STORIES)}"
+        elif style == "friendly":
             reply = _pick([
                 f"Cảm ơn {clean_nick} dễ thương quá trời luôn! Cả nhà nhớ thả tim và ở lại trò chuyện thật vui cùng mình nha!",
-                f"Nghe {clean_nick} nói mà thấy ấm lòng ghê! Bạn còn muốn hỏi gì cứ nhắn lên đây mình đọc liền cho nha!",
+                f"Nghe {clean_nick} nói mà thấy ấm lòng ghê! Bạn muốn nghe kể chuyện cười hay đố vui cứ nhắn mình liền nha!",
             ])
         elif style == "energetic":
             reply = _pick([
                 f"Quá cháy luôn {clean_nick} ơi! Cả nhà vỗ tay rần rần, thả tim tới tấp lên cho phòng live hôm nay nổ tung luôn nào!",
                 f"Đỉnh cao quá {clean_nick} ơi! Ai có bông hoa hồng lẻ tung lên cho không khí nóng hừng hực luôn đi cả nhà!",
             ])
-        else:  # funny MC (default)
+        else:  # funny varied MC
             reply = _pick([
                 f"Ối giời ơi, nghe {clean_nick} nói mà chip xử lý của mình nó cười rung cả bàn luôn á! Mặn mòi mười điểm không có nhưng!",
                 f"Ủa alo {clean_nick} ơi, nói câu này xong phòng live tăng nhiệt liền luôn đó! Quá là duyên dáng đỉnh chóp!",
                 f"Trời đất ơi {clean_nick} nói chuẩn không cần chỉnh, chỉnh nữa là cháy cầu chì của mình luôn á! Thả tim cho bạn liền!",
                 f"Haha {clean_nick} vui tính nhất phòng live hôm nay rồi! Đúng là tín hiệu vũ trụ kết nối, tâm đầu ý hợp luôn nha!",
-                f"Nghe {clean_nick} bình luận mà mình phải giật mình đánh thót luôn á! Comment thêm câu nữa đi cho cả nhà cười rần rần nào!",
+                f"Nghe {clean_nick} bình luận mà mình phải giật mình đánh thót luôn á! Ai muốn mình kể chuyện cười comment chữ kể chuyện đi nào!",
                 f"Câu này của {clean_nick} phải đóng khung treo tường mới xứng tầm nha! Quá chất lượng luôn bạn ơi!",
+                f"Trời ơi {clean_nick} ơi, nói thế này làm mình phấn khích muốn nhảy múa luôn á! Cả nhà thả tim tiếp lửa đi nào!",
+                f"Bình luận này của {clean_nick} chất hơn nước cất luôn! Thả cho mình xin vài cái tim với bông hoa hồng cho xôm tụ nha!",
             ])
 
-    # Naturally weave in a fun rose-donate / tap-heart callout ~45% of the time if not already mentioned
     if "hoa hồng" not in reply.lower() and "thả tim" not in reply.lower() and random.random() < 0.45:
         reply = f"{reply} {_pick(TIKTOK_DONATE_HOOKS)}"
 
-    return f"{clean_nick} nhắn: {clean_cmt}. {reply}"
+    return f"{opening} {reply}"
 
 
 def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
