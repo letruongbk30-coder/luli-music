@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.2-tiktok-euler",
+                "version": "4.3-tiktok-ws",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1525,15 +1525,30 @@ class TikTokRoomSession:
                     self._enqueue_event("follow", str(nick))
 
                 async def _runner() -> None:
-                    await client.start()
-                    while not self.stop_flag and getattr(client, "connected", True):
-                        if time.time() - self.last_poll_at > 120:
-                            try:
-                                await client.disconnect()
-                            except Exception:
-                                pass
-                            break
-                        await asyncio.sleep(2.0)
+                    ws_task = await client.start()
+                    if ws_task is not None:
+                        while not self.stop_flag and not ws_task.done():
+                            if time.time() - self.last_poll_at > 120:
+                                try:
+                                    await client.disconnect()
+                                except Exception:
+                                    pass
+                                break
+                            await asyncio.sleep(2.0)
+                        if not ws_task.done():
+                            ws_task.cancel()
+                        else:
+                            # Surface any WebSocket exception into the outer except block
+                            ws_task.result()
+                    else:
+                        while not self.stop_flag:
+                            if time.time() - self.last_poll_at > 120:
+                                try:
+                                    await client.disconnect()
+                                except Exception:
+                                    pass
+                                break
+                            await asyncio.sleep(2.0)
 
                 loop.run_until_complete(_runner())
             except Exception as exc:
