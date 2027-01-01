@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.4-tiktok-tts-fallback",
+                "version": "4.5-tiktok-realtime",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1424,24 +1424,33 @@ def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
 
 
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Synthesize Vietnamese speech: try edge-tts first, auto-fallback to Google Vietnamese TTS."""
+    """Ultra-fast real-time Vietnamese TTS (~0.35s via Google VI TTS, fallback to edge-tts)."""
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
     generated = False
 
-    if has_edge_tts():
+    # Fast path: Google VI TTS (~0.35s, zero 12s WebSocket hang on cloud IPs)
+    if voice != "male":
+        try:
+            _google_vi_tts_to_mp3(text, tmp_mp3)
+            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
+                generated = True
+        except Exception as exc:
+            print(f"[TTS] Google VI lỗi ({exc}), thử edge-tts...", flush=True)
+
+    if not generated and has_edge_tts():
         try:
             import edge_tts
             voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
 
             async def _gen() -> None:
-                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+6%")
-                await comm.save(str(tmp_mp3))
+                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+8%")
+                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=5.0)
 
             asyncio.run(_gen())
             if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
                 generated = True
         except Exception as exc:
-            print(f"[TTS] edge-tts lỗi ({exc}), chuyển sang giọng dự phòng Google VI...", flush=True)
+            print(f"[TTS] edge-tts lỗi ({exc}), dùng Google VI dự phòng...", flush=True)
 
     if not generated:
         _google_vi_tts_to_mp3(text, tmp_mp3)
@@ -1464,7 +1473,7 @@ class TikTokRoomSession:
     def __init__(self, username: str) -> None:
         self.username = username.lower()
         self.lock = threading.Lock()
-        self.queue: deque[dict[str, Any]] = deque(maxlen=18)
+        self.queue: deque[dict[str, Any]] = deque(maxlen=4)
         self.user_last_reply: dict[str, float] = {}
         self.last_poll_at = time.time()
         self.last_activity_at = time.time()
@@ -1628,7 +1637,9 @@ class TikTokManager:
         item = None
         with session.lock:
             if session.queue:
-                item = session.queue.popleft()
+                # Pop newest comment so robot always replies in real-time (zero backlog delay!)
+                item = session.queue.pop()
+                session.queue.clear()
             elif quiz_min > 0 and session.connected and (time.time() - session.last_activity_at >= quiz_min * 60):
                 session.last_activity_at = time.time()
                 item = {"type": "quiz"}
