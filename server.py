@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "5.0-tiktok-groq-live",
+                "version": "5.1-tiktok-neural-voice",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1113,6 +1113,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                     "nick": nick,
                     "comment": comment,
                     "spoken": spoken,
+                    "tts_engine": job.source_name,
                     "stream_url": f"/stream/track/{job.token}",
                 })
             except Exception as exc:
@@ -1664,10 +1665,11 @@ def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
 
 
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Fast real-time Vietnamese TTS with 10-min backoff if edge-tts is blocked on cloud IP."""
+    """Use expressive Microsoft Neural Vietnamese voice (HoaiMy / NamMinh) with 8s timeout, fallback to Google VI."""
     global _EDGE_TTS_BACKOFF_UNTIL
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
     generated = False
+    tts_engine = "google_vi"
 
     if has_edge_tts() and time.time() >= _EDGE_TTS_BACKOFF_UNTIL:
         try:
@@ -1675,15 +1677,18 @@ def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Li
             voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
 
             async def _gen() -> None:
-                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+12%", pitch="+4Hz")
-                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=2.5)
+                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+10%")
+                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=8.0)
 
             asyncio.run(_gen())
-            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
+            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 200:
                 generated = True
+                tts_engine = voice_name
         except Exception as exc:
-            _EDGE_TTS_BACKOFF_UNTIL = time.time() + 600.0
-            print(f"[TTS] edge-tts lỗi ({exc}), dùng Google VI nhanh trong 10 phút...", flush=True)
+            err_msg = f"{type(exc).__name__}: {exc}"
+            if "1006" in err_msg or "403" in err_msg:
+                _EDGE_TTS_BACKOFF_UNTIL = time.time() + 180.0
+            print(f"[TTS] edge-tts lỗi ({err_msg}), dùng Google VI dự phòng...", flush=True)
 
     if not generated:
         _google_vi_tts_to_mp3(text, tmp_mp3)
@@ -1694,7 +1699,7 @@ def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Li
         http_headers={},
         is_live=False,
         duration=10,
-        source_name="tiktok_tts",
+        source_name=tts_engine,
     )
     ffmpeg_path = find_ffmpeg()
     if ffmpeg_path:
