@@ -998,7 +998,8 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.8-tiktok-ai-mc",
+                "version": "4.9-tiktok-smart-ai",
+                "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1373,6 +1374,91 @@ TIKTOK_DONATE_HOOKS = [
 
 _RECENT_PICKS: deque[str] = deque(maxlen=12)
 _REPLY_COUNTER = 0
+_AI_ROOM_HISTORY: deque[str] = deque(maxlen=6)
+
+
+def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> Optional[str]:
+    """Call ultra-fast Groq (Llama 3.3 70B, ~0.35s) or Gemini (2.5 Flash) for genuinely smart, witty MC replies."""
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not groq_key and not gemini_key:
+        return None
+
+    style_desc = {
+        "friendly": "thân thiện, dễ thương, ấm áp và vui vẻ",
+        "energetic": "siêu sôi động, bùng nổ như MC hoạt náo chuyên nghiệp",
+    }.get(style, "cực kỳ thông minh, hài hước, lầy lội, cà khịa nhẹ có duyên kiểu MC TikTok Việt Nam")
+
+    intro_hint = f" Thông tin phòng live: {intro}." if intro else ""
+    hist_hint = (" Các câu gần đây: " + " | ".join(list(_AI_ROOM_HISTORY)[-3:])) if _AI_ROOM_HISTORY else ""
+    system_prompt = (
+        f"Bạn là MC Robot AI tiếng Việt tên Yêu Kỹ Thuật đang livestream trên TikTok, phong cách {style_desc}.{intro_hint} "
+        "Nhiệm vụ: Đọc tự nhiên tên và bình luận của khán giả rồi trả lời THÔNG MINH, ĐÚNG TRỌNG TÂM câu họ hỏi hoặc bình luận, "
+        "pha trò duyên dáng hoặc kể mẩu chuyện siêu ngắn nếu họ muốn nghe chuyện. "
+        "Quy tắc bắt buộc: Chỉ trả lời 2 đến 3 câu ngắn gọn bằng tiếng Việt tự nhiên để đọc trực tiếp ra loa; "
+        "KHÔNG dùng emoji, KHÔNG dùng dấu sao hay ký hiệu markdown; KHÔNG lặp lại mở bài nhàm chán; "
+        "thỉnh thoảng khéo léo rủ cả nhà thả tim hoặc donate bông hoa hồng tiếp pin 5V."
+    )
+    user_prompt = f"Khán giả tên '{nick}' vừa bình luận: '{comment}'.{hist_hint}\nHãy đọc tên + bình luận của họ rồi đáp trả ngay!"
+
+    if groq_key:
+        try:
+            payload = json.dumps({
+                "model": "llama-3.3-70b-versatile",
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.9,
+                "max_tokens": 180,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "YeuKyThuatBot/4.9",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=3.5) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            txt = str(data["choices"][0]["message"]["content"]).strip()
+            txt = re.sub(r"[*_#`~]", "", txt)
+            txt = re.sub(r"\s+", " ", txt).strip()
+            if len(txt) >= 10:
+                _AI_ROOM_HISTORY.append(f"{nick}: {comment} -> {txt[:80]}")
+                return txt
+        except Exception as exc:
+            print(f"[AI-GROQ] Lỗi ({exc}), chuyển dự phòng...", flush=True)
+
+    if gemini_key:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
+            payload = json.dumps({
+                "system_instruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"parts": [{"text": user_prompt}]}],
+                "generationConfig": {"temperature": 0.9, "maxOutputTokens": 180},
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=4.0) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            txt = str(data["candidates"][0]["content"]["parts"][0]["text"]).strip()
+            txt = re.sub(r"[*_#`~]", "", txt)
+            txt = re.sub(r"\s+", " ", txt).strip()
+            if len(txt) >= 10:
+                _AI_ROOM_HISTORY.append(f"{nick}: {comment} -> {txt[:80]}")
+                return txt
+        except Exception as exc:
+            print(f"[AI-GEMINI] Lỗi ({exc}), chuyển dự phòng...", flush=True)
+
+    return None
 
 
 def _pick(options: list[str]) -> str:
@@ -1391,6 +1477,11 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
     clean_nick = clean_nick[:22]
     clean_cmt = re.sub(r"\s+", " ", comment).strip()[:120]
     norm = normalize_text(clean_cmt)
+
+    # Try real-time smart AI LLM first (Groq Llama 3.3 70B / Gemini 2.5 Flash, ~0.4s!)
+    ai_reply = _call_smart_ai_reply(clean_nick, clean_cmt, style=style, intro=intro)
+    if ai_reply:
+        return ai_reply
 
     opening = _pick(TIKTOK_OPENINGS).format(nick=clean_nick, cmt=clean_cmt)
 
