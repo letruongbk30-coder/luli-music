@@ -998,7 +998,8 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.1-tiktok-stable",
+                "version": "4.2-tiktok-euler",
+                "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
                 "tiktok_live": has_tiktok_live(),
@@ -1476,6 +1477,14 @@ class TikTokRoomSession:
             return
         from TikTokLive import TikTokLiveClient
         from TikTokLive.events import CommentEvent, ConnectEvent, DisconnectEvent, FollowEvent, GiftEvent
+        euler_key = (os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()
+        if euler_key:
+            os.environ["SIGN_API_KEY"] = euler_key
+            try:
+                from TikTokLive.client.web.web_settings import WebDefaults
+                WebDefaults.tiktok_sign_api_key = euler_key
+            except Exception:
+                pass
 
         while not self.stop_flag:
             if time.time() - self.last_poll_at > 95:
