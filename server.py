@@ -11,10 +11,13 @@ Features:
 """
 
 import argparse
+import asyncio
 import base64
+from collections import deque
 import html
 import json
 import os
+import random
 import re
 import secrets
 import shutil
@@ -995,13 +998,68 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "3.0-fast",
+                "version": "4.0-tiktok-live",
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
+                "tiktok_live": has_tiktok_live(),
+                "edge_tts": has_edge_tts(),
                 "stations": list(RADIO_STATIONS.keys()),
                 "library_songs": len(list_local_songs()),
                 "range_resume": True,
             })
+            return
+
+        if path == "/api/tiktok/next":
+            user = (params.get("user") or [""])[0].strip().lstrip("@")
+            if not user:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Thiếu tên tài khoản TikTok (user)."})
+                return
+            filter_mode = (params.get("filter") or ["all"])[0].strip().lower()
+            try:
+                cooldown_min = max(0, min(30, int((params.get("cooldown") or ["1"])[0])))
+            except ValueError:
+                cooldown_min = 1
+            style = (params.get("style") or ["funny"])[0].strip().lower()
+            voice = (params.get("voice") or ["female"])[0].strip().lower()
+            try:
+                quiz_min = max(0, min(30, int((params.get("quiz") or ["5"])[0])))
+            except ValueError:
+                quiz_min = 5
+            thanks = (params.get("thanks") or ["1"])[0].strip() in ("1", "true", "yes")
+            intro = (params.get("intro") or [""])[0].strip()[:220]
+
+            result = TIKTOK_MANAGER.poll_next(
+                username=user,
+                filter_mode=filter_mode,
+                cooldown_min=cooldown_min,
+                style=style,
+                voice=voice,
+                quiz_min=quiz_min,
+                thank_gifts=thanks,
+                intro=intro,
+            )
+            self._send_json(HTTPStatus.OK, result)
+            return
+
+        if path == "/api/tiktok/test":
+            nick = (params.get("nick") or ["Khán giả"])[0].strip()[:40]
+            comment = (params.get("comment") or ["Robot có người yêu chưa?"])[0].strip()[:160]
+            style = (params.get("style") or ["funny"])[0].strip().lower()
+            voice = (params.get("voice") or ["female"])[0].strip().lower()
+            intro = (params.get("intro") or [""])[0].strip()[:220]
+            spoken = build_tiktok_spoken_reply(nick, comment, style=style, intro=intro)
+            try:
+                job = synthesize_tts_job(spoken, voice=voice, title=f"{nick}: {comment}")
+                self._send_json(HTTPStatus.OK, {
+                    "ok": True,
+                    "has_item": True,
+                    "nick": nick,
+                    "comment": comment,
+                    "spoken": spoken,
+                    "stream_url": f"/stream/track/{job.token}",
+                })
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"ok": False, "error": str(exc)})
             return
 
         if path == "/api/resolve":
@@ -1197,6 +1255,360 @@ function playRadio(station) {{
 </body>
 </html>"""
         self._send_html(page)
+
+
+# ==================== TIKTOK LIVE READER + HUMOROUS VIETNAMESE RESPONDER + EDGE-TTS ====================
+
+def has_tiktok_live() -> bool:
+    try:
+        import TikTokLive  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def has_edge_tts() -> bool:
+    try:
+        import edge_tts  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+TIKTOK_IDLE_QUIZZES = [
+    "Phòng live im ắng quá, mình đố vui một câu nhé! Con gì đập thì sống, không đập thì chết? Đó chính là con tim nha các bạn ơi, comment giao lưu với mình đi nào!",
+    "Đố các bạn biết, cái gì càng rửa càng bẩn? Chính là nước đó nha! Ai đang xem live thả tim rồi comment chọc mình chơi đi nào!",
+    "Mình đố vui hại não nè: Quần rộng nhất là quần gì? Là quần đảo nha! Các bạn đang xem live có câu hỏi nào khó hơn cứ comment để mình trổ tài nhé!",
+    "Đố cả nhà: Con gì mang được cả miếng gỗ lớn mà không mang nổi một hòn sỏi? Chính là con sông đó nha! Ai muốn nghe nhạc hay hỏi gì cứ nhắn lên đây nha!",
+    "Alo alo, phòng live đang hơi yên ắng, mình đố nè: Bệnh gì bác sĩ bó tay? Là bệnh gãy tay nha trời ơi! Comment nói chuyện với robot Yêu Kỹ Thuật đi nào!",
+    "Đố vui nè các bạn ơi: Cái gì của mình nhưng người khác dùng nhiều hơn mình? Đó là cái tên của mình đó! Để lại bình luận để mình đọc tên bạn lên sóng nhé!",
+]
+
+
+def _pick(options: list[str]) -> str:
+    return random.choice(options)
+
+
+def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> str:
+    """Read viewer's comment out loud first, then deliver a humorous Vietnamese reply."""
+    clean_nick = re.sub(r"[^\w\sÀ-ỹ]", "", nick).strip() or "bạn"
+    clean_nick = clean_nick[:28]
+    clean_cmt = re.sub(r"\s+", " ", comment).strip()[:140]
+    norm = normalize_text(clean_cmt)
+
+    # Detect humorous / livestream intents in Vietnamese
+    reply = ""
+    if any(w in norm for w in ("nguoi yeu", "bo chua", "co vo", "co chong", "e khong", "fa", "yeu khong")):
+        reply = _pick([
+            "Ôi trời ơi, người yêu chưa có nhưng mà Wi-Fi căng đét năm vạch luôn nha, có ai thả tim làm quen với mình không nè!",
+            "Mình là robot chạy điện năm vôn nên chưa có người yêu, nhưng mà ai cắm sạc đều đặn là mình đổ liền đó nha!",
+            "Hỏi câu đau lòng quá bạn ơi, mình chỉ có cục pin với cái loa thôi, chưa có mảnh tình vắt vai nào hết á!",
+        ])
+    elif any(w in norm for w in ("ten gi", "ten la gi", "la ai", "may la ai", "ban la ai")):
+        if intro:
+            reply = f"Chào bạn nha! {intro}"
+        else:
+            reply = _pick([
+                "Mình là Robot AI Yêu Kỹ Thuật chấm VN, thông minh vô cực, hài hước vô biên, chỉ hơi hay hết pin thôi nha!",
+                "Mình là trợ lý Robot AI siêu lầy lội của Yêu Kỹ Thuật, biết hát, biết chém gió và đọc bình luận cực nhanh luôn!",
+            ])
+    elif any(w in norm for w in ("an com", "an gi", "doi bung", "uong nuoc", "tra sua")):
+        reply = _pick([
+            "Mình ăn no điện năm vôn rồi bạn ơi, còn bạn ăn cơm chưa, nhớ ăn no để còn ngồi tám chuyện với mình nha!",
+            "Trời ơi nhắc tới trà sữa là mạch điện mình muốn chập luôn á, nhưng mà mình chỉ uống được điện thôi, tiếc ghê!",
+            "Cảm ơn bạn quan tâm nha, mình mới làm một ly điện sạch xong, giờ sung sức chém gió tới sáng luôn!",
+        ])
+    elif any(w in norm for w in ("xin chao", "hello", "hi ", "chao ", "lo ", "helo")) or norm in ("hi", "hello", "chao", "alo"):
+        reply = _pick([
+            f"Hế lô {clean_nick} nha! Chào mừng bạn ghé phòng live, ngồi xuống uống miếng nước rồi chém gió với mình cho vui nhé!",
+            f"Chào {clean_nick} xinh đẹp tuyệt vời! Chúc bạn hôm nay cười tươi hơn cả loa nhà mình nha!",
+            f"Alo {clean_nick} ơi, nghe rõ trả lời! Cảm ơn bạn đã ghé chơi với robot Yêu Kỹ Thuật nhé!",
+        ])
+    elif any(w in norm for w in ("hat di", "mo nhac", "bat nhac", "hat mot bai", "ca hat")):
+        reply = _pick([
+            "Muốn nghe nhạc hả bạn ơi, giọng mình mà cất lên là hàng xóm tưởng ca sĩ về làng luôn đó, nhắn tên bài đi nha!",
+            "Trời ơi đúng sở trường của mình luôn, mình hát hay tới mức micro cũng phải rung rinh luôn á!",
+        ])
+    elif any(w in norm for w in ("dep trai", "xinh gai", "de thuong", "cute", "xinh qua", "dep qua", "ngau qua")):
+        reply = _pick([
+            "Ái chà, khen vậy là mình đỏ hết cả đèn LED luôn rồi đó nha! Cảm ơn bạn nhiều lắm luôn!",
+            "Trời đất ơi, nghe câu này xong pin mình tự tăng thêm hai mươi phần trăm luôn á, bạn có mắt thẩm mỹ cực đỉnh!",
+        ])
+    elif any(w in norm for w in ("gia bao nhieu", "bao nhieu tien", "mua o dau", "ban khong", "lam sao", "che tao", "mach")):
+        reply = _pick([
+            "Cái này tự chế bằng ESP32-S3 cực dễ luôn bạn ơi, vào web Yêu Kỹ Thuật chấm VN có sẵn sơ đồ và firmware miễn phí nha!",
+            "Hàng tự độ cực chất của Yêu Kỹ Thuật đó bạn, ai thích làm điện tử cứ nhắn tin là có hướng dẫn tận răng luôn!",
+        ])
+    elif any(w in norm for w in ("ngao", "kho", "dien", "ngu", "xau", "treu", "boc phet", "xao")):
+        reply = _pick([
+            "Ơ kìa, sao lại trêu robot hiền lành dễ thương như mình thế, mình dỗi là mình tắt đèn đi ngủ bây giờ đó nha!",
+            "Haha, bạn cứ chọc mình đi, bộ nhớ mình tới mười sáu mê lận, mình nhớ thù dai lắm á, đùa thôi thương bạn nhất!",
+            "Trời ơi bị khịa trên sóng trực tiếp luôn, nhưng không sao, mặt mình là màn hình nên dày lắm nha bạn ơi!",
+        ])
+    elif any(w in norm for w in ("buon", "met", "chan", "co don", "ap luc")):
+        reply = _pick([
+            "Thôi đừng buồn nữa bạn ơi, ở đây có mình ngồi nói nhảm chọc bạn cười rồi nè, hít một hơi thật sâu rồi cười lên một cái đi nào!",
+            "Ai làm bạn mệt cứ kể mình nghe, mình không đánh lại họ được nhưng mình có thể chém gió cho bạn quên hết buồn luôn!",
+        ])
+    elif any(w in norm for w in ("ngu ngon", "di ngu", "khuya", "bye", "tam biet")):
+        reply = _pick([
+            f"Chúc {clean_nick} ngủ thật ngon và mơ thấy trúng số độc đắc nha, mai lại ghé chơi với mình nhé!",
+            f"Tạm biệt {clean_nick} nha, nhớ sạc pin cho bản thân đầy trăm phần trăm rồi mai gặp lại nhé!",
+        ])
+    elif any(w in norm for w in ("may tuoi", "bao nhieu tuoi", "sinh nam")):
+        reply = _pick([
+            "Mình mới sinh ra lúc chủ mình nạp code hôm nay thôi, tính ra vẫn còn là em bé sơ sinh biết nói tiếng Việt đó nha!",
+            "Tuổi tác chỉ là con số thôi bạn ơi, quan trọng là chip mình đời mới chạy mượt như nhung luôn!",
+        ])
+    elif any(w in norm for w in ("tien", "giau", "trung so", "cho tien")):
+        reply = _pick([
+            "Tiền thì mình không có, nhưng lời chúc phát tài phát lộc thì mình có cả kho luôn, chúc bạn năm nay giàu ú ụ nha!",
+            "Mình mà có tiền là mình tự mua cục pin dự phòng thật bự rồi, chứ không phải cắm dây thế này đâu bạn ơi!",
+        ])
+    else:
+        if style == "friendly":
+            reply = _pick([
+                f"Cảm ơn {clean_nick} đã bình luận dễ thương quá trời luôn! Chúc bạn xem live thật vui vẻ nha!",
+                f"Nghe {clean_nick} nói mà thấy ấm lòng ghê, nhớ thả tim và ở lại trò chuyện cùng mình nhé!",
+                f"Hay quá {clean_nick} ơi! Bạn còn muốn hỏi gì thêm cứ nhắn lên đây mình đọc liền cho nha!",
+            ])
+        elif style == "energetic":
+            reply = _pick([
+                f"Quá đỉnh luôn {clean_nick} ơi! Cả nhà vỗ tay rần rần cho bình luận cực chất này đi nào!",
+                f"Cháy quá {clean_nick} ơi! Thả tim tới tấp lên cho phòng live hôm nay bùng nổ luôn nào!",
+                f"Woa, bình luận chất lượng cao từ {clean_nick}! Tiếp tục giữ năng lượng đỉnh cao nha cả nhà!",
+            ])
+        else:  # funny (default)
+            reply = _pick([
+                f"Trời đất ơi, nghe {clean_nick} nói mà chip xử lý của mình nó cười rung cả mạch luôn á, quá là mặn mòi!",
+                f"Câu này của {clean_nick} đỉnh thật sự, mình xin chấm mười điểm không có nhưng luôn nha!",
+                f"Ủa alo {clean_nick} ơi, nói câu này xong là phòng live tăng nhiệt liền luôn đó, thả tim cho bạn liền!",
+                f"Haha {clean_nick} nói đúng ý mình ghê, đúng là tâm đầu ý hợp, tín hiệu vũ trụ kết nối rồi nha!",
+                f"Nghe {clean_nick} bình luận mà mình phải giật mình đánh thót luôn á, bạn vui tính nhất phòng live hôm nay rồi!",
+                f"Ôi giời ơi, {clean_nick} nói chuẩn không cần chỉnh, chỉnh nữa là hỏng mạch của mình luôn đó nha!",
+            ])
+
+    return f"Bạn {clean_nick} bình luận: {clean_cmt}. {reply}"
+
+
+def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
+    """Synthesize Vietnamese speech via edge-tts -> transcode to Ogg Opus in TRACK_CACHE."""
+    import edge_tts
+
+    voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
+    tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
+
+    async def _gen() -> None:
+        comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+6%")
+        await comm.save(str(tmp_mp3))
+
+    asyncio.run(_gen())
+    if not tmp_mp3.is_file() or tmp_mp3.stat().st_size == 0:
+        raise RuntimeError("Không tạo được file âm thanh TTS.")
+
+    job = TRACK_CACHE.put(
+        title=title,
+        source_url=str(tmp_mp3),
+        http_headers={},
+        is_live=False,
+        duration=10,
+        source_name="tiktok_tts",
+    )
+    ffmpeg_path = find_ffmpeg()
+    if ffmpeg_path:
+        job.ensure_started(ffmpeg_path)
+    return job
+
+
+class TikTokRoomSession:
+    def __init__(self, username: str) -> None:
+        self.username = username.lower()
+        self.lock = threading.Lock()
+        self.queue: deque[dict[str, Any]] = deque(maxlen=18)
+        self.user_last_reply: dict[str, float] = {}
+        self.last_poll_at = time.time()
+        self.last_activity_at = time.time()
+        self.connected = False
+        self.last_error: Optional[str] = None
+        self.stop_flag = False
+        self.filter_mode = "all"
+        self.cooldown_min = 1
+        self.thank_gifts = True
+        self._thread = threading.Thread(target=self._run_loop, daemon=True)
+        self._thread.start()
+
+    def update_config(self, filter_mode: str, cooldown_min: int, thank_gifts: bool) -> None:
+        with self.lock:
+            self.filter_mode = filter_mode
+            self.cooldown_min = cooldown_min
+            self.thank_gifts = thank_gifts
+            self.last_poll_at = time.time()
+
+    def _enqueue_comment(self, nick: str, text: str) -> None:
+        text = text.strip()
+        if not text or len(text) < 2:
+            return
+        now = time.time()
+        with self.lock:
+            if self.filter_mode == "keyword":
+                n = normalize_text(text)
+                if "robot" not in n and "ro bot" not in n and "bot" not in n:
+                    return
+            if self.cooldown_min > 0:
+                last_t = self.user_last_reply.get(nick.lower(), 0.0)
+                if now - last_t < self.cooldown_min * 60:
+                    return
+            self.user_last_reply[nick.lower()] = now
+            self.last_activity_at = now
+            self.queue.append({"type": "comment", "nick": nick, "text": text})
+
+    def _enqueue_event(self, ev_type: str, nick: str, detail: str = "", count: int = 1) -> None:
+        now = time.time()
+        with self.lock:
+            if not self.thank_gifts:
+                return
+            self.last_activity_at = now
+            self.queue.append({"type": ev_type, "nick": nick, "detail": detail, "count": count})
+
+    def _run_loop(self) -> None:
+        if not has_tiktok_live():
+            self.last_error = "Chưa cài thư viện TikTokLive trên server."
+            return
+        from TikTokLive import TikTokLiveClient
+        from TikTokLive.events import CommentEvent, ConnectEvent, DisconnectEvent, FollowEvent, GiftEvent
+
+        while not self.stop_flag:
+            if time.time() - self.last_poll_at > 95:
+                break
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                client = TikTokLiveClient(unique_id=self.username)
+
+                @client.on(ConnectEvent)
+                async def on_connect(event: ConnectEvent) -> None:
+                    self.connected = True
+                    self.last_error = None
+                    print(f"[TIKTOK] Đã kết nối phòng live @{self.username}", flush=True)
+
+                @client.on(DisconnectEvent)
+                async def on_disconnect(event: DisconnectEvent) -> None:
+                    self.connected = False
+                    print(f"[TIKTOK] Ngắt kết nối phòng live @{self.username}", flush=True)
+
+                @client.on(CommentEvent)
+                async def on_comment(event: CommentEvent) -> None:
+                    nick = getattr(event.user, "nickname", None) or getattr(event.user, "unique_id", "Khán giả")
+                    self._enqueue_comment(str(nick), str(event.comment or ""))
+
+                @client.on(GiftEvent)
+                async def on_gift(event: GiftEvent) -> None:
+                    if getattr(event.gift, "streakable", False) and getattr(event, "streaking", False):
+                        return
+                    nick = getattr(event.user, "nickname", None) or getattr(event.user, "unique_id", "Đại gia")
+                    gift_name = getattr(event.gift, "name", "quà tặng")
+                    cnt = int(getattr(event, "repeat_count", 1) or 1)
+                    self._enqueue_event("gift", str(nick), str(gift_name), cnt)
+
+                @client.on(FollowEvent)
+                async def on_follow(event: FollowEvent) -> None:
+                    nick = getattr(event.user, "nickname", None) or getattr(event.user, "unique_id", "Bạn mới")
+                    self._enqueue_event("follow", str(nick))
+
+                async def _runner() -> None:
+                    task = asyncio.create_task(client.start())
+                    while not self.stop_flag and not task.done():
+                        if time.time() - self.last_poll_at > 95:
+                            await client.disconnect()
+                            break
+                        await asyncio.sleep(2.0)
+                    if not task.done():
+                        task.cancel()
+
+                loop.run_until_complete(_runner())
+            except Exception as exc:
+                self.connected = False
+                self.last_error = str(exc)
+                print(f"[TIKTOK] @{self.username} chờ phòng live ({exc})", flush=True)
+            finally:
+                try:
+                    loop.close()
+                except Exception:
+                    pass
+            if not self.stop_flag:
+                time.sleep(8.0)
+
+
+class TikTokManager:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._sessions: dict[str, TikTokRoomSession] = {}
+
+    def poll_next(self, username: str, filter_mode: str, cooldown_min: int,
+                  style: str, voice: str, quiz_min: int, thank_gifts: bool,
+                  intro: str) -> dict[str, Any]:
+        key = username.lower()
+        with self._lock:
+            stale = [k for k, s in self._sessions.items() if time.time() - s.last_poll_at > 100]
+            for k in stale:
+                self._sessions[k].stop_flag = True
+                del self._sessions[k]
+            session = self._sessions.get(key)
+            if session is None or session.stop_flag:
+                session = TikTokRoomSession(key)
+                self._sessions[key] = session
+        session.update_config(filter_mode, cooldown_min, thank_gifts)
+
+        item = None
+        with session.lock:
+            if session.queue:
+                item = session.queue.popleft()
+            elif quiz_min > 0 and session.connected and (time.time() - session.last_activity_at >= quiz_min * 60):
+                session.last_activity_at = time.time()
+                item = {"type": "quiz"}
+
+        if item is None:
+            return {
+                "ok": True,
+                "has_item": False,
+                "live": session.connected,
+                "error": session.last_error or "",
+            }
+
+        if item["type"] == "comment":
+            spoken = build_tiktok_spoken_reply(item["nick"], item["text"], style=style, intro=intro)
+            display_title = f"{item['nick']}: {item['text']}"
+        elif item["type"] == "gift":
+            spoken = (
+                f"Ối giời ơi! Cảm ơn đại gia {item['nick']} đã tặng {item['count']} {item['detail']} nha! "
+                "Chúc bạn tiền vô như nước, vui vẻ cả ngày luôn nhé!"
+            )
+            display_title = f"Quà từ {item['nick']}: {item['count']} {item['detail']}"
+        elif item["type"] == "follow":
+            spoken = (
+                f"Chào mừng bạn {item['nick']} vừa bấm follow kênh nha! "
+                "Đã vào đây rồi là cứ bình luận chém gió vui hết nấc với mình nhé!"
+            )
+            display_title = f"Follow mới: {item['nick']}"
+        else:
+            spoken = _pick(TIKTOK_IDLE_QUIZZES)
+            display_title = "Đố vui phòng Live"
+
+        try:
+            job = synthesize_tts_job(spoken, voice=voice, title=display_title)
+            return {
+                "ok": True,
+                "has_item": True,
+                "live": session.connected,
+                "title": display_title,
+                "spoken": spoken,
+                "stream_url": f"/stream/track/{job.token}",
+            }
+        except Exception as exc:
+            return {"ok": False, "has_item": False, "error": str(exc)}
+
+
+TIKTOK_MANAGER = TikTokManager()
 
 
 def main() -> None:
