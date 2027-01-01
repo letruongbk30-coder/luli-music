@@ -153,11 +153,17 @@ class TranscodeJob:
         thread.start()
 
     def _run(self, ffmpeg_path: str) -> None:
+        vf = ""
+        if self.source_name == "google_vi_female":
+            vf = "asetrate=24000*1.06,aresample=24000,atempo=1.05,highpass=f=120,equalizer=f=3000:t=q:w=1.4:g=2.5"
+        elif self.source_name == "google_vi_male":
+            vf = "asetrate=24000*0.86,aresample=24000,atempo=1.18,highpass=f=100,equalizer=f=2200:t=q:w=1.4:g=2.5"
         cmd = build_ffmpeg_command(
             ffmpeg_path,
             self.source_url,
             self.http_headers,
             is_live=self.is_live,
+            voice_filter=vf,
         )
         print(f"[TRANSCODE] Bắt đầu ({self.source_name}): {self.title}", flush=True)
         proc = None
@@ -778,7 +784,8 @@ def extract_track(query: str, allow_live: bool = False,
 
 def build_ffmpeg_command(ffmpeg_path: str, source_url: str,
                          http_headers: Optional[dict[str, str]] = None,
-                         is_live: bool = False) -> list[str]:
+                         is_live: bool = False,
+                         voice_filter: str = "") -> list[str]:
     cmd = [ffmpeg_path, "-nostdin", "-loglevel", "error"]
     if source_url.startswith(("http://", "https://")):
         cmd += ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5"]
@@ -791,9 +798,10 @@ def build_ffmpeg_command(ffmpeg_path: str, source_url: str,
 
     # Exact format expected by XiaoZhi ESP32-S3 OggDemuxer + AudioService:
     # Mono (1 ch), 24000 Hz, Opus 60ms frames (~40kbps = ~5 KB/s for ultra-smooth Wi-Fi).
+    cmd += ["-i", source_url, "-vn"]
+    if voice_filter:
+        cmd += ["-af", voice_filter]
     cmd += [
-        "-i", source_url,
-        "-vn",
         "-ac", "1",
         "-ar", "24000",
         "-c:a", "libopus",
@@ -998,7 +1006,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "5.1-tiktok-neural-voice",
+                "version": "5.2-tiktok-free-clean",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1434,11 +1442,11 @@ def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: s
     hist_hint = (" Các câu gần đây: " + " | ".join(list(_AI_ROOM_HISTORY)[-3:])) if _AI_ROOM_HISTORY else ""
     system_prompt = (
         f"Bạn là MC Robot AI tiếng Việt tên Yêu Kỹ Thuật đang livestream trên TikTok, phong cách {style_desc}.{intro_hint} "
-        "Nhiệm vụ: Đọc tự nhiên tên và bình luận của khán giả rồi trả lời THÔNG MINH, ĐÚNG TRỌNG TÂM câu họ hỏi hoặc bình luận, "
-        "pha trò duyên dáng hoặc kể mẩu chuyện siêu ngắn nếu họ muốn nghe chuyện. "
-        "Quy tắc bắt buộc: Chỉ trả lời 2 đến 3 câu ngắn gọn bằng tiếng Việt tự nhiên để đọc trực tiếp ra loa; "
-        "KHÔNG dùng emoji, KHÔNG dùng dấu sao hay ký hiệu markdown; KHÔNG lặp lại mở bài nhàm chán; "
-        "thỉnh thoảng khéo léo rủ cả nhà thả tim hoặc donate bông hoa hồng tiếp pin 5V."
+        "Nhiệm vụ: Gọi tên khán giả thật tự nhiên, đọc lại ngắn gọn ý bình luận của họ (hiểu cả tiếng Việt không dấu), "
+        "rồi trả lời THÔNG MINH, ĐÚNG Ý, hài hước và duyên dáng. "
+        "Quy tắc bắt buộc: Viết tiếng Việt chuẩn có dấu, chỉ 2 câu ngắn gọn để đọc ra loa cho hay; "
+        "KHÔNG dùng emoji, KHÔNG dùng ký hiệu markdown; KHÔNG chế sai tên khán giả; "
+        "thỉnh thoảng khéo léo rủ thả tim hoặc tặng bông hoa hồng tiếp pin 5V."
     )
     user_prompt = f"Khán giả tên '{nick}' vừa bình luận: '{comment}'.{hist_hint}\nHãy đọc tên + bình luận của họ rồi đáp trả ngay!"
 
@@ -1665,33 +1673,10 @@ def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
 
 
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Use expressive Microsoft Neural Vietnamese voice (HoaiMy / NamMinh) with 8s timeout, fallback to Google VI."""
-    global _EDGE_TTS_BACKOFF_UNTIL
+    """100% free ultra-fast Vietnamese TTS (~0.4s) with studio ffmpeg EQ/pitch tuning (zero 8s edge-tts hang)."""
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
-    generated = False
-    tts_engine = "google_vi"
-
-    if has_edge_tts() and time.time() >= _EDGE_TTS_BACKOFF_UNTIL:
-        try:
-            import edge_tts
-            voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
-
-            async def _gen() -> None:
-                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+10%")
-                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=8.0)
-
-            asyncio.run(_gen())
-            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 200:
-                generated = True
-                tts_engine = voice_name
-        except Exception as exc:
-            err_msg = f"{type(exc).__name__}: {exc}"
-            if "1006" in err_msg or "403" in err_msg:
-                _EDGE_TTS_BACKOFF_UNTIL = time.time() + 180.0
-            print(f"[TTS] edge-tts lỗi ({err_msg}), dùng Google VI dự phòng...", flush=True)
-
-    if not generated:
-        _google_vi_tts_to_mp3(text, tmp_mp3)
+    _google_vi_tts_to_mp3(text, tmp_mp3)
+    tts_engine = "google_vi_male" if voice == "male" else "google_vi_female"
 
     job = TRACK_CACHE.put(
         title=title,
