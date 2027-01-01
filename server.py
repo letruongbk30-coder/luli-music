@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.3-tiktok-ws",
+                "version": "4.4-tiktok-tts-fallback",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1392,20 +1392,59 @@ def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", int
     return f"Bạn {clean_nick} bình luận: {clean_cmt}. {reply}"
 
 
+def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
+    """Rock-solid free Vietnamese TTS fallback via Google Translate TTS (never fails with edge-tts 1006)."""
+    # Split into <=180-char chunks along punctuation/spaces
+    words = text.split()
+    chunks: list[str] = []
+    cur = ""
+    for w in words:
+        if len(cur) + len(w) + 1 > 175:
+            if cur:
+                chunks.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    if cur:
+        chunks.append(cur)
+
+    raw_mp3 = bytearray()
+    for ch in chunks:
+        q = urllib.parse.quote(ch)
+        url = f"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q={q}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=8.0) as resp:
+            raw_mp3.extend(resp.read())
+    if not raw_mp3:
+        raise RuntimeError("Google TTS không trả về dữ liệu âm thanh.")
+    out_mp3.write_bytes(bytes(raw_mp3))
+
+
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Synthesize Vietnamese speech via edge-tts -> transcode to Ogg Opus in TRACK_CACHE."""
-    import edge_tts
-
-    voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
+    """Synthesize Vietnamese speech: try edge-tts first, auto-fallback to Google Vietnamese TTS."""
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
+    generated = False
 
-    async def _gen() -> None:
-        comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+6%")
-        await comm.save(str(tmp_mp3))
+    if has_edge_tts():
+        try:
+            import edge_tts
+            voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
 
-    asyncio.run(_gen())
-    if not tmp_mp3.is_file() or tmp_mp3.stat().st_size == 0:
-        raise RuntimeError("Không tạo được file âm thanh TTS.")
+            async def _gen() -> None:
+                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+6%")
+                await comm.save(str(tmp_mp3))
+
+            asyncio.run(_gen())
+            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
+                generated = True
+        except Exception as exc:
+            print(f"[TTS] edge-tts lỗi ({exc}), chuyển sang giọng dự phòng Google VI...", flush=True)
+
+    if not generated:
+        _google_vi_tts_to_mp3(text, tmp_mp3)
 
     job = TRACK_CACHE.put(
         title=title,
