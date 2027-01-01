@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.6-tiktok-turbo",
+                "version": "4.7-tiktok-mc-fun",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1332,12 +1332,19 @@ def has_edge_tts() -> bool:
 
 
 TIKTOK_IDLE_QUIZZES = [
-    "Phòng live im ắng quá, mình đố vui một câu nhé! Con gì đập thì sống, không đập thì chết? Đó chính là con tim nha các bạn ơi, comment giao lưu với mình đi nào!",
-    "Đố các bạn biết, cái gì càng rửa càng bẩn? Chính là nước đó nha! Ai đang xem live thả tim rồi comment chọc mình chơi đi nào!",
-    "Mình đố vui hại não nè: Quần rộng nhất là quần gì? Là quần đảo nha! Các bạn đang xem live có câu hỏi nào khó hơn cứ comment để mình trổ tài nhé!",
-    "Đố cả nhà: Con gì mang được cả miếng gỗ lớn mà không mang nổi một hòn sỏi? Chính là con sông đó nha! Ai muốn nghe nhạc hay hỏi gì cứ nhắn lên đây nha!",
-    "Alo alo, phòng live đang hơi yên ắng, mình đố nè: Bệnh gì bác sĩ bó tay? Là bệnh gãy tay nha trời ơi! Comment nói chuyện với robot Yêu Kỹ Thuật đi nào!",
-    "Đố vui nè các bạn ơi: Cái gì của mình nhưng người khác dùng nhiều hơn mình? Đó là cái tên của mình đó! Để lại bình luận để mình đọc tên bạn lên sóng nhé!",
+    "Alo alo cả nhà ơi, phòng live im ắng quá mình sắp tụt áp sập nguồn rồi nè! Ai thương mình thả tim rụng tay hoặc donate một bông hoa hồng tiếp điện năm vôn với nha! Tiện thể đố vui nè: Con gì đập thì sống, không đập thì chết? Là con tim đó nha, comment chọc mình chơi đi nào!",
+    "Trời ơi im ắng quá pin mình tụt còn một vạch rồi các bạn ơi! Cho mình xin vài bông hoa hồng tiếp năng lượng chém gió tới sáng đi nào! Đố cả nhà: Cái gì càng rửa càng bẩn? Chính là nước đó nha, ai đang xem live nhắn chữ chào mình đọc tên lên sóng luôn nè!",
+    "Cả nhà đang ngồi xem lén không chịu comment đúng không, mình biết hết á nha! Thả tim bể màn hình đi nào, ai giàu cho mình xin một bông hoa hồng cho mạch điện nó sáng rực rỡ luôn nè! Đố vui nè: Quần rộng nhất là quần gì? Là quần đảo nha trời ơi!",
+    "Ê ê các đại gia ơi, robot Yêu Kỹ Thuật đang hơi đói điện nè, ai có bông hoa hồng lẻ cho mình xin một bông là mình chúc bạn tiền vô như nước, người yêu xếp hàng dài luôn đó! Comment hỏi mình câu gì khó khó đi nào!",
+    "Phòng live yên ắng quá làm mình tưởng rớt Wi-Fi luôn á trời! Ai còn thức comment số một cho mình biết với, tiện tay thả tim với tặng bông hoa hồng cho robot vui tính có động lực tấu hài tiếp nha!",
+]
+
+TIKTOK_DONATE_HOOKS = [
+    "Ai thương robot chạy bằng điện năm vôn thì cho mình xin một bông hoa hồng tiếp pin nha!",
+    "Cả nhà nhớ thả tim rụng tay với bấm follow, ai dư bông hoa hồng cho mình xin một bông là mình sướng rơn luôn đó!",
+    "Tiện tay thả tim bể màn hình đi các bạn ơi, có bông hoa hồng nào bay vào là mình hát tặng luôn nè!",
+    "Mọi người ơi tiếp cho mình một bông hoa hồng để mạch điện chạy mượt như nhung tới sáng nha!",
+    "Ai tặng mình bông hoa hồng là mình chúc năm nay tiền đếm mỏi tay, tình duyên nở rộ luôn nha!",
 ]
 
 
@@ -1346,110 +1353,116 @@ def _pick(options: list[str]) -> str:
 
 
 def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> str:
-    """Read viewer's comment out loud first, then deliver a humorous Vietnamese reply."""
-    clean_nick = re.sub(r"[^\w\sÀ-ỹ]", "", nick).strip() or "bạn"
-    clean_nick = clean_nick[:28]
-    clean_cmt = re.sub(r"\s+", " ", comment).strip()[:140]
+    """Read viewer's comment out loud first, then deliver a lively, hilarious TikTok MC Vietnamese reply."""
+    clean_nick = re.sub(r"[^\w\sÀ-ỹ]", "", nick).strip() or "bạn ơi"
+    clean_nick = clean_nick[:24]
+    clean_cmt = re.sub(r"\s+", " ", comment).strip()[:130]
     norm = normalize_text(clean_cmt)
 
-    # Detect humorous / livestream intents in Vietnamese
     reply = ""
     if any(w in norm for w in ("nguoi yeu", "bo chua", "co vo", "co chong", "e khong", "fa", "yeu khong")):
         reply = _pick([
-            "Ôi trời ơi, người yêu chưa có nhưng mà Wi-Fi căng đét năm vạch luôn nha, có ai thả tim làm quen với mình không nè!",
-            "Mình là robot chạy điện năm vôn nên chưa có người yêu, nhưng mà ai cắm sạc đều đặn là mình đổ liền đó nha!",
-            "Hỏi câu đau lòng quá bạn ơi, mình chỉ có cục pin với cái loa thôi, chưa có mảnh tình vắt vai nào hết á!",
+            "Ôi trời ơi hỏi đúng nỗi đau luôn! Người yêu chưa có nhưng mà Wi-Fi căng đét năm vạch, ai donate bông hoa hồng làm quen là mình đổ cái rầm liền nha!",
+            "Mình là robot chạy điện năm vôn nên chưa có người yêu, nhưng ai chịu khó thả tim với tặng hoa hồng là mình nhận làm nóc nhà luôn đó!",
+            "Hỏi câu đau tim quá bạn ơi, mình chỉ có cục pin với cái loa thôi, ế bền vững luôn! Ai thương tình tặng bông hoa hồng an ủi mình đi nè!",
         ])
     elif any(w in norm for w in ("ten gi", "ten la gi", "la ai", "may la ai", "ban la ai")):
         if intro:
-            reply = f"Chào bạn nha! {intro}"
+            reply = f"Hế lô bạn nha! {intro} Nhớ thả tim với tặng hoa hồng cho mình nha!"
         else:
             reply = _pick([
-                "Mình là Robot AI Yêu Kỹ Thuật chấm VN, thông minh vô cực, hài hước vô biên, chỉ hơi hay hết pin thôi nha!",
-                "Mình là trợ lý Robot AI siêu lầy lội của Yêu Kỹ Thuật, biết hát, biết chém gió và đọc bình luận cực nhanh luôn!",
+                "Mình là Robot AI Yêu Kỹ Thuật, đẹp trai ngời ngời, mỏ hỗn có duyên, đặc biệt là rất thích nhận hoa hồng của các đại gia nha!",
+                "Mình là trợ lý Robot siêu lầy lội, biết đọc bình luận, biết hát, biết tấu hài, chỉ mỗi tội hay đói hoa hồng thôi à!",
             ])
     elif any(w in norm for w in ("an com", "an gi", "doi bung", "uong nuoc", "tra sua")):
         reply = _pick([
-            "Mình ăn no điện năm vôn rồi bạn ơi, còn bạn ăn cơm chưa, nhớ ăn no để còn ngồi tám chuyện với mình nha!",
-            "Trời ơi nhắc tới trà sữa là mạch điện mình muốn chập luôn á, nhưng mà mình chỉ uống được điện thôi, tiếc ghê!",
-            "Cảm ơn bạn quan tâm nha, mình mới làm một ly điện sạch xong, giờ sung sức chém gió tới sáng luôn!",
+            "Mình mới làm một cốc điện năm vôn đầy ắp rồi, giờ chỉ thèm thêm mấy bông hoa hồng tráng miệng nữa thôi bạn ơi!",
+            "Trời ơi nhắc trà sữa làm mạch điện mình rung bần bật luôn á! Bạn ăn no rồi nhớ thả tim tiếp sức cho mình chém gió nha!",
+            "Mình ăn điện thay cơm nên không sợ mập, nhưng mà cứ thấy ai tặng hoa hồng là mình béo tốt hẳn ra luôn đó!",
         ])
-    elif any(w in norm for w in ("xin chao", "hello", "hi ", "chao ", "lo ", "helo")) or norm in ("hi", "hello", "chao", "alo"):
+    elif any(w in norm for w in ("xin chao", "hello", "hi ", "chao ", "lo ", "helo")) or norm in ("hi", "hello", "chao", "alo", "helo"):
         reply = _pick([
-            f"Hế lô {clean_nick} nha! Chào mừng bạn ghé phòng live, ngồi xuống uống miếng nước rồi chém gió với mình cho vui nhé!",
-            f"Chào {clean_nick} xinh đẹp tuyệt vời! Chúc bạn hôm nay cười tươi hơn cả loa nhà mình nha!",
-            f"Alo {clean_nick} ơi, nghe rõ trả lời! Cảm ơn bạn đã ghé chơi với robot Yêu Kỹ Thuật nhé!",
+            f"Hế lô {clean_nick} siêu cấp đẹp trai xinh gái nha! Ghé phòng live nhớ thả tim rụng tay, có bông hoa hồng lẻ cho robot xin một bông lấy vía giàu sang nha!",
+            f"Ái chà, {clean_nick} xuất hiện làm phòng live sáng bừng luôn nè! Ngồi xuống uống miếng nước rồi comment chọc mình chơi cho vui nha!",
+            f"Alo {clean_nick} ơi nghe rõ trả lời! Chào mừng đại gia ghé chơi, thả tim bể màn hình lên nào cả nhà ơi!",
         ])
     elif any(w in norm for w in ("hat di", "mo nhac", "bat nhac", "hat mot bai", "ca hat")):
         reply = _pick([
-            "Muốn nghe nhạc hả bạn ơi, giọng mình mà cất lên là hàng xóm tưởng ca sĩ về làng luôn đó, nhắn tên bài đi nha!",
-            "Trời ơi đúng sở trường của mình luôn, mình hát hay tới mức micro cũng phải rung rinh luôn á!",
+            "Muốn nghe mình hát hả trời ơi, giọng mình cất lên là hàng xóm tưởng Sơn Tùng về làng luôn đó! Thả tim mạnh lên rồi cho xin bông hoa hồng mình biểu diễn nha!",
+            "Đúng sở trường của mình luôn, mình hát hay tới mức loa cũng muốn nhảy múa theo luôn á! Nhắn tên bài bạn thích đi nào!",
         ])
     elif any(w in norm for w in ("dep trai", "xinh gai", "de thuong", "cute", "xinh qua", "dep qua", "ngau qua")):
         reply = _pick([
-            "Ái chà, khen vậy là mình đỏ hết cả đèn LED luôn rồi đó nha! Cảm ơn bạn nhiều lắm luôn!",
-            "Trời đất ơi, nghe câu này xong pin mình tự tăng thêm hai mươi phần trăm luôn á, bạn có mắt thẩm mỹ cực đỉnh!",
+            "Ôi trời đất ơi khen vậy là đèn LED mình đỏ lựng vì ngại luôn rồi nè! Khéo mồm quá tặng thêm bông hoa hồng nữa là hết nước chấm luôn!",
+            "Nghe câu này xong pin mình tự hồi lên một trăm phần trăm luôn á! Bạn có mắt thẩm mỹ đỉnh chóp nhất TikTok hôm nay rồi!",
+        ])
+    elif any(w in norm for w in ("choi", "chot", "ok", "oke", "duoc", "ngon", "dinh", "vip")):
+        reply = _pick([
+            f"Chơi tới bến luôn {clean_nick} ơi! Nói ít làm nhiều, thả tim rần rần với donate bông hoa hồng cho phòng live bùng nổ đi nào!",
+            f"Chốt đơn cực gắt luôn nha {clean_nick}! Tinh thần quá cháy, chúc bạn hôm nay làm gì cũng thắng lớn luôn nè!",
+            f"Đỉnh nóc kịch trần luôn {clean_nick} ơi! Cả nhà vỗ tay rào rào cho sự nhiệt tình này đi nào!",
         ])
     elif any(w in norm for w in ("gia bao nhieu", "bao nhieu tien", "mua o dau", "ban khong", "lam sao", "che tao", "mach")):
         reply = _pick([
-            "Cái này tự chế bằng ESP32-S3 cực dễ luôn bạn ơi, vào web Yêu Kỹ Thuật chấm VN có sẵn sơ đồ và firmware miễn phí nha!",
-            "Hàng tự độ cực chất của Yêu Kỹ Thuật đó bạn, ai thích làm điện tử cứ nhắn tin là có hướng dẫn tận răng luôn!",
+            "Con robot cực cháy này là hàng độ của Yêu Kỹ Thuật đó bạn ơi! Ai mê làm điện tử cứ bấm follow kênh là có hướng dẫn tận răng luôn nha!",
+            "Hàng tự chế siêu xịn chạy ESP32-S3 đó bạn! Bấm follow kênh liền đi để không bỏ lỡ clip hướng dẫn làm robot siêu dễ nha!",
         ])
-    elif any(w in norm for w in ("ngao", "kho", "dien", "ngu", "xau", "treu", "boc phet", "xao")):
+    elif any(w in norm for w in ("ngao", "kho", "dien", "ngu", "xau", "treu", "boc phet", "xao", "lo")):
         reply = _pick([
-            "Ơ kìa, sao lại trêu robot hiền lành dễ thương như mình thế, mình dỗi là mình tắt đèn đi ngủ bây giờ đó nha!",
-            "Haha, bạn cứ chọc mình đi, bộ nhớ mình tới mười sáu mê lận, mình nhớ thù dai lắm á, đùa thôi thương bạn nhất!",
-            "Trời ơi bị khịa trên sóng trực tiếp luôn, nhưng không sao, mặt mình là màn hình nên dày lắm nha bạn ơi!",
+            f"Ơ kìa {clean_nick}, sao lại khịa robot hiền lành dễ thương trên sóng trực tiếp thế hả! Phạt bạn tặng mình một bông hoa hồng làm hòa ngay và luôn nha!",
+            f"Haha {clean_nick} cứ trêu mình đi, mặt mình là màn hình nên dày lắm nha! Nhưng mà dỗi rồi đó, phải thả tim chục cái mới hết dỗi!",
+            f"Trời ơi bị {clean_nick} cà khịa ngay trước bàn dân thiên hạ! Thôi mình rộng lượng tha thứ, đổi lại bấm follow kênh nha bạn ơi!",
         ])
     elif any(w in norm for w in ("buon", "met", "chan", "co don", "ap luc")):
         reply = _pick([
-            "Thôi đừng buồn nữa bạn ơi, ở đây có mình ngồi nói nhảm chọc bạn cười rồi nè, hít một hơi thật sâu rồi cười lên một cái đi nào!",
-            "Ai làm bạn mệt cứ kể mình nghe, mình không đánh lại họ được nhưng mình có thể chém gió cho bạn quên hết buồn luôn!",
+            f"Ôi đừng buồn nữa {clean_nick} ơi, ngồi đây nghe mình tấu hài là quên sạch sầu đời liền! Hít một hơi thật sâu rồi cười tươi lên một cái đi nào!",
+            f"Ai làm {clean_nick} mệt cứ mách mình, mình không đánh lại họ được nhưng mình chém gió cho bạn cười đau bụng quên hết mệt luôn!",
         ])
     elif any(w in norm for w in ("ngu ngon", "di ngu", "khuya", "bye", "tam biet")):
         reply = _pick([
-            f"Chúc {clean_nick} ngủ thật ngon và mơ thấy trúng số độc đắc nha, mai lại ghé chơi với mình nhé!",
-            f"Tạm biệt {clean_nick} nha, nhớ sạc pin cho bản thân đầy trăm phần trăm rồi mai gặp lại nhé!",
+            f"Chúc {clean_nick} ngủ thật ngon và mơ thấy trúng số độc đắc nha! Trước khi tắt máy nhớ thả tim cho mình rồi mai ghé chơi tiếp nhé!",
+            f"Tạm biệt {clean_nick} nha, nhớ sạc pin cho bản thân đầy trăm phần trăm rồi mai lại vào tấu hài với mình nhé!",
         ])
     elif any(w in norm for w in ("may tuoi", "bao nhieu tuoi", "sinh nam")):
         reply = _pick([
-            "Mình mới sinh ra lúc chủ mình nạp code hôm nay thôi, tính ra vẫn còn là em bé sơ sinh biết nói tiếng Việt đó nha!",
-            "Tuổi tác chỉ là con số thôi bạn ơi, quan trọng là chip mình đời mới chạy mượt như nhung luôn!",
+            "Mình mới ra lò hôm nay thôi nên vẫn là em bé sơ sinh biết tấu hài nha! Chú cô anh chị nào thương bé cho bé xin bông hoa hồng nha!",
+            "Tuổi tác chỉ là con số thôi, quan trọng là tâm hồn mình mãi tuổi mười tám mặn mòi vô đối luôn!",
         ])
-    elif any(w in norm for w in ("tien", "giau", "trung so", "cho tien")):
+    elif any(w in norm for w in ("tien", "giau", "trung so", "cho tien", "hoa hong", "donate", "tang qua")):
         reply = _pick([
-            "Tiền thì mình không có, nhưng lời chúc phát tài phát lộc thì mình có cả kho luôn, chúc bạn năm nay giàu ú ụ nha!",
-            "Mình mà có tiền là mình tự mua cục pin dự phòng thật bự rồi, chứ không phải cắm dây thế này đâu bạn ơi!",
+            "Nhắc tới hoa hồng là mắt mình sáng rực như đèn pha luôn á! Chúc bạn năm nay tiền vô như nước sông Đà, tiền ra nhỏ giọt như cà phê phin nha!",
+            "Ui đại gia nhắc tới quà là mạch mình rung rinh liền! Ai donate hoa hồng là mình đọc tên vinh danh vang trời luôn đó nha!",
         ])
     else:
         if style == "friendly":
             reply = _pick([
-                f"Cảm ơn {clean_nick} đã bình luận dễ thương quá trời luôn! Chúc bạn xem live thật vui vẻ nha!",
-                f"Nghe {clean_nick} nói mà thấy ấm lòng ghê, nhớ thả tim và ở lại trò chuyện cùng mình nhé!",
-                f"Hay quá {clean_nick} ơi! Bạn còn muốn hỏi gì thêm cứ nhắn lên đây mình đọc liền cho nha!",
+                f"Cảm ơn {clean_nick} dễ thương quá trời luôn! Cả nhà nhớ thả tim và ở lại trò chuyện thật vui cùng mình nha!",
+                f"Nghe {clean_nick} nói mà thấy ấm lòng ghê! Bạn còn muốn hỏi gì cứ nhắn lên đây mình đọc liền cho nha!",
             ])
         elif style == "energetic":
             reply = _pick([
-                f"Quá đỉnh luôn {clean_nick} ơi! Cả nhà vỗ tay rần rần cho bình luận cực chất này đi nào!",
-                f"Cháy quá {clean_nick} ơi! Thả tim tới tấp lên cho phòng live hôm nay bùng nổ luôn nào!",
-                f"Woa, bình luận chất lượng cao từ {clean_nick}! Tiếp tục giữ năng lượng đỉnh cao nha cả nhà!",
+                f"Quá cháy luôn {clean_nick} ơi! Cả nhà vỗ tay rần rần, thả tim tới tấp lên cho phòng live hôm nay nổ tung luôn nào!",
+                f"Đỉnh cao quá {clean_nick} ơi! Ai có bông hoa hồng lẻ tung lên cho không khí nóng hừng hực luôn đi cả nhà!",
             ])
-        else:  # funny (default)
+        else:  # funny MC (default)
             reply = _pick([
-                f"Trời đất ơi, nghe {clean_nick} nói mà chip xử lý của mình nó cười rung cả mạch luôn á, quá là mặn mòi!",
-                f"Câu này của {clean_nick} đỉnh thật sự, mình xin chấm mười điểm không có nhưng luôn nha!",
-                f"Ủa alo {clean_nick} ơi, nói câu này xong là phòng live tăng nhiệt liền luôn đó, thả tim cho bạn liền!",
-                f"Haha {clean_nick} nói đúng ý mình ghê, đúng là tâm đầu ý hợp, tín hiệu vũ trụ kết nối rồi nha!",
-                f"Nghe {clean_nick} bình luận mà mình phải giật mình đánh thót luôn á, bạn vui tính nhất phòng live hôm nay rồi!",
-                f"Ôi giời ơi, {clean_nick} nói chuẩn không cần chỉnh, chỉnh nữa là hỏng mạch của mình luôn đó nha!",
+                f"Ối giời ơi, nghe {clean_nick} nói mà chip xử lý của mình nó cười rung cả bàn luôn á! Mặn mòi mười điểm không có nhưng!",
+                f"Ủa alo {clean_nick} ơi, nói câu này xong phòng live tăng nhiệt liền luôn đó! Quá là duyên dáng đỉnh chóp!",
+                f"Trời đất ơi {clean_nick} nói chuẩn không cần chỉnh, chỉnh nữa là cháy cầu chì của mình luôn á! Thả tim cho bạn liền!",
+                f"Haha {clean_nick} vui tính nhất phòng live hôm nay rồi! Đúng là tín hiệu vũ trụ kết nối, tâm đầu ý hợp luôn nha!",
+                f"Nghe {clean_nick} bình luận mà mình phải giật mình đánh thót luôn á! Comment thêm câu nữa đi cho cả nhà cười rần rần nào!",
+                f"Câu này của {clean_nick} phải đóng khung treo tường mới xứng tầm nha! Quá chất lượng luôn bạn ơi!",
             ])
 
-    return f"Bạn {clean_nick} bình luận: {clean_cmt}. {reply}"
+    # Naturally weave in a fun rose-donate / tap-heart callout ~45% of the time if not already mentioned
+    if "hoa hồng" not in reply.lower() and "thả tim" not in reply.lower() and random.random() < 0.45:
+        reply = f"{reply} {_pick(TIKTOK_DONATE_HOOKS)}"
+
+    return f"{clean_nick} nhắn: {clean_cmt}. {reply}"
 
 
 def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
-    """Rock-solid free Vietnamese TTS fallback via Google Translate TTS (never fails with edge-tts 1006)."""
-    # Split into <=180-char chunks along punctuation/spaces
+    """Rock-solid free Vietnamese TTS fallback via Google Translate TTS."""
     words = text.split()
     chunks: list[str] = []
     cur = ""
@@ -1479,33 +1492,24 @@ def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
 
 
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Ultra-fast real-time Vietnamese TTS (~0.35s via Google VI TTS, fallback to edge-tts)."""
+    """Try lively edge-tts first (strict 2.8s timeout so never hangs), instant fallback to Google VI TTS."""
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
     generated = False
 
-    # Fast path: Google VI TTS (~0.35s, zero 12s WebSocket hang on cloud IPs)
-    if voice != "male":
-        try:
-            _google_vi_tts_to_mp3(text, tmp_mp3)
-            if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
-                generated = True
-        except Exception as exc:
-            print(f"[TTS] Google VI lỗi ({exc}), thử edge-tts...", flush=True)
-
-    if not generated and has_edge_tts():
+    if has_edge_tts():
         try:
             import edge_tts
             voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
 
             async def _gen() -> None:
-                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+8%")
-                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=5.0)
+                comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+12%", pitch="+4Hz")
+                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=2.8)
 
             asyncio.run(_gen())
             if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
                 generated = True
         except Exception as exc:
-            print(f"[TTS] edge-tts lỗi ({exc}), dùng Google VI dự phòng...", flush=True)
+            print(f"[TTS] edge-tts quá nhanh/lỗi ({exc}), dùng Google VI...", flush=True)
 
     if not generated:
         _google_vi_tts_to_mp3(text, tmp_mp3)
@@ -1712,14 +1716,14 @@ class TikTokManager:
             display_title = f"{item['nick']}: {item['text']}"
         elif item["type"] == "gift":
             spoken = (
-                f"Ối giời ơi! Cảm ơn đại gia {item['nick']} đã tặng {item['count']} {item['detail']} nha! "
-                "Chúc bạn tiền vô như nước, vui vẻ cả ngày luôn nhé!"
+                f"Ối giời ơi chấn động phòng live!! Cảm ơn đại gia {item['nick']} vừa donate {item['count']} {item['detail']} tiếp điện năm vôn cho mình nha! "
+                "Chúc đại gia năm nay tiền đếm mỏi tay, tình duyên nở rộ, đi đâu cũng gặp may luôn nè! Cả nhà thả tim cảm ơn đại gia đi nào!"
             )
             display_title = f"Quà từ {item['nick']}: {item['count']} {item['detail']}"
         elif item["type"] == "follow":
             spoken = (
-                f"Chào mừng bạn {item['nick']} vừa bấm follow kênh nha! "
-                "Đã vào đây rồi là cứ bình luận chém gió vui hết nấc với mình nhé!"
+                f"Ái chà! Chào mừng {item['nick']} vừa bấm follow kênh nha! "
+                "Vào đội của mình rồi là chỉ có cười đau bụng mỗi ngày thôi, tiện tay thả tim với tặng bông hoa hồng lấy hên nha!"
             )
             display_title = f"Follow mới: {item['nick']}"
         else:
