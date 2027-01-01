@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.5-tiktok-realtime",
+                "version": "4.6-tiktok-turbo",
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
@@ -1008,6 +1008,61 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                 "library_songs": len(list_local_songs()),
                 "range_resume": True,
             })
+            return
+
+        if path == "/api/tiktok/stream":
+            user = (params.get("user") or [""])[0].strip().lstrip("@")
+            if not user:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "Thiếu tên tài khoản TikTok."})
+                return
+            filter_mode = (params.get("filter") or ["all"])[0].strip().lower()
+            try:
+                cooldown_min = max(0, min(30, int((params.get("cooldown") or ["1"])[0])))
+            except ValueError:
+                cooldown_min = 1
+            style = (params.get("style") or ["funny"])[0].strip().lower()
+            voice = (params.get("voice") or ["female"])[0].strip().lower()
+            try:
+                quiz_min = max(0, min(30, int((params.get("quiz") or ["5"])[0])))
+            except ValueError:
+                quiz_min = 5
+            thanks = (params.get("thanks") or ["1"])[0].strip() in ("1", "true", "yes")
+            intro = (params.get("intro") or [""])[0].strip()[:220]
+
+            # Long-poll up to 5s so comments trigger INSTANTLY with zero 1.5s polling gap
+            result = None
+            wait_until = time.time() + 5.0
+            while True:
+                result = TIKTOK_MANAGER.poll_next(
+                    username=user,
+                    filter_mode=filter_mode,
+                    cooldown_min=cooldown_min,
+                    style=style,
+                    voice=voice,
+                    quiz_min=quiz_min,
+                    thank_gifts=thanks,
+                    intro=intro,
+                )
+                if result.get("has_item") and result.get("stream_url"):
+                    break
+                if time.time() >= wait_until:
+                    break
+                time.sleep(0.25)
+
+            if not result or not result.get("has_item") or not result.get("stream_url"):
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.send_header("Connection", "close")
+                self.end_headers()
+                return
+
+            token = str(result["stream_url"]).removeprefix("/stream/track/").strip("/")
+            job = TRACK_CACHE.get(token)
+            if not job:
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.send_header("Connection", "close")
+                self.end_headers()
+                return
+            self._stream_job(job)
             return
 
         if path == "/api/tiktok/next":
