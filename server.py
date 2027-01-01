@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.9-tiktok-smart-ai",
+                "version": "5.0-tiktok-groq-live",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1375,10 +1375,50 @@ TIKTOK_DONATE_HOOKS = [
 _RECENT_PICKS: deque[str] = deque(maxlen=12)
 _REPLY_COUNTER = 0
 _AI_ROOM_HISTORY: deque[str] = deque(maxlen=6)
+_GROQ_MODEL_CACHE: Optional[str] = None
+_EDGE_TTS_BACKOFF_UNTIL = 0.0
+
+
+def _resolve_groq_model(groq_key: str) -> str:
+    global _GROQ_MODEL_CACHE
+    if _GROQ_MODEL_CACHE:
+        return _GROQ_MODEL_CACHE
+    preferred = [
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "qwen/qwen3-32b",
+        "gemma2-9b-it",
+    ]
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {groq_key}", "User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        ids = [str(m.get("id", "")) for m in (data.get("data") or []) if isinstance(m, dict)]
+        for p in preferred:
+            if p in ids:
+                _GROQ_MODEL_CACHE = p
+                print(f"[AI-GROQ] Chọn model: {_GROQ_MODEL_CACHE}", flush=True)
+                return _GROQ_MODEL_CACHE
+        for mid in ids:
+            low = mid.lower()
+            if any(bad in low for bad in ("whisper", "tts", "guard", "safeguard", "prompt-guard", "embed", "orpheus")):
+                continue
+            if any(good in low for good in ("llama", "qwen", "gemma", "deepseek", "mixtral", "mistral", "gpt")):
+                _GROQ_MODEL_CACHE = mid
+                print(f"[AI-GROQ] Tự động chọn model: {_GROQ_MODEL_CACHE}", flush=True)
+                return _GROQ_MODEL_CACHE
+    except Exception as exc:
+        print(f"[AI-GROQ] Không lấy được danh sách model ({exc})", flush=True)
+    return "llama-3.1-8b-instant"
 
 
 def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> Optional[str]:
-    """Call ultra-fast Groq (Llama 3.3 70B, ~0.35s) or Gemini (2.5 Flash) for genuinely smart, witty MC replies."""
+    """Call ultra-fast Groq AI (~0.35s) or Gemini (2.5 Flash) for genuinely smart, witty MC replies."""
+    global _GROQ_MODEL_CACHE
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not groq_key and not gemini_key:
@@ -1403,8 +1443,9 @@ def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: s
 
     if groq_key:
         try:
+            model_id = _resolve_groq_model(groq_key)
             payload = json.dumps({
-                "model": "llama-3.3-70b-versatile",
+                "model": model_id,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
@@ -1418,19 +1459,21 @@ def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: s
                 headers={
                     "Authorization": f"Bearer {groq_key}",
                     "Content-Type": "application/json",
-                    "User-Agent": "YeuKyThuatBot/4.9",
+                    "User-Agent": "Mozilla/5.0",
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=3.5) as resp:
+            with urllib.request.urlopen(req, timeout=4.0) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
             txt = str(data["choices"][0]["message"]["content"]).strip()
+            txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S)
             txt = re.sub(r"[*_#`~]", "", txt)
             txt = re.sub(r"\s+", " ", txt).strip()
             if len(txt) >= 10:
                 _AI_ROOM_HISTORY.append(f"{nick}: {comment} -> {txt[:80]}")
                 return txt
         except Exception as exc:
+            _GROQ_MODEL_CACHE = None
             print(f"[AI-GROQ] Lỗi ({exc}), chuyển dự phòng...", flush=True)
 
     if gemini_key:
@@ -1621,24 +1664,26 @@ def _google_vi_tts_to_mp3(text: str, out_mp3: Path) -> None:
 
 
 def synthesize_tts_job(text: str, voice: str = "female", title: str = "TikTok Live") -> TranscodeJob:
-    """Try lively edge-tts first (strict 2.8s timeout so never hangs), instant fallback to Google VI TTS."""
+    """Fast real-time Vietnamese TTS with 10-min backoff if edge-tts is blocked on cloud IP."""
+    global _EDGE_TTS_BACKOFF_UNTIL
     tmp_mp3 = Path(tempfile.gettempdir()) / f"ykt_tts_{secrets.token_hex(6)}.mp3"
     generated = False
 
-    if has_edge_tts():
+    if has_edge_tts() and time.time() >= _EDGE_TTS_BACKOFF_UNTIL:
         try:
             import edge_tts
             voice_name = "vi-VN-NamMinhNeural" if voice == "male" else "vi-VN-HoaiMyNeural"
 
             async def _gen() -> None:
                 comm = edge_tts.Communicate(text=text, voice=voice_name, rate="+12%", pitch="+4Hz")
-                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=2.8)
+                await asyncio.wait_for(comm.save(str(tmp_mp3)), timeout=2.5)
 
             asyncio.run(_gen())
             if tmp_mp3.is_file() and tmp_mp3.stat().st_size > 100:
                 generated = True
         except Exception as exc:
-            print(f"[TTS] edge-tts quá nhanh/lỗi ({exc}), dùng Google VI...", flush=True)
+            _EDGE_TTS_BACKOFF_UNTIL = time.time() + 600.0
+            print(f"[TTS] edge-tts lỗi ({exc}), dùng Google VI nhanh trong 10 phút...", flush=True)
 
     if not generated:
         _google_vi_tts_to_mp3(text, tmp_mp3)
