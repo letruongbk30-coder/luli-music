@@ -998,7 +998,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "4.0-tiktok-live",
+                "version": "4.1-tiktok-stable",
                 "ffmpeg": find_ffmpeg() is not None,
                 "yt_dlp": has_yt_dlp(),
                 "tiktok_live": has_tiktok_live(),
@@ -1516,27 +1516,30 @@ class TikTokRoomSession:
                     self._enqueue_event("follow", str(nick))
 
                 async def _runner() -> None:
-                    task = asyncio.create_task(client.start())
-                    while not self.stop_flag and not task.done():
-                        if time.time() - self.last_poll_at > 95:
-                            await client.disconnect()
+                    await client.start()
+                    while not self.stop_flag and getattr(client, "connected", True):
+                        if time.time() - self.last_poll_at > 120:
+                            try:
+                                await client.disconnect()
+                            except Exception:
+                                pass
                             break
                         await asyncio.sleep(2.0)
-                    if not task.done():
-                        task.cancel()
 
                 loop.run_until_complete(_runner())
             except Exception as exc:
                 self.connected = False
                 self.last_error = str(exc)
                 print(f"[TIKTOK] @{self.username} chờ phòng live ({exc})", flush=True)
+                if "RATE_LIMIT" in str(exc) or "RateLimit" in type(exc).__name__:
+                    time.sleep(25.0)
             finally:
                 try:
                     loop.close()
                 except Exception:
                     pass
             if not self.stop_flag:
-                time.sleep(8.0)
+                time.sleep(10.0)
 
 
 class TikTokManager:
