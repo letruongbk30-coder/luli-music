@@ -897,6 +897,9 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(remaining))
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Accel-Buffering", "no")
+                if extra_headers:
+                    for hk, hv in extra_headers.items():
+                        self.send_header(hk, hv)
                 self.send_header("Connection", "close")
                 self.end_headers()
 
@@ -1012,7 +1015,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "5.3-tiktok-spider",
+                "version": "5.4-tiktok-spider-head",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1535,6 +1538,8 @@ def pick_spider_cmd(ev_type: str, comment: str = "") -> str:
     if ev_type == "quiz":
         return "R"
     norm = normalize_text(comment)
+    if any(w in norm for w in ("lac dau", "quay dau", "gat dau", "ngo nghieng", "nhin", "cuoi", "haha", "hihi", "dj")):
+        return "L"
     if any(w in norm for w in ("xin chao", "hello", "chao", "hi ", "helo")) or norm in ("hi", "hello", "chao"):
         return "H"
     if any(w in norm for w in ("bat nhay", "nhay cao", "nhay len")):
