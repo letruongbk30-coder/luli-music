@@ -1415,7 +1415,12 @@
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);">
-          <span>Test nhanh:</span>
+          <span>Chiều bước đi:</span>
+          <div id="spWalkRevSeg" style="display:inline-flex;gap:4px;">
+            <button type="button" class="sp-wrev" data-v="0" style="padding:3px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-weight:700;font-size:12px;">false (Tiến)</button>
+            <button type="button" class="sp-wrev" data-v="1" style="padding:3px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-weight:700;font-size:12px;">true (Đảo)</button>
+          </div>
+          <span style="margin-left:6px;">Test nhanh:</span>
           <button type="button" class="btn btn-outline btn-sm sp-test-btn" data-cmd="T" disabled>Đứng dậy (Stand)</button>
           <button type="button" class="btn btn-outline btn-sm sp-test-btn" data-cmd="Z" disabled>Duỗi 90° (Flat)</button>
           <button type="button" class="btn btn-outline btn-sm sp-test-btn" data-cmd="F" disabled>Đi tiến (2 bước)</button>
@@ -2539,6 +2544,7 @@ Nhiệm vụ chính của bạn:
   <script>
   (function(){
     var dirs = [-1, -1, 1, -1, -1, 1, 1, -1];
+    var walkRev = 0;
     var spPort = null, spWriter = null, spReader = null, spKeep = false, spBuf = '';
     var st = document.getElementById('spStatus');
     var btnConn = document.getElementById('spConnectBtn');
@@ -2557,6 +2563,12 @@ Nhiệm vụ chính của bạn:
           b.style.borderColor = active ? 'transparent' : 'var(--border)';
         });
       });
+      document.querySelectorAll('.sp-wrev').forEach(function(b){
+        var active = Number(b.dataset.v) === walkRev;
+        b.style.background = active ? (walkRev === 0 ? '#16a34a' : '#ea580c') : 'transparent';
+        b.style.color = active ? '#fff' : 'inherit';
+        b.style.borderColor = active ? 'transparent' : 'var(--border)';
+      });
     }
     document.querySelectorAll('.sp-seg').forEach(function(seg){
       var idx = Number(seg.dataset.idx);
@@ -2565,6 +2577,12 @@ Nhiệm vụ chính của bạn:
           dirs[idx] = Number(b.dataset.v);
           renderDirs();
         });
+      });
+    });
+    document.querySelectorAll('.sp-wrev').forEach(function(b){
+      b.addEventListener('click', function(){
+        walkRev = Number(b.dataset.v);
+        renderDirs();
       });
     });
     renderDirs();
@@ -2615,9 +2633,10 @@ Nhiệm vụ chính của bạn:
             var lines = spBuf.split(/\r?\n/);
             spBuf = lines.pop();
             lines.forEach(function(ln){
-              var m = ln.match(/SPIDER_(DIR|OK)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)/);
+              var m = ln.match(/SPIDER_(DIR|OK)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)(?:\s+(\d+))?/);
               if (m) {
                 for (var i = 0; i < 8; i++) dirs[i] = Number(m[i+2]) >= 0 ? 1 : -1;
+                if (m[10] !== undefined) walkRev = Number(m[10]) ? 1 : 0;
                 renderDirs();
                 if (m[1] === 'OK') {
                   st.innerHTML = '<strong style="color:#16a34a;">✅ Đã lưu vĩnh viễn vào ESP32-S3 &amp; nhện đang đứng thử theo chiều mới!</strong>';
@@ -2639,7 +2658,7 @@ Nhiệm vụ chính của bạn:
 
     if (btnSave) btnSave.addEventListener('click', async function(){
       st.innerHTML = 'Đang gửi &amp; lưu chiều mới vào ESP32-S3...';
-      await sendLine('SPIDER_DIR ' + dirs.join(' '));
+      await sendLine('SPIDER_DIR ' + dirs.join(' ') + ' ' + walkRev);
     });
 
     testBtns.forEach(function(b){
