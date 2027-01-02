@@ -850,7 +850,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
             return 0
         return max(0, int(m.group(1)))
 
-    def _stream_job(self, job: TranscodeJob) -> None:
+    def _stream_job(self, job: TranscodeJob, extra_headers: Optional[dict[str, str]] = None) -> None:
         ffmpeg_path = find_ffmpeg()
         if not ffmpeg_path:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {
@@ -920,6 +920,9 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
             self.send_header("Accept-Ranges", "bytes")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
+            if extra_headers:
+                for hk, hv in extra_headers.items():
+                    self.send_header(hk, hv)
             self.send_header("Connection", "close")
             self.end_headers()
 
@@ -970,6 +973,9 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "audio/ogg")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
+            if extra_headers:
+                for hk, hv in extra_headers.items():
+                    self.send_header(hk, hv)
             self.send_header("Connection", "close")
             self.end_headers()
 
@@ -1006,7 +1012,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "5.2-tiktok-free-clean",
+                "version": "5.3-tiktok-spider",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1071,7 +1077,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
                 self.send_header("Connection", "close")
                 self.end_headers()
                 return
-            self._stream_job(job)
+            self._stream_job(job, extra_headers={"X-Spider-Cmd": str(result.get("spider_cmd", "R"))})
             return
 
         if path == "/api/tiktok/next":
@@ -1520,6 +1526,34 @@ def _pick(options: list[str]) -> str:
     return chosen
 
 
+def pick_spider_cmd(ev_type: str, comment: str = "") -> str:
+    """Choose matching 1-letter spider robot dance/action code for Arduino UART (GPIO 17 -> A0)."""
+    if ev_type == "gift":
+        return "G"  # Victory shake + 4-leg jump!
+    if ev_type == "follow":
+        return "W"  # Cute dog tail wag!
+    if ev_type == "quiz":
+        return "R"
+    norm = normalize_text(comment)
+    if any(w in norm for w in ("xin chao", "hello", "chao", "hi ", "helo")) or norm in ("hi", "hello", "chao"):
+        return "H"
+    if any(w in norm for w in ("bat nhay", "nhay cao", "nhay len")):
+        return "J"
+    if any(w in norm for w in ("nhay", "lac mong", "disco", "quay", "mua", "hat")):
+        return "D"
+    if any(w in norm for w in ("da vo", "kungfu", "danh", "hu doa", "doa", "chien")):
+        return "K"
+    if any(w in norm for w in ("hit dat", "tap the duc", "yoga", "chong day")):
+        return "P"
+    if any(w in norm for w in ("ngu", "buon ngu", "met", "ngai")):
+        return "S"
+    if any(w in norm for w in ("moonwalk", "dien giat", "song bien", "ke chuyen", "hai")):
+        return "M"
+    if any(w in norm for w in ("di toi", "tien len", "buoc di", "di bo")):
+        return "F"
+    return "R"  # Fun random groove while speaking!
+
+
 def build_tiktok_spoken_reply(nick: str, comment: str, style: str = "funny", intro: str = "") -> str:
     """Lively, non-repetitive Vietnamese TikTok MC: varied openings, stories, humor & rose callouts."""
     global _REPLY_COUNTER
@@ -1896,12 +1930,14 @@ class TikTokManager:
 
         try:
             job = synthesize_tts_job(spoken, voice=voice, title=display_title)
+            spider_cmd = pick_spider_cmd(item["type"], item.get("text", ""))
             return {
                 "ok": True,
                 "has_item": True,
                 "live": session.connected,
                 "title": display_title,
                 "spoken": spoken,
+                "spider_cmd": spider_cmd,
                 "stream_url": f"/stream/track/{job.token}",
             }
         except Exception as exc:
