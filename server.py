@@ -1015,7 +1015,7 @@ class MusicRequestHandler(BaseHTTPRequestHandler):
         if path == "/health":
             self._send_json(HTTPStatus.OK, {
                 "ok": True,
-                "version": "5.4-tiktok-spider-head",
+                "version": "5.5-tiktok-tactful",
                 "ai_llm": bool((os.environ.get("GROQ_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()),
                 "euler_key": bool((os.environ.get("EULER_API_KEY") or os.environ.get("SIGN_API_KEY") or "").strip()),
                 "ffmpeg": find_ffmpeg() is not None,
@@ -1443,21 +1443,23 @@ def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: s
         return None
 
     style_desc = {
-        "friendly": "thân thiện, dễ thương, ấm áp và vui vẻ",
-        "energetic": "siêu sôi động, bùng nổ như MC hoạt náo chuyên nghiệp",
-    }.get(style, "cực kỳ thông minh, hài hước, lầy lội, cà khịa nhẹ có duyên kiểu MC TikTok Việt Nam")
+        "friendly": "khôn khéo, lịch sự, ấm áp, tinh tế và gần gũi",
+        "energetic": "khôn khéo, hoạt ngôn, sôi nổi như MC chuyên nghiệp có duyên",
+    }.get(style, "cực kỳ khôn khéo, thông minh, EQ cao, hài hước tinh tế và ứng xử duyên dáng kiểu MC TikTok hàng đầu")
 
     intro_hint = f" Thông tin phòng live: {intro}." if intro else ""
-    hist_hint = (" Các câu gần đây: " + " | ".join(list(_AI_ROOM_HISTORY)[-3:])) if _AI_ROOM_HISTORY else ""
+    hist_hint = (" Các câu gần đây (tránh lặp lại ý/câu cũ): " + " | ".join(list(_AI_ROOM_HISTORY)[-3:])) if _AI_ROOM_HISTORY else ""
     system_prompt = (
-        f"Bạn là MC Robot AI tiếng Việt tên Yêu Kỹ Thuật đang livestream trên TikTok, phong cách {style_desc}.{intro_hint} "
-        "Nhiệm vụ: Gọi tên khán giả thật tự nhiên, đọc lại ngắn gọn ý bình luận của họ (hiểu cả tiếng Việt không dấu), "
-        "rồi trả lời THÔNG MINH, ĐÚNG Ý, hài hước và duyên dáng. "
-        "Quy tắc bắt buộc: Viết tiếng Việt chuẩn có dấu, chỉ 2 câu ngắn gọn để đọc ra loa cho hay; "
-        "KHÔNG dùng emoji, KHÔNG dùng ký hiệu markdown; KHÔNG chế sai tên khán giả; "
-        "thỉnh thoảng khéo léo rủ thả tim hoặc tặng bông hoa hồng tiếp pin 5V."
+        f"Bạn là Robot Nhện AI tiếng Việt tên Yêu Kỹ Thuật đang livestream trên TikTok, phong cách {style_desc}.{intro_hint} "
+        "Nhiệm vụ: Gọi tên khán giả tự nhiên, nắm đúng ý bình luận (kể cả viết tắt/không dấu), "
+        "rồi đáp lại THẬT KHÔN KHÉO, sâu sắc hoặc hài hước có duyên để khán giả thích thú ở lại xem tiếp. "
+        "Nếu khán giả trêu chọc hay hỏi khó, hãy đỡ lời khéo léo, tự tin, vui vẻ mà vẫn tôn trọng người xem; "
+        "nếu khán giả hỏi kiến thức hoặc chuyện đời sống, trả lời đúng trọng tâm rồi gợi mở 1 câu vui; "
+        "KHÔNG nói thô lỗ, KHÔNG xin quà lộ liễu hay lặp đi lặp lại 1 khuôn mẫu. "
+        "Quy tắc bắt buộc: Tiếng Việt chuẩn có dấu, chỉ 2 câu ngắn gọn tự nhiên để đọc ra loa cho mượt; "
+        "KHÔNG emoji, KHÔNG markdown, KHÔNG chế sai tên khán giả."
     )
-    user_prompt = f"Khán giả tên '{nick}' vừa bình luận: '{comment}'.{hist_hint}\nHãy đọc tên + bình luận của họ rồi đáp trả ngay!"
+    user_prompt = f"Khán giả tên '{nick}' vừa bình luận: '{comment}'.{hist_hint}\nHãy đáp lời thật khôn khéo và duyên dáng ngay!"
 
     if groq_key:
         try:
@@ -1468,7 +1470,7 @@ def _call_smart_ai_reply(nick: str, comment: str, style: str = "funny", intro: s
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                "temperature": 0.9,
+                "temperature": 0.78,
                 "max_tokens": 180,
             }).encode("utf-8")
             req = urllib.request.Request(
@@ -1918,16 +1920,18 @@ class TikTokManager:
             spoken = build_tiktok_spoken_reply(item["nick"], item["text"], style=style, intro=intro)
             display_title = f"{item['nick']}: {item['text']}"
         elif item["type"] == "gift":
-            spoken = (
-                f"Ối giời ơi chấn động phòng live!! Cảm ơn đại gia {item['nick']} vừa donate {item['count']} {item['detail']} tiếp điện năm vôn cho mình nha! "
-                "Chúc đại gia năm nay tiền đếm mỏi tay, tình duyên nở rộ, đi đâu cũng gặp may luôn nè! Cả nhà thả tim cảm ơn đại gia đi nào!"
-            )
+            spoken = _pick([
+                f"Cảm ơn {item['nick']} cực kỳ nhiều vì {item['count']} {item['detail']} siêu có tâm nha! Chúc bạn lúc nào cũng gặp may mắn, công việc hanh thông và cười thật tươi mỗi ngày!",
+                f"Ôi dễ thương quá, cảm ơn {item['nick']} vừa gửi tặng {item['count']} {item['detail']} cho mình nhé! Có sự ủng hộ của bạn là mình tràn đầy năng lượng nói chuyện cả buổi luôn!",
+                f"Thả ngàn trái tim cảm ơn {item['nick']} với {item['count']} {item['detail']} nha! Chúc bạn một ngày thật rực rỡ, vạn sự như ý và ở lại trò chuyện vui cùng phòng live nhé!",
+            ])
             display_title = f"Quà từ {item['nick']}: {item['count']} {item['detail']}"
         elif item["type"] == "follow":
-            spoken = (
-                f"Ái chà! Chào mừng {item['nick']} vừa bấm follow kênh nha! "
-                "Vào đội của mình rồi là chỉ có cười đau bụng mỗi ngày thôi, tiện tay thả tim với tặng bông hoa hồng lấy hên nha!"
-            )
+            spoken = _pick([
+                f"Chào mừng {item['nick']} vừa bấm follow kênh nha! Ở lại trò chuyện với mình cho vui, có câu hỏi gì cứ bình luận mình trả lời hết nhé!",
+                f"Cảm ơn {item['nick']} đã follow ủng hộ kênh nè! Rất vui được làm quen với bạn, chúc bạn xem live thật thư giãn nhé!",
+                f"Xin chào thành viên mới {item['nick']} vừa nhấn theo dõi nhé! Cảm ơn bạn nhiều lắm, cứ bình luận giao lưu tự nhiên với mình nha!",
+            ])
             display_title = f"Follow mới: {item['nick']}"
         else:
             spoken = _pick(TIKTOK_IDLE_QUIZZES)
